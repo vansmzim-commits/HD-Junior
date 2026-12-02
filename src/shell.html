@@ -1,0 +1,56 @@
+
+<!-- ================= LOGIN ================= -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-brand" style="display:flex;align-items:center;justify-content:center">
+      <div class="logo-chip"><img class="logo-img" alt="HD Star Course" style="height:150px"></div>
+    </div>
+    <div class="login-form">
+      <h2>Masuk ke Sistem</h2>
+      <p>Pilih peran Anda lalu masukkan PIN akses.</p>
+      <div class="role-grid" id="roleGrid"></div>
+      <div class="field" id="identityField" style="display:none">
+        <label id="identityLabel">Pilih Akun</label>
+        <select id="identitySelect"></select>
+        <input id="identityNis" placeholder="Contoh: HDS-2601" style="display:none" autocapitalize="characters">
+      </div>
+      <div class="field">
+        <label>PIN Akses</label>
+        <input type="password" id="pinInput" placeholder="Masukkan PIN" maxlength="20">
+      </div>
+      <button class="btn btn-gold btn-block" onclick="doLogin()">Masuk →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="app">
+  <div class="mob-top">
+    <div class="brand"><span class="logo-chip"><img class="logo-img" alt="HD Star Course"></span></div>
+    <button class="btn btn-sm" style="background:rgba(255,255,255,.14);color:#fff" onclick="logout()">Keluar</button>
+  </div>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="sb-brand" style="flex-direction:column;align-items:flex-start;gap:8px;display:flex"><span class="logo-chip"><img class="logo-img" alt="HD Star Course"></span><small>Kursus &amp; Keuangan</small></div>
+      <nav id="navMenu"></nav>
+      <div class="sb-user">
+        <b id="userName">—</b><small id="userRole">—</small>
+        <button class="btn btn-sm btn-block" style="background:rgba(255,255,255,.14);color:#fff" onclick="logout()">Keluar</button>
+      </div>
+    </aside>
+    <main class="main">
+      <div class="topbar">
+        <div><h2 id="pageTitle">Dashboard</h2><p id="pageDesc"></p></div>
+        <div class="top-actions" id="topActions"></div>
+      </div>
+      <div id="pageContent"></div>
+      <div id="finRoot">
+<!--FINANCE_SECTIONS-->
+      </div>
+    </main>
+  </div>
+  <nav class="mob-nav" id="mobNav"></nav>
+</div>
+
+<div class="modal-bg" id="modalBg"><div class="modal" id="modalBox"></div></div>
+<div class="toast" id="toast"></div>

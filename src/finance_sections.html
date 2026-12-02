@@ -1,0 +1,362 @@
+<div class="card fin-period no-print">
+  <div><b>Periode keuangan</b><div class="note">Semua angka di halaman keuangan mengikuti bulan ini.</div></div>
+  <input type="month" id="reportMonth" onchange="renderAll()">
+</div>
+    <section id="dashboard" class="section">
+      <div class="grid">
+        <div class="card metric"><div class="label">Siswa Aktif</div><div class="value" id="mStudents">0</div><div class="sub">terdaftar aktif</div></div>
+        <div class="card metric"><div class="label">Pendapatan Periode Bulan Ini</div><div class="value" id="mIncome">Rp0</div><div class="sub" id="mIncomeBreakdown">SPP tagihan Rp0 • Pendaftaran Rp0 • Modul Tambahan Rp0</div></div>
+        <div class="card metric"><div class="label">Belum Bayar SPP</div><div class="value" id="mUnpaid">0</div><div class="sub" id="mReceivable">Piutang Rp0</div><div class="sub" id="mCollection">0% collection rate SPP</div></div>
+        <div class="card metric"><div class="label">Pengeluaran Bulan Ini</div><div class="value" id="mExpense">Rp0</div><div class="sub">berdasarkan Periode terkait pada transaksi pengeluaran</div></div>
+        <div class="card metric"><div class="label">Saldo Kas HD Star</div><div class="value" id="mCashBalance">Rp0</div><div class="sub" id="mCashStatus">Saldo setelah seluruh pengeluaran tercatat</div></div>
+        <div class="card metric"><div class="label">Total Hak Founder Bulan Ini</div><div class="value" id="mFounderDue">Rp0</div><div class="sub" id="mFounderSafe">Aman dibayar sekarang Rp0</div></div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <h2>Status Dana HD Star</h2>
+        <p class="note">Alokasi di bawah adalah <b>saldo dana virtual</b>: uang tidak otomatis dipindahkan ke rekening terpisah. SPP memakai waterfall otomatis: <b>Teaching Fee → Operasional → Growth → Management Fee → Profit Sharing</b>. Jika SPP belum cukup membayar Teaching Fee, kekurangannya boleh ditopang dari akumulasi Dana Operasional; SPP tunggakan yang masuk kemudian otomatis memulihkan kebutuhan talangan tersebut terlebih dahulu. Pendaftaran dan Modul Tambahan memakai perhitungan transparan: <b>uang masuk awal − biaya langsung = sisa bersih/margin</b>. Margin baru masuk Profit Sharing setelah kewajiban barang selesai. <b>Profit Sharing tidak pernah mengambil Dana Operasional</b>. Saldo Operasional Bawaan bukan pendapatan dan masuk 100% ke Dana Operasional.</p>
+        <div class="summary-list">
+          <div><b>Saldo kas tercatat</b></div><div id="cashBalance"><b>Rp0</b></div>
+          <div>Kas pendapatan usaha masuk sepanjang periode</div><div id="cashIncomeAll">Rp0</div>
+          <div>Saldo operasional bawaan masuk</div><div id="cashOperationalCarryoverAll">Rp0</div>
+          <div>Total pengeluaran tercatat</div><div id="cashExpenseAll">Rp0</div>
+          <div>Teaching Fee periode dipilih</div><div id="fundTeachingDue">Rp0</div>
+          <div>Talangan Operasional untuk Teaching Fee</div><div id="fundTeachingAdvance">Rp0</div>
+          <div>Teaching Fee belum terdanai</div><div id="fundTeachingUnfunded">Rp0</div>
+          <div>Saldo Operasional setelah talangan fee</div><div id="fundOpexBalance">Rp0</div>
+          <div>Saldo Growth tersisa</div><div id="fundGrowthBalance">Rp0</div>
+          <div>Saldo Management Fee</div><div id="fundMgmtBalance">Rp0</div>
+          <div>Profit siap secara perhitungan</div><div id="fundProfitBalance">Rp0</div>
+          <div><b>Profit Sharing aman dibayar mulai tanggal 28</b></div><div id="fundProfitSafe"><b>Rp0</b></div>
+        </div>
+      </div>
+
+      <div class="two" style="margin-top:16px">
+        <div class="card">
+          <h2>Ringkasan Bulan Ini</h2>
+          <p class="note">Nilai <b>hak periode</b> tetap menunjukkan kewajiban awal. Setelah pembayaran dicatat, yang turun otomatis adalah <b>sisa belum dibayar</b> dan <b>saldo kas bersih bulan ini</b>.</p>
+          <div class="summary-list">
+            <div><b>Saldo kas bersih bulan ini</b></div><div id="sumNetCash"><b>Rp0</b></div>
+            <div>Kas masuk bulan ini</div><div id="sumCashInMonth">Rp0</div>
+            <div>Pengeluaran kas bulan ini</div><div id="sumCashOutMonth">Rp0</div>
+            <div><b>Pendapatan / hak periode</b></div><div id="sumIncome"><b>Rp0</b></div>
+            <div>SPP tagihan / hak periode</div><div id="sumSppIncome">Rp0</div>
+            <div>SPP sudah tertagih</div><div id="sumSppCollected">Rp0</div>
+            <div><b>Pendaftaran — uang masuk awal</b></div><div id="sumRegistrationIncome"><b>Rp0</b></div>
+            <div>Biaya paket (kaos + modul awal)</div><div id="sumRegistrationCost">Rp0</div>
+            <div>Sisa setelah pembelian paket pendaftaran</div><div id="sumRegistrationMargin">Rp0</div>
+            <div><b>Laba Pendaftaran masuk Profit Sharing</b></div><div id="sumRegistrationProfitReady"><b>Rp0</b></div>
+            <div><b>Modul Tambahan — uang masuk awal</b></div><div id="sumModuleIncome"><b>Rp0</b></div>
+            <div>Biaya cetak Modul Tambahan</div><div id="sumModuleCost">Rp0</div>
+            <div>Sisa setelah biaya cetak Modul Tambahan</div><div id="sumModuleMargin">Rp0</div>
+            <div><b>Laba Modul Tambahan masuk Profit Sharing</b></div><div id="sumModuleProfitReady"><b>Rp0</b></div>
+            <div><b>Total laba produk masuk Profit Sharing</b></div><div id="sumProductProfitReady"><b>Rp0</b></div>
+            <div>Saldo operasional bawaan</div><div id="sumOtherIncome">Rp0</div>
+            <div>Teaching fee — hak periode</div><div id="sumTeaching">Rp0</div>
+            <div>Teaching fee — sudah dibayar</div><div id="sumTeachingPaid">Rp0</div>
+            <div><b>Teaching fee — sisa belum dibayar</b></div><div id="sumTeachingOutstanding"><b>Rp0</b></div>
+            <div>Teaching fee dari SPP tertagih</div><div id="sumTeachingFromSpp">Rp0</div>
+            <div>Talangan Dana Operasional</div><div id="sumTeachingAdvance">Rp0</div>
+            <div>Teaching fee belum terdanai</div><div id="sumTeachingUnfunded">Rp0</div>
+            <div><b>Total pengeluaran tercatat periode</b></div><div id="sumExpenseTotal"><b>Rp0</b></div>
+            <div>Biaya usaha aktual (di luar pembayaran hak)</div><div id="sumBusinessExpense">Rp0</div>
+            <div>Operasional aktual</div><div id="sumOpex">Rp0</div>
+            <div>Growth aktual</div><div id="sumGrowth">Rp0</div>
+            <div>Management fee — hak siap</div><div id="sumMgmt">Rp0</div>
+            <div>Management fee — sudah dibayar</div><div id="sumMgmtPaid">Rp0</div>
+            <div><b>Management fee — sisa belum dibayar</b></div><div id="sumMgmtOutstanding"><b>Rp0</b></div>
+            <div><b>Laba potensial</b></div><div id="sumProfit"><b>Rp0</b></div>
+            <div>Profit siap secara perhitungan</div><div id="sumProfitReady">Rp0</div>
+            <div><b>Profit Sharing aman dibayar mulai tanggal 28</b></div><div id="sumProfitSafe"><b>Rp0</b></div>
+            <div>Profit tertahan</div><div id="sumProfitHeld">Rp0</div>
+            <div><b>Total hak founder bulan ini</b><br><span class="muted">Teaching Fee Founder + Management Fee + Profit Sharing batch</span></div><div id="sumFounderTotalDue"><b>Rp0</b></div>
+            <div>Total sudah dibayarkan ke founder</div><div id="sumFounderPaid">Rp0</div>
+            <div><b>Sisa total yang harus dibayarkan ke founder</b></div><div id="sumFounderOutstanding"><b>Rp0</b></div>
+            <div><b>Total founder aman dibayar sekarang</b></div><div id="sumFounderSafe"><b>Rp0</b></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Target Anggaran</h2>
+          <div class="table-wrap" style="margin-bottom:16px"><table><thead><tr><th>Pos</th><th>Pengaturan</th><th>Alokasi Otomatis</th><th>Pengeluaran Aktual</th></tr></thead><tbody id="autoBudgetSummary"></tbody></table></div>
+          <div id="budgetBars"></div>
+          <p class="note">Target menunjukkan kebutuhan penuh periode. Kolom alokasi otomatis mengikuti waterfall kas: Teaching Fee harus aman terlebih dahulu, baru SPP mengisi Operasional, Growth, Management Fee, dan Profit. Karena itu target dan dana yang benar-benar sudah terdanai dapat berbeda saat masih ada tunggakan.</p>
+        </div>
+      </div>
+    </section>
+    <section id="payments" class="section">
+      <div class="card">
+        <h2>Input Pemasukan</h2>
+        <p class="note">Catat semua uang masuk di sini. <b>SPP mengikuti Bulan SPP</b>, bukan bulan tanggal pembayaran, sehingga pembayaran telat tetap melunasi periode asal. Pendaftaran dan Modul Tambahan menjadi pendapatan usaha. Aplikasi menampilkan uang masuk awal, biaya langsung, sisa bersih, dan laba yang masuk <b>Profit Siap Dibagikan</b>. Margin baru dibagikan setelah kewajiban barang dinyatakan Selesai. Saldo Operasional Bawaan masuk 100% ke Dana Operasional dan bukan pendapatan.</p>
+        <div class="form-actions" id="incomeActions" style="margin:12px 0 16px">
+          <button class="primary" onclick="quickPayment()">+ Input Pemasukan</button>
+          <button onclick="printIncomeReport()">Cetak Pemasukan</button>
+        </div>
+        <div class="form-grid">
+          <div><label>Jenis pemasukan</label><select id="pType" onchange="syncIncomeFormType()"><option value="SPP">SPP</option><option value="Pendaftaran">Pendaftaran</option><option value="Modul">Modul Tambahan</option><option value="Pemasukan Lainnya">Saldo Operasional Bawaan</option></select></div>
+          <div id="pStudentWrap"><label>Siswa / Terkait dengan</label><select id="pStudent" onchange="syncIncomeAmount()"></select></div>
+          <div id="pMonthWrap"><label>Bulan SPP</label><input type="month" id="pMonth"></div>
+          <div id="pFulfilledWrap" style="display:none"><label>Status kewajiban barang</label><select id="pFulfilled"><option value="false">Belum selesai — profit ditahan</option><option value="true">Selesai — margin boleh dihitung</option></select></div>
+          <div><label>Nominal</label><input type="number" id="pAmount" value="185000"></div>
+          <div><label>Tanggal diterima</label><input type="date" id="pDate"></div>
+          <div><label>Metode</label><select id="pMethod"><option>Transfer</option><option>Tunai</option><option>Lainnya</option></select></div>
+          <div class="span2"><label>Keterangan / Nama pembayaran</label><input id="pTitle" placeholder="Contoh: Saldo operasional Agustus 2026"></div>
+          <div class="span2"><label>Catatan</label><input id="pNote"></div>
+        </div>
+        <div class="form-actions"><button class="primary" id="paymentSaveBtn" onclick="savePayment()">Simpan Pemasukan</button><button id="paymentCancelBtn" style="display:none" onclick="clearPaymentForm()">Batal Edit</button></div>
+      </div>
+
+      <div class="two" style="margin-top:16px">
+        <div class="card">
+          <h2>Status SPP Bulan Dipilih</h2>
+          <p class="note">Periode mengikuti pilihan <b>Periode keuangan</b> di bagian atas halaman.</p>
+          <div class="summary-list" style="margin-top:12px">
+            <div>Lunas</div><div id="paidCount">0</div>
+            <div>Belum bayar</div><div id="unpaidCount">0</div>
+            <div>SPP diterima untuk periode ini</div><div id="paidAmount">Rp0</div>
+            <div>Piutang estimasi</div><div id="unpaidAmount">Rp0</div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Daftar Belum Bayar SPP</h2>
+          <div id="unpaidList" class="note">Belum ada data.</div>
+        </div>
+      </div>
+
+      <div id="paymentFilterNote" class="note" style="display:none;margin-top:16px"></div>
+      <div class="table-wrap" style="margin-top:16px"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Siswa / Sumber</th><th>Periode / Keterangan</th><th>Nominal</th><th>Metode</th><th>Status</th><th></th></tr></thead><tbody id="paymentRows"></tbody></table></div>
+    </section>
+
+    <section id="expenses" class="section">
+      <div class="card">
+        <h2>Input Pengeluaran</h2>
+        <div class="form-grid">
+          <div><label>Tanggal</label><input type="date" id="eDate" onchange="syncExpensePeriodFromDate()"></div>
+          <div><label>Pos / Kategori</label><select id="eCategory" onchange="syncExpenseCategory()">
+            <option>Operasional</option>
+            <option value="Paket Pendaftaran (Kaos & Modul)">Paket Pendaftaran (Kaos + Modul Awal)</option>
+            <option value="Cetak Modul">Cetak Modul Tambahan</option>
+            <option>Marketing & Promotion</option>
+            <option>Academic Development</option>
+            <option>Student Activities</option>
+            <option>System & Teacher Development</option>
+            <option value="Teaching Fee">Teaching Fee (Pembayaran)</option>
+            <option value="Management Fee">Management Fee (Pembayaran)</option>
+            <option value="Profit Sharing">Profit Sharing Founder (Pembayaran)</option>
+            <option>Lainnya</option>
+          </select></div>
+          <div><label>Nominal</label><input type="number" id="eAmount"></div>
+          <div><label>Periode terkait</label><input type="month" id="ePeriod"><span class="note">Menentukan bulan yang menerima pengeluaran di Ringkasan & laporan. Otomatis mengikuti tanggal, tetapi boleh diubah untuk biaya yang terkait periode lain.</span></div>
+          <div id="eRecipientWrap" style="display:none"><label>Penerima pembayaran</label><select id="eRecipient"></select><span class="note">Wajib dipilih untuk Teaching Fee, Management Fee, dan Profit Sharing.</span></div>
+          <div class="span2"><label>Keterangan</label><input id="eDesc" placeholder="Contoh: kaos + modul awal siswa baru / cetak Modul Tambahan"></div>
+        </div>
+        <div class="form-actions"><button class="primary" id="expenseSaveBtn" onclick="saveExpense()">Simpan Pengeluaran</button><button id="expenseCancelBtn" style="display:none" onclick="clearExpenseForm()">Batal Edit</button></div>
+      </div>
+      <div class="table-wrap" style="margin-top:16px"><table><thead><tr><th>Tanggal</th><th>Periode</th><th>Pos</th><th>Penerima</th><th>Keterangan</th><th>Nominal</th><th></th></tr></thead><tbody id="expenseRows"></tbody></table></div>
+    </section>
+
+    <section id="teaching" class="section">
+      <div class="two">
+        <div class="card">
+          <h2>Perhitungan Fee Mengajar</h2>
+          <p class="note">Fee otomatis dihitung dari siswa yang ditagih pada periode ini, berdasarkan tutor kelasnya.</p>
+          <div class="table-wrap"><table><thead><tr><th>Pengajar</th><th>Jenis</th><th>Siswa Aktif</th><th>Rate / Siswa</th><th>Total Hak</th><th>Sudah Dibayar</th><th>Sisa</th></tr></thead><tbody id="teachingRows"></tbody></table></div>
+          <div class="summary-list" style="margin-top:14px"><div><b>Total Teaching Fee</b></div><div id="totalTeachingFee"><b>Rp0</b></div></div>
+          <div id="teachingOrphanWarn" class="note" style="margin-top:10px;color:#9b2c2c"></div>
+        </div>
+        <div class="card">
+          <h2>Cara Kerja</h2>
+          <p class="note">Atur jenis pengajar & fee per siswa di menu <b>Data Tutor</b>. Siswa terhubung ke tutor melalui <b>kelas</b> (menu Kelas & Jadwal). Jika siswa pindah kelas/tutor, cukup edit data siswa — perhitungan fee berubah otomatis.</p>
+          <p class="note">Management fee dihitung terpisah sebagai kompensasi pekerjaan pengelolaan founder dan <b>bukan</b> bagian dari teaching fee maupun profit sharing.</p>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h2>Pendanaan Teaching Fee Otomatis</h2>
+        <p class="note">Periode mengikuti <b>Status SPP Bulan Dipilih</b> pada menu Pemasukan. Teaching Fee adalah kewajiban atas jasa mengajar, sehingga haknya tetap dihitung penuh sejak awal periode walaupun ada siswa menunggak. <b>Pembayaran Teaching Fee baru dibuka mulai tanggal 28</b>; tanggal 28–30 adalah periode pembayaran utama dan tanggal 31, jika ada, dipakai untuk closing/koreksi. Sistem memakai SPP yang sudah tertagih terlebih dahulu; kekurangannya otomatis ditopang dari akumulasi Dana Operasional yang tersedia. Setelah Teaching Fee aman, sisa SPP baru mengisi Operasional, Growth, Management Fee, lalu Profit. Ketika tunggakan SPP masuk, sistem otomatis memulihkan talangan Teaching Fee lebih dulu. Profit Sharing tidak pernah menggunakan Dana Operasional.</p>
+        <div class="summary-list">
+          <div>Teaching Fee wajib periode</div><div id="tfDue">Rp0</div>
+          <div>Dibiayai dari SPP tertagih</div><div id="tfFromSpp">Rp0</div>
+          <div><b>Talangan Dana Operasional</b></div><div id="tfAdvance"><b>Rp0</b></div>
+          <div>Teaching Fee belum terdanai</div><div id="tfUnfunded">Rp0</div>
+          <div>Teaching Fee sudah dicatat dibayar</div><div id="tfPaid">Rp0</div>
+          <div><b>Sisa hak Teaching Fee</b></div><div id="tfBalance"><b>Rp0</b></div>
+          <div>Status pembayaran</div><div id="tfPaymentStatus"><span class="badge unpaid">Menunggu tanggal 28</span></div>
+          <div>Periode pembayaran utama</div><div id="tfPaymentWindow">Tanggal 28–30</div>
+          <div><b>Teaching Fee aman dibayar sekarang</b></div><div id="tfSafePayable"><b>Rp0</b></div>
+          <div>Saldo Operasional sebelum talangan</div><div id="tfOpexBefore">Rp0</div>
+          <div><b>Saldo Operasional setelah talangan</b></div><div id="tfOpexAfter"><b>Rp0</b></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <div class="toolbar">
+          <div>
+            <h2 style="margin-bottom:4px">Management Fee Otomatis</h2>
+            <div class="note">Dihitung hanya dari SPP yang menjadi hak periode. Saldo Operasional Bawaan, Pendaftaran, dan Modul Tambahan tidak menjadi dasar management fee. Pembagian Ms Hanny dan Ms Dhea mengikuti pengaturan, terpisah dari profit sharing.</div>
+          </div>
+          <div style="min-width:190px"><label>Bulan perhitungan</label><input type="month" id="managementMonth" onchange="renderManagementFee()"></div>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Penerima</th><th>Porsi</th><th>Hak Management Fee</th><th>Sudah Dibayar</th><th>Sisa</th></tr></thead><tbody id="managementFeeRows"></tbody></table></div>
+        <div class="summary-list" style="margin-top:14px">
+          <div>Pendapatan usaha bulan</div><div id="managementIncome">Rp0</div>
+          <div>Management fee potensial</div><div id="managementTotal">Rp0</div>
+          <div>Management fee sudah eligible</div><div id="managementReady">Rp0</div>
+          <div>Sudah dicatat sebagai pembayaran</div><div id="managementPaid">Rp0</div>
+          <div><b>Sisa yang perlu dibayarkan</b></div><div id="managementBalance"><b>Rp0</b></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="profit" class="section">
+      <div class="card">
+        <h2>Simulasi Profit Sharing</h2>
+        <p class="note">Laba periode dihitung secara akrual: SPP mengikuti bulan tagihan, sedangkan Pendaftaran dan Modul Tambahan mengikuti periode penerimaannya. <b>Profit Siap Dibagikan</b> hanya berasal dari laba yang sudah matang secara kas. Teaching Fee memiliki prioritas pertama dan boleh ditopang Dana Operasional; Management Fee eligible berada setelah Teaching Fee; <b>Profit Sharing berada paling akhir dan tidak pernah boleh mengambil Dana Operasional</b>. Profit yang belum memenuhi syarat tetap menjadi Profit Tertahan pada periode asal.</p>
+        <div class="summary-list">
+          <div><b>Pendapatan periode</b></div><div id="psIncome"><b>Rp0</b></div>
+          <div>SPP hak periode</div><div id="psSppIncome">Rp0</div>
+          <div>SPP sudah tertagih</div><div id="psSppCollected">Rp0</div>
+          <div><b>Pendaftaran — uang masuk awal</b></div><div id="psRegistrationIncome"><b>Rp0</b></div>
+          <div>Biaya paket (kaos + modul awal)</div><div id="psRegistrationCost">Rp0</div>
+          <div>Sisa bersih Pendaftaran</div><div id="psRegistrationMargin">Rp0</div>
+          <div>Pendaftaran yang kewajibannya selesai</div><div id="psRegistrationMatured">Rp0</div>
+          <div><b>Laba Pendaftaran masuk Profit Sharing</b></div><div id="psRegistrationProfitReady"><b>Rp0</b></div>
+          <div><b>Modul Tambahan — uang masuk awal</b></div><div id="psModuleIncome"><b>Rp0</b></div>
+          <div>Biaya cetak Modul Tambahan</div><div id="psModuleCost">Rp0</div>
+          <div>Sisa bersih Modul Tambahan</div><div id="psModuleMargin">Rp0</div>
+          <div>Modul Tambahan yang kewajibannya selesai</div><div id="psModuleMatured">Rp0</div>
+          <div><b>Laba Modul Tambahan masuk Profit Sharing</b></div><div id="psModuleProfitReady"><b>Rp0</b></div>
+          <div><b>Total laba produk masuk Profit Sharing</b></div><div id="psProductProfitReady"><b>Rp0</b></div>
+          <div>Saldo operasional bawaan (bukan pendapatan)</div><div id="psOtherIncome">Rp0</div>
+          <div>Teaching fee otomatis</div><div id="psTeaching">Rp0</div>
+          <div>Dana Operasional diperhitungkan</div><div id="psOpex">Rp0</div>
+          <div>Growth diperhitungkan</div><div id="psGrowth">Rp0</div>
+          <div>Management fee potensial</div><div id="psMgmt">Rp0</div>
+          <div>Management fee Ms Hanny</div><div id="psMgmtHanny">Rp0</div>
+          <div>Management fee Ms Dhea</div><div id="psMgmtDhea">Rp0</div>
+          <div>Pengeluaran lain</div><div id="psOther">Rp0</div>
+          <div><b>Laba potensial</b></div><div id="psProfit"><b>Rp0</b></div>
+          <div>Profit siap secara perhitungan</div><div id="psProfitReady">Rp0</div>
+          <div>Profit tertahan</div><div id="psProfitHeld">Rp0</div>
+          <div>Profit siap Ms Hanny</div><div id="psHanny">Rp0</div>
+          <div>Profit siap Ms Dhea</div><div id="psDhea">Rp0</div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h2>Hak Founder Bulan Ini</h2>
+        <p class="note"><b>Angka utama untuk pembayaran bulanan founder adalah Total Hak Founder Bulan Ini.</b> Aplikasi otomatis menjumlahkan <b>Teaching Fee Founder + Management Fee + Profit Sharing batch bulan ini</b>, lalu mengurangi pembayaran yang sudah tercatat untuk menghasilkan <b>Sisa Hak</b>. Jadi management tidak perlu menjumlahkan komponen satu per satu.</p>
+        <div class="table-wrap"><table><thead><tr><th>Founder</th><th>Teaching Fee</th><th>Management Fee</th><th>Profit Sharing Batch</th><th>Total Hak Bulan Ini</th><th>Sudah Dibayar</th><th>Sisa Hak</th><th>Aman Dibayar</th></tr></thead><tbody id="founderCompRows"></tbody></table></div>
+        <div class="summary-list" style="margin-top:16px">
+          <div><b>Total Hak Founder Bulan Ini</b></div><div id="founderPotential"><b>Rp0</b></div>
+          <div>Total sudah dibayarkan ke founder</div><div id="founderPaidTotal">Rp0</div>
+          <div><b>Sisa hak founder bulan ini</b></div><div id="founderOutstandingTotal"><b>Rp0</b></div>
+          <div>Kas tersedia</div><div id="founderCashAvailable">Rp0</div>
+          <div>Kewajiban guru reguler yang belum dibayar</div><div id="founderRegularTeacherDue">Rp0</div>
+          <div>Talangan Operasional untuk Teaching Fee</div><div id="founderTeachingAdvance">Rp0</div>
+          <div>Dana kerja & kewajiban produk yang dilindungi</div><div id="founderProtectedFunds">Rp0</div>
+          <div>Teaching Fee Founder aman dibayar</div><div id="founderTeachingSafe">Rp0</div>
+          <div>Management Fee aman dibayar</div><div id="founderMgmtSafe">Rp0</div>
+          <div>Profit Sharing sudah dibayar</div><div id="founderProfitPaid">Rp0</div>
+          <div>Profit Sharing aman dibayar mulai tanggal 28</div><div id="founderProfitSafe">Rp0</div>
+          <div><b>Total Hak Founder Aman Dibayar</b></div><div id="founderSafeTotal"><b>Rp0</b></div>
+          <div>Sisa hak founder yang belum aman dibayar</div><div id="founderPendingTotal">Rp0</div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h2>Pembayaran Profit Sharing Bulanan — Tanggal 28–30</h2>
+        <p class="note">Hak profit dihitung otomatis setiap kali pembayaran masuk, tetapi <b>pembayaran Profit Sharing baru dibuka mulai tanggal 28</b>. Tanggal 28–30 adalah periode pembayaran utama; tanggal 31, jika ada, dipakai untuk closing/koreksi. SPP tunggakan tetap menjadi laba periode asal, tetapi bagian profit yang baru terbuka dari pelunasannya masuk ke batch pembayaran bulan saat uang benar-benar diterima. Jika ada pembayaran baru setelah tanggal 28, angka aman dibayar diperbarui otomatis.</p>
+        <div class="summary-list">
+          <div>Status periode pembayaran profit</div><div id="closingStatus">Menunggu tanggal 28</div>
+          <div>Periode pembayaran utama</div><div id="closingOpenDate">-</div>
+          <div>Profit reguler yang terbuka bulan ini</div><div id="closingRegularProfit">Rp0</div>
+          <div>Profit terbuka dari tunggakan SPP</div><div id="closingArrearsProfit">Rp0</div>
+          <div>Profit belum dibayar dari closing sebelumnya</div><div id="closingCarryProfit">Rp0</div>
+          <div>Total profit eligible pada batch bulan ini</div><div id="closingEligibleProfit">Rp0</div>
+          <div>Profit Sharing sudah dibayar pada batch ini</div><div id="closingPaidProfit">Rp0</div>
+          <div><b>Profit Sharing aman dibayar mulai tanggal 28</b></div><div id="closingSafeProfit"><b>Rp0</b></div>
+          <div>Bagian Ms Hanny yang aman dibayar</div><div id="closingHannyProfit">Rp0</div>
+          <div>Bagian Ms Dhea yang aman dibayar</div><div id="closingDheaProfit">Rp0</div>
+        </div>
+        <div id="closingArrearsNote" class="note" style="margin-top:12px"></div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h2>Interpretasi</h2>
+        <div id="profitAdvice" class="note"></div>
+      </div>
+    </section>
+
+
+    <section id="reports" class="section">
+      <div class="card">
+        <h2>Laporan Keuangan Bulanan</h2>
+        <p class="note">Pilih periode dan bagian yang ingin dimasukkan. Template bawaan sudah disusun untuk evaluasi bulanan yang ringkas dan mudah dibaca.</p>
+
+        <div class="form-grid">
+          <div>
+            <label>Periode laporan</label>
+            <input type="month" id="printReportMonth">
+          </div>
+          <div>
+            <label>Template</label>
+            <select id="reportPreset" onchange="applyReportPreset()">
+              <option value="standard">Template Standar Bulanan</option>
+              <option value="detail">Template Lengkap + Transaksi</option>
+              <option value="collection">Fokus SPP & Piutang</option>
+            </select>
+          </div>
+          <div class="span2">
+            <label>Judul / catatan laporan (opsional)</label>
+            <input id="reportNote" placeholder="Contoh: Evaluasi Keuangan September 2026">
+          </div>
+        </div>
+
+        <div style="margin-top:16px">
+          <label>Bagian yang akan dicetak</label>
+          <div class="report-options">
+            <label><input type="checkbox" class="report-check" id="rSummary"> Ringkasan Keuangan</label>
+            <label><input type="checkbox" class="report-check" id="rCollection"> Status SPP & Piutang</label>
+            <label><input type="checkbox" class="report-check" id="rBudget"> Target vs Realisasi Anggaran</label>
+            <label><input type="checkbox" class="report-check" id="rTeaching"> Fee Mengajar</label>
+            <label><input type="checkbox" class="report-check" id="rGrowth"> Rincian Growth & Development</label>
+            <label><input type="checkbox" class="report-check" id="rProfit"> Profit Sharing</label>
+            <label><input type="checkbox" class="report-check" id="rUnpaid"> Daftar Siswa Belum Bayar</label>
+            <label><input type="checkbox" class="report-check" id="rIncomeDetail"> Rincian Pemasukan</label>
+            <label><input type="checkbox" class="report-check" id="rExpenseDetail"> Rincian Pengeluaran</label>
+            <label><input type="checkbox" class="report-check" id="rStudentList"> Daftar Siswa Aktif</label>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button class="primary" onclick="generateMonthlyReport()">Buat & Cetak Laporan</button>
+          <button onclick="selectAllReport(true)">Pilih Semua</button>
+          <button onclick="selectAllReport(false)">Kosongkan</button>
+          <button onclick="resetReportTemplate()">Kembali ke Default</button>
+        </div>
+      </div>
+
+      <div class="two" style="margin-top:16px">
+        <div class="card">
+          <h2>Template Bawaan</h2>
+          <p class="note"><b>Default:</b> Ringkasan, Status SPP & Piutang, Target vs Realisasi, Fee Mengajar, Growth & Development, Profit Sharing, dan Daftar Belum Bayar. Rincian pemasukan, pengeluaran, dan daftar siswa tidak dicetak secara default agar laporan tidak terlalu panjang.</p>
+        </div>
+        <div class="card">
+          <h2>Format PDF</h2>
+          <p class="note">Laporan dibuka dalam format cetak A4. Pilih <b>Print / Cetak</b> lalu <b>Save as PDF / Simpan sebagai PDF</b>. Layout menggunakan margin aman, tabel fixed-layout, dan pemisahan halaman agar teks serta garis tabel tidak terpotong.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="settings" class="section">
+      <div class="card">
+        <h2>Pengaturan Keuangan</h2>
+        <div class="form-grid">
+          <div><label>SPP default</label><input type="number" id="setSpp"></div>
+          <div><label>Saldo awal kas umum</label><input type="number" id="setOpeningBalance" min="0" placeholder="0"></div>
+          <div><label>Fee founder / siswa</label><input type="number" id="setFounderFee"></div>
+          <div><label>Fee guru reguler / siswa</label><input type="number" id="setRegularFee"></div>
+          <div><label>Profit sharing Ms Hanny (%)</label><input type="number" id="setHannyShare"></div>
+          <div><label>Operasional target (%)</label><input type="number" id="setOpex"></div>
+          <div><label>Growth target (%)</label><input type="number" id="setGrowth"></div>
+          <div><label>Management fee otomatis (%)</label><input type="number" id="setMgmt"></div>
+          <div><label>Porsi management fee Ms Hanny (%)</label><input type="number" id="setMgmtHannyShare"></div>
+        </div>
+        <div class="form-actions"><button class="primary" onclick="saveSettings()">Simpan Pengaturan</button></div>
+      </div>
+    </section>
