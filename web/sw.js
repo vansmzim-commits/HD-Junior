@@ -1,15 +1,15 @@
-// Service worker HD Star: aplikasi bisa dipasang di HP & tetap bisa dibuka saat sinyal hilang.
+// Service worker HD Junior: aplikasi bisa dipasang di HP & tetap bisa dibuka saat sinyal hilang.
 // - Berkas aplikasi (HTML/JS/CSS/logo) disimpan di cache per versi.
 // - /api/data: ambil dari jaringan dulu; bila offline, pakai salinan terakhir (hanya baca).
 // - API lain tidak pernah disimpan. Data cache dihapus saat logout.
 const VERSION = "__VERSION__";
-const SHELL = "hdstar-shell-" + VERSION;
-const DATA = "hdstar-data";
+const SHELL = "hdjunior-shell-" + VERSION;
+const DATA = "hdjunior-data";
 const ASSETS = __ASSETS__;
 
 self.addEventListener("install", e => { e.waitUntil(caches.open(SHELL).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith("hdstar-shell-") && k !== SHELL).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith("hdjunior-shell-") && k !== SHELL).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener("message", e => { if (e.data === "logout") caches.delete(DATA); });
 self.addEventListener("fetch", e => {

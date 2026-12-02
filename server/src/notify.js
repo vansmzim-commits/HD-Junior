@@ -29,7 +29,7 @@ export async function enqueue({ kind, channel, target, subject = null, body, sis
   if (!target) return false;
   if (channel === 'wa' && !waEnabled()) return false;
   if (channel === 'email' && !emailEnabled()) return false;
-  const r = await query(`INSERT INTO hdstar.notifications(dedupe_key,kind,channel,target,siswa_id,subject,body) VALUES ($1,$2,$3,$4,$5,$6,$7) ON CONFLICT (dedupe_key) DO NOTHING`,
+  const r = await query(`INSERT INTO hdjunior.notifications(dedupe_key,kind,channel,target,siswa_id,subject,body) VALUES ($1,$2,$3,$4,$5,$6,$7) ON CONFLICT (dedupe_key) DO NOTHING`,
     [dedupeKey, kind, channel, target, siswaId, subject, body]);
   return r.rowCount > 0;
 }
@@ -38,14 +38,14 @@ let processing = false;
 export async function processQueue() {
   if (processing) return 0; processing = true; let n = 0;
   try {
-    const rows = (await query(`SELECT * FROM hdstar.notifications WHERE status='queued' AND attempts < 3 ORDER BY id LIMIT 30`)).rows;
+    const rows = (await query(`SELECT * FROM hdjunior.notifications WHERE status='queued' AND attempts < 3 ORDER BY id LIMIT 30`)).rows;
     for (const x of rows) {
       try {
         if (x.channel === 'wa') await sendWa(x.target, x.body);
-        else { const m = brandedEmail({ title: x.subject || 'Informasi HD Star', intro: x.body }); await sendMail({ to: x.target, subject: x.subject || 'Informasi HD Star', ...m }); }
-        await query(`UPDATE hdstar.notifications SET status='sent', sent_at=now(), attempts=attempts+1, error=NULL WHERE id=$1`, [x.id]); n++;
+        else { const m = brandedEmail({ title: x.subject || 'Informasi HD Junior', intro: x.body }); await sendMail({ to: x.target, subject: x.subject || 'Informasi HD Junior', ...m }); }
+        await query(`UPDATE hdjunior.notifications SET status='sent', sent_at=now(), attempts=attempts+1, error=NULL WHERE id=$1`, [x.id]); n++;
       } catch (e) {
-        await query(`UPDATE hdstar.notifications SET attempts=attempts+1, error=$2, status=CASE WHEN attempts+1>=3 THEN 'failed' ELSE 'queued' END WHERE id=$1`, [x.id, String(e.message).slice(0, 300)]);
+        await query(`UPDATE hdjunior.notifications SET attempts=attempts+1, error=$2, status=CASE WHEN attempts+1>=3 THEN 'failed' ELSE 'queued' END WHERE id=$1`, [x.id, String(e.message).slice(0, 300)]);
       }
       await new Promise(r => setTimeout(r, 1200)); // jeda agar tidak dianggap spam oleh penyedia WA
     }
@@ -54,12 +54,12 @@ export async function processQueue() {
 }
 
 async function notifConfig() {
-  const r = (await query(`SELECT data FROM hdstar.records WHERE collection='config' AND id='notif' AND deleted_at IS NULL`)).rows[0];
+  const r = (await query(`SELECT data FROM hdjunior.records WHERE collection='config' AND id='notif' AND deleted_at IS NULL`)).rows[0];
   return { enabled: false, jatuhTempo: 10, ingatSebelum: 3, ingatSesudah: 3, ringkasanMingguan: true, notifAlpa: true, kanal: ['wa', 'email'], ...(r?.data || {}) };
 }
 async function lembaga() {
-  const r = (await query(`SELECT data FROM hdstar.records WHERE collection='config' AND id='settings'`)).rows[0];
-  return r?.data?.nama || 'HD Star English Course';
+  const r = (await query(`SELECT data FROM hdjunior.records WHERE collection='config' AND id='settings'`)).rows[0];
+  return r?.data?.nama || 'HD Junior';
 }
 
 // Pengingat SPP otomatis untuk bulan berjalan.
@@ -94,9 +94,9 @@ export async function absenceNotices(events) {
   for (const ev of events.filter(e => e.type === 'presensi')) {
     const alpa = Object.entries(ev.data.records || {}).filter(([sid, v]) => v === 'A' && ev.prev?.records?.[sid] !== 'A');
     if (!alpa.length) continue;
-    const kelas = (await query(`SELECT data FROM hdstar.records WHERE collection='kelas' AND id=$1`, [ev.data.kelasId])).rows[0]?.data;
+    const kelas = (await query(`SELECT data FROM hdjunior.records WHERE collection='kelas' AND id=$1`, [ev.data.kelasId])).rows[0]?.data;
     for (const [sid] of alpa) {
-      const d = (await query(`SELECT data FROM hdstar.records WHERE collection='siswa' AND id=$1 AND deleted_at IS NULL`, [sid])).rows[0]?.data; if (!d) continue;
+      const d = (await query(`SELECT data FROM hdjunior.records WHERE collection='siswa' AND id=$1 AND deleted_at IS NULL`, [sid])).rows[0]?.data; if (!d) continue;
       const tgl = new Date(ev.data.tanggal + 'T00:00:00Z').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
       const msg = `Assalamualaikum ${d.ortu || 'Bapak/Ibu'}, kami dari ${nama} menginformasikan ananda ${d.nama} tidak hadir (tanpa keterangan) di kelas ${kelas?.nama || ''} pada ${tgl}. Mohon kabari kami bila ananda berhalangan. Terima kasih 🙏`;
       const key = `alpa:${ev.data.kelasId}:${ev.data.tanggal}:${sid}`;
@@ -109,7 +109,7 @@ export async function absenceNotices(events) {
 }
 
 async function staffEmails(perm) {
-  return (await query(`SELECT email FROM hdstar.users WHERE active AND role = ANY($1)`, [rolesWith(perm)])).rows.map(r => r.email);
+  return (await query(`SELECT email FROM hdjunior.users WHERE active AND role = ANY($1)`, [rolesWith(perm)])).rows.map(r => r.email);
 }
 
 // Ringkasan mingguan (Senin) untuk pimpinan & keuangan: kas, tunggakan, profit.
@@ -122,18 +122,18 @@ export async function weeklySummary(today = wibToday()) {
   const belum = s.perSiswa.filter(x => !x.lunas).map(x => `• ${x.nama} (${x.kelas || '-'}) — sisa ${rupiah(x.tagihan - x.dibayar)}`).slice(0, 30).join('\n');
   const body = `Ringkasan ${monthLabel(m)} per ${today}:\n\nSiswa ditagih: ${s.siswaDitagih}, belum lunas: ${s.siswaBelumLunas} (piutang ${rupiah(s.piutang)})\nSPP tertagih: ${rupiah(s.pendapatan.sppTertagih)} dari ${rupiah(s.pendapatan.sppTagihan)}\nSaldo kas: ${rupiah(s.kas.saldo)}\nProfit siap: ${rupiah(s.profit.siap)} (tertahan ${rupiah(s.profit.tertahan)})\nTeaching fee belum terdanai: ${rupiah(s.teachingFee.belumTerdanai)}\n\nBelum lunas:\n${belum || '— semua lunas —'}`;
   let n = 0;
-  for (const to of await staffEmails('finance')) n += await enqueue({ kind: 'ringkasan', channel: 'email', target: to, subject: `Ringkasan mingguan HD Star — ${today}`, body, dedupeKey: `ringkasan:${today}:${to}` }) ? 1 : 0;
+  for (const to of await staffEmails('finance')) n += await enqueue({ kind: 'ringkasan', channel: 'email', target: to, subject: `Ringkasan mingguan HD Junior — ${today}`, body, dedupeKey: `ringkasan:${today}:${to}` }) ? 1 : 0;
   return n;
 }
 
 // Peringatan bila backup terakhir gagal / sudah lebih dari 36 jam.
 export async function backupWatch(today = wibToday()) {
-  const r = (await query(`SELECT value, updated_at FROM hdstar.system_status WHERE key='backup'`)).rows[0];
+  const r = (await query(`SELECT value, updated_at FROM hdjunior.system_status WHERE key='backup'`)).rows[0];
   const stale = !r || Date.now() - new Date(r.updated_at).getTime() > 36 * 3600e3 || r.value?.ok === false;
   if (!stale) return 0;
   const body = r ? (r.value?.ok === false ? `Backup terakhir GAGAL (${new Date(r.updated_at).toLocaleString('id-ID')}): ${r.value?.info || ''}` : `Backup terakhir sudah lebih dari 36 jam (${new Date(r.updated_at).toLocaleString('id-ID')}).`) : 'Belum pernah ada backup yang tercatat. Pastikan jadwal backup (cron) aktif.';
   let n = 0;
-  for (const to of await staffEmails('system')) n += await enqueue({ kind: 'backup', channel: 'email', target: to, subject: '⚠️ Backup HD Star bermasalah', body: body + '\n\nPeriksa server: sudo bash scripts/backup.sh', dedupeKey: `backup:${today}:${to}` }) ? 1 : 0;
+  for (const to of await staffEmails('system')) n += await enqueue({ kind: 'backup', channel: 'email', target: to, subject: '⚠️ Backup HD Junior bermasalah', body: body + '\n\nPeriksa server: sudo bash scripts/backup.sh', dedupeKey: `backup:${today}:${to}` }) ? 1 : 0;
   return n;
 }
 

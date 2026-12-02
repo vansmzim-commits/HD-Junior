@@ -1,4 +1,4 @@
-# HD Star v2.5 — Revisi Keuangan (Final Revision Spec)
+# HD Junior v2.5 — Revisi Keuangan (Final Revision Spec)
 
 Ruang lingkup: logika & perhitungan keuangan. Tampilan, navigasi, dan alur kerja lain tidak diubah.
 

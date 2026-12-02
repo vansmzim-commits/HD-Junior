@@ -1,5 +1,5 @@
 /* =====================================================
-   HD STAR — Penangan aksi tanpa JavaScript inline (CSP ketat)
+   HD JUNIOR — Penangan aksi tanpa JavaScript inline (CSP ketat)
    Atribut onclick/onchange/oninput di template diubah tools/build.py menjadi data-on-*.
    Teksnya dijalankan oleh interpreter mini di bawah — TANPA eval/new Function —
    sehingga Content-Security-Policy bisa melarang semua script inline.

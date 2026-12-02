@@ -1,10 +1,10 @@
-const HDSTAR_LOGO = HD_LOGO;
+const HDJUNIOR_LOGO = HD_LOGO;
 const fmt = n => new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(n||0));
 const idr = n => fmt(n).replace(/\s/g,' ');
 // Tanggal lokal (bukan UTC) — dihitung dari helper course `iso()`.
 const todayStr = iso(new Date());
 const monthNow = todayStr.slice(0,7);
-// HDSTAR_EXPLICIT_DOM_BINDINGS_START
+// HDJUNIOR_EXPLICIT_DOM_BINDINGS_START
 // Explicit element references for consistent behavior across browsers.
 const mStudents = document.getElementById('mStudents');
 const mIncome = document.getElementById('mIncome');
@@ -185,7 +185,7 @@ const setOpex = document.getElementById('setOpex');
 const setGrowth = document.getElementById('setGrowth');
 const setMgmt = document.getElementById('setMgmt');
 const setOpeningBalance = document.getElementById('setOpeningBalance');
-// HDSTAR_EXPLICIT_DOM_BINDINGS_END
+// HDJUNIOR_EXPLICIT_DOM_BINDINGS_END
 
 
 
@@ -195,7 +195,7 @@ const setOpeningBalance = document.getElementById('setOpeningBalance');
 // disimpan di DB.fin. Jadi data siswa/tutor cukup diinput sekali.
 // ================================================================
 const FIN_DEFAULT_SETTINGS = {
-  spp:185000, founderFee:65000, regularFee:60000,
+  spp:250000, founderFee:65000, regularFee:60000,
   hannyShare:50, opex:15, growth:10, mgmt:5, mgmtHannyShare:50, openingBalance:0
 };
 let state = {teachers:[],students:[],payments:[],expenses:[],settings:{...FIN_DEFAULT_SETTINGS}};
@@ -388,7 +388,7 @@ function confirmVoid(kind,id){
 
 function receiptNumber(studentId, month){
   const clean=(studentId||'').replace(/[^a-z0-9]/gi,'').slice(-5).toUpperCase();
-  return `HDS-${(month||'').replace('-','')}-${clean||'00000'}`;
+  return `HDJ-${(month||'').replace('-','')}-${clean||'00000'}`;
 }
 
 function generateReceipt(studentId, month){
@@ -422,7 +422,7 @@ function generateReceipt(studentId, month){
   </style></head><body>
   <div class="wrap">
     <div class="head">
-      <div><img class="logo" src="${HDSTAR_LOGO}" alt="HD Star Course"></div>
+      <div><img class="logo" src="${HDJUNIOR_LOGO}" alt="HD Junior Course"></div>
       <div class="receipt-no"><b>No. Bukti</b><br>${receipt}<br><span class="status">LUNAS</span></div>
     </div>
     <div class="title">BUKTI PEMBAYARAN SPP</div>
@@ -437,7 +437,7 @@ function generateReceipt(studentId, month){
       <tr><td>Catatan</td><td>${esc(notes||'-')}</td></tr>
     </table>
     <div class="foot">
-      Bukti pembayaran ini dibuat melalui HD Star Finance dan merupakan catatan pembayaran SPP HD Star Course.
+      Bukti pembayaran ini dibuat melalui HD Junior Finance dan merupakan catatan pembayaran SPP HD Junior Course.
       Simpan bukti ini untuk arsip pembayaran.
     </div>
   </div>
@@ -450,12 +450,12 @@ function generateGeneralReceipt(paymentId){
   const p=state.payments.find(x=>x.id===paymentId);if(!p)return toast('Data pemasukan tidak ditemukan.');
   const st=state.students.find(x=>x.id===p.studentId);
   const type=paymentType(p);
-  const receipt=p.receiptNo||('HDS-'+p.date.replaceAll('-','')+'-'+p.id.slice(-5).toUpperCase());
+  const receipt=p.receiptNo||('HDJ-'+p.date.replaceAll('-','')+'-'+p.id.slice(-5).toUpperCase());
   const win=window.open('','_blank','width=760,height=900');
   if(!win)return toast('Browser memblokir jendela bukti pembayaran. Izinkan pop-up untuk aplikasi ini.');
   win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${receipt}</title><style>
   *{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;margin:0;background:#eef3f8;color:#10233f}.wrap{max-width:700px;margin:28px auto;background:#fff;padding:34px 40px;border:1px solid #cfdae6;border-radius:14px}.head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;border-bottom:2px solid #163a63;padding-bottom:18px}.logo{width:126px;height:auto}.receipt-no{text-align:right;font-size:12px;line-height:1.6}.title{text-align:center;font-weight:700;font-size:18px;margin:26px 0 20px}table{width:100%;border-collapse:collapse}td{padding:9px 5px;border-bottom:1px solid #dde5ee;font-size:14px}td:first-child{width:38%;color:#52657b}.amount{font-size:19px;font-weight:700;color:#0d2745}.status{display:inline-block;border:1px solid #276749;color:#276749;border-radius:999px;padding:4px 10px;font-size:12px}.foot{margin-top:28px;padding-top:16px;border-top:1px solid #dde5ee;font-size:11px;color:#66758a;line-height:1.6}.actions{max-width:700px;margin:0 auto 24px;display:flex;gap:8px;justify-content:flex-end}button{border:0;background:#163a63;color:#fff;padding:10px 15px;border-radius:8px;cursor:pointer}@media print{body{background:#fff}.wrap{margin:0;border:0;border-radius:0;max-width:none}.actions{display:none}}
-  </style></head><body><div class="wrap"><div class="head"><img class="logo" src="${HDSTAR_LOGO}" alt="HD Star Course"><div class="receipt-no"><b>No. Bukti</b><br>${receipt}<br><span class="status">DITERIMA</span></div></div><div class="title">BUKTI PEMBAYARAN</div><table>
+  </style></head><body><div class="wrap"><div class="head"><img class="logo" src="${HDJUNIOR_LOGO}" alt="HD Junior Course"><div class="receipt-no"><b>No. Bukti</b><br>${receipt}<br><span class="status">DITERIMA</span></div></div><div class="title">BUKTI PEMBAYARAN</div><table>
   <tr><td>Jenis Pembayaran</td><td><b>${esc(paymentTypeLabel(type))}</b></td></tr>
   <tr><td>Nama Siswa / Sumber</td><td>${esc(st?.name||p.title||'-')}</td></tr>
   <tr><td>Kelas / Grup</td><td>${esc(st?.className||'-')}</td></tr>
@@ -464,7 +464,7 @@ function generateGeneralReceipt(paymentId){
   <tr><td>Metode Pembayaran</td><td>${esc(p.method||'-')}</td></tr>
   <tr><td>Total Dibayar</td><td class="amount">${idr(p.amount)}</td></tr>
   <tr><td>Catatan</td><td>${esc(p.note||'-')}</td></tr>
-  </table><div class="foot">Bukti pembayaran ini dibuat melalui HD Star Finance dan merupakan catatan penerimaan HD Star Course.</div></div><div class="actions"><button data-print="1">Cetak / Simpan PDF</button></div></body></html>`);
+  </table><div class="foot">Bukti pembayaran ini dibuat melalui HD Junior Finance dan merupakan catatan penerimaan HD Junior Course.</div></div><div class="actions"><button data-print="1">Cetak / Simpan PDF</button></div></body></html>`);
   win.document.close(); bindPopupPrint(win);
 }
 // Filter bulan transaksi, diisi dari tombol "lihat" Kas Masuk di dashboard.
@@ -1087,7 +1087,7 @@ function generateMonthlyReport(){
   if(!win)return toast('Browser memblokir jendela laporan. Izinkan pop-up untuk aplikasi ini.');
 
   win.document.write(`<!doctype html><html><head><meta charset="utf-8">
-  <title>Laporan Keuangan HD Star - ${esc(monthLabelID(m))}</title>
+  <title>Laporan Keuangan HD Junior - ${esc(monthLabelID(m))}</title>
   <style>
     @page{size:A4 portrait;margin:12mm 11mm 13mm}
     *{box-sizing:border-box}
@@ -1128,7 +1128,7 @@ function generateMonthlyReport(){
   </style></head><body>
     <div class="report">
       <div class="header">
-        <div><img class="logo" src="${HDSTAR_LOGO}" alt="HD Star Course"></div>
+        <div><img class="logo" src="${HDJUNIOR_LOGO}" alt="HD Junior Course"></div>
         <div class="meta">
           <h1>Laporan Keuangan Bulanan</h1>
           <div class="period">${esc(monthLabelID(m))}</div>
@@ -1137,7 +1137,7 @@ function generateMonthlyReport(){
         </div>
       </div>
       ${sections.join('')}
-      <div class="footer-note">HD Star Finance • Laporan dibuat berdasarkan data yang telah diinput pada aplikasi. Pastikan seluruh transaksi bulan terkait sudah dicatat sebelum evaluasi dan profit sharing.</div>
+      <div class="footer-note">HD Junior Finance • Laporan dibuat berdasarkan data yang telah diinput pada aplikasi. Pastikan seluruh transaksi bulan terkait sudah dicatat sebelum evaluasi dan profit sharing.</div>
     </div>
     <div class="actions"><button data-print="1">Cetak / Simpan PDF</button></div>
   </body></html>`);
@@ -1230,12 +1230,12 @@ function csvDownload(filename, rows){
 function exportPaymentsCSV(){
   const rows=[['Tanggal','Jenis','Periode SPP','Siswa / Sumber','Keterangan','Nominal','Metode','Status Kewajiban','Catatan','Dibatalkan']];
   state.payments.forEach(p=>{const st=state.students.find(x=>x.id===p.studentId);rows.push([p.date,paymentType(p),p.month||'',st?.name||'',p.title||'',p.amount,p.method,isProductIncome(p)?(p.fulfilled===true?'Selesai':'Belum selesai'):'-',p.note||'',p.void?('Ya: '+p.void.reason):''])});
-  csvDownload('HD_Star_Pemasukan.csv',rows);
+  csvDownload('HD_Junior_Pemasukan.csv',rows);
 }
 function exportStudentsCSV(){
   const rows=[['Nama','Kelas','Pengajar','SPP','Status','Catatan']];
   state.students.forEach(s=>rows.push([s.name,s.className,teacherName(s.teacherId),s.fee,s.active?'Aktif':'Nonaktif',s.note||'']));
-  csvDownload('HD_Star_Data_Siswa.csv',rows);
+  csvDownload('HD_Junior_Data_Siswa.csv',rows);
 }
 function renderAdvanceLedger(){
   if(!window.advanceLedgerRows)return;

@@ -1,9 +1,9 @@
 {
-  "name": "hdstar-server",
+  "name": "hdjunior-server",
   "version": "2.5.0",
   "private": true,
   "type": "module",
-  "description": "HD Star \u2014 Sistem Kursus & Keuangan (server)",
+  "description": "HD Junior \u2014 Sistem Kursus & Keuangan (server)",
   "engines": {
     "node": ">=22"
   },

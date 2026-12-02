@@ -1,4 +1,4 @@
-# Keamanan HD Star
+# Keamanan HD Junior
 
 ## Ringkasan kontrol
 
@@ -10,14 +10,14 @@
 | Verifikasi 2 langkah | Pimpinan/Keuangan/Admin Akademik: kode 6 digit via email (berlaku 10 menit, maks. 5 percobaan) saat login dari perangkat baru. Perangkat tepercaya disimpan 30 hari (cookie `hd_dev`, hash di DB) dan dicabut saat ganti/reset password. Atur dengan `REQUIRE_2FA` | `auth.js`, tabel `login_challenges`, `trusted_devices` |
 | Peran | 6 peran dengan peta hak akses tunggal. Server menolak (403) semua aksi di luar hak peran; perubahan peran mencabut sesi lama; pimpinan terakhir tidak bisa dihapus/diturunkan | `perms.js`, `auth.js` |
 | CSRF | Token per sesi (header `X-CSRF-Token`) + cek header `Origin` untuk semua permintaan yang mengubah data | `server.js → handleApi` |
-| Brute force | Per IP: maks. 30 percobaan gagal per 15 menit. Per akun/NIS: maks. 10. Akun staf terkunci 15 menit setelah 8 kali salah; PIN terkunci 15 menit setelah 6 kali salah. Nginx menambah `limit_req` di `/api/auth/` | `auth.js`, `deploy/nginx-hdstar.conf` |
+| Brute force | Per IP: maks. 30 percobaan gagal per 15 menit. Per akun/NIS: maks. 10. Akun staf terkunci 15 menit setelah 8 kali salah; PIN terkunci 15 menit setelah 6 kali salah. Nginx menambah `limit_req` di `/api/auth/` | `auth.js`, `deploy/nginx-hdjunior.conf` |
 | Enumerasi akun | "Lupa password" selalu memberi jawaban sama. Verifikasi hash tetap dijalankan walau akun tidak ada, supaya waktu respons tidak membocorkan informasi | `auth.js` |
 | Otorisasi | Setiap peran hanya menerima data miliknya (snapshot difilter di server). Setiap perubahan diperiksa per record di server: tutor hanya bisa menulis presensi/nilai/tugas/materi kelasnya; siswa/ortu hanya baca | `data.js` |
 | Kontrol keuangan | Transaksi tidak bisa dihapus, hanya **dibatalkan (void)** dengan alasan. **Tutup buku** mengunci bulan (HTTP 423 untuk perubahan); buka kembali hanya pimpinan + alasan. **Maker-checker** untuk pembayaran ke founder: status persetujuan ditentukan server, pencatat tidak bisa menyetujui sendiri. Laporan resmi dihitung di server dengan `finance-core.js` yang sama dengan browser | `data.js`, `finance.js`, `shared/finance-core.js` |
 | Integritas relasi | NIS unik (index unik + kunci di server), nomor kuitansi urut dari tabel `counters`, cek keberadaan kelas/tutor/siswa yang dirujuk, penghapusan data yang masih dipakai ditolak (409), void final, koreksi nominal hanya peran keuangan dengan catatan nilai lama → baru di audit | `data.js`, `sql/003_integrity.sql` |
 | Integritas data | Versi per record (optimistic locking) mencegah edit bersamaan saling menimpa. Semua perubahan satu sinkronisasi berjalan dalam **satu transaksi** | `data.js → applyChanges` |
 | Validasi | Bentuk dan nilai per koleksi divalidasi (nominal > 0, tanggal, nilai 0–100, dst.), ukuran record dibatasi 200 KB dan body 8 MB | `data.js → validate` |
-| Database | Role `hdstar_app` hanya punya SELECT/INSERT/UPDATE/DELETE pada tabel aplikasi; **tidak punya DDL dan tidak bisa UPDATE/DELETE audit_log**. Migrasi berjalan di container terpisah dengan `hdstar_owner`. Skema `public` dikunci. Autentikasi SCRAM-SHA-256 | `sql/001_init.sql`, `deploy/initdb/` |
+| Database | Role `hdjunior_app` hanya punya SELECT/INSERT/UPDATE/DELETE pada tabel aplikasi; **tidak punya DDL dan tidak bisa UPDATE/DELETE audit_log**. Migrasi berjalan di container terpisah dengan `hdjunior_owner`. Skema `public` dikunci. Autentikasi SCRAM-SHA-256 | `sql/001_init.sql`, `deploy/initdb/` |
 | Jaringan | PostgreSQL hanya di jaringan Docker `internal` (tanpa port ke host). App hanya terbuka di `127.0.0.1` di belakang Nginx + HTTPS. Firewall hanya membuka 22/80/443 | `docker-compose.yml`, `scripts/install.sh` |
 | Container | Non-root (`USER node`), filesystem read-only, `cap_drop: ALL`, `no-new-privileges`, batas memori | `Dockerfile`, `docker-compose.yml` |
 | Header HTTP | CSP ketat: `script-src 'self'` **tanpa `unsafe-inline`** (handler di HTML diubah saat build menjadi `data-on-*` dan dijalankan oleh `web/handlers.js` tanpa `eval`), `default-src 'self'`, `frame-ancestors 'none'`, `object-src 'none'`), HSTS, `X-Frame-Options: DENY`, `nosniff`, Referrer-Policy, Permissions-Policy | `server.js` |

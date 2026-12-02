@@ -1,5 +1,5 @@
 /* =====================================================
-   HD STAR — PWA: pasang di layar utama HP & mode offline (baca saja)
+   HD JUNIOR — PWA: pasang di layar utama HP & mode offline (baca saja)
    ===================================================== */
 let OFFLINE = false;
 // Service worker hanya aktif di HTTPS (atau localhost untuk uji).
@@ -20,5 +20,5 @@ let deferredInstall = null;
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstall = e; document.body.classList.add("can-install"); });
 async function installApp(){
   if(deferredInstall){ deferredInstall.prompt(); await deferredInstall.userChoice; deferredInstall=null; document.body.classList.remove("can-install"); return; }
-  openModal(`<h3>Pasang HD Star di HP</h3><p style="font-size:13.5px;line-height:1.7"><b>Android (Chrome):</b> menu ⋮ → <i>Tambahkan ke layar utama</i> / <i>Instal aplikasi</i>.<br><b>iPhone (Safari):</b> tombol Bagikan ⬆️ → <i>Tambah ke Layar Utama</i>.</p><div class="modal-actions"><button class="btn btn-primary" onclick="closeModal()">OK</button></div>`);
+  openModal(`<h3>Pasang HD Junior di HP</h3><p style="font-size:13.5px;line-height:1.7"><b>Android (Chrome):</b> menu ⋮ → <i>Tambahkan ke layar utama</i> / <i>Instal aplikasi</i>.<br><b>iPhone (Safari):</b> tombol Bagikan ⬆️ → <i>Tambah ke Layar Utama</i>.</p><div class="modal-actions"><button class="btn btn-primary" onclick="closeModal()">OK</button></div>`);
 }

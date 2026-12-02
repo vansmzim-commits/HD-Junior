@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Uji end-to-end HD Star v2 (server + database + browser).
+"""Uji end-to-end HD Junior v2 (server + database + browser).
 
 Butuh: PostgreSQL lokal (lihat TEST_DB di bawah), Node 22, Chrome + Playwright (Python).
 Menjalankan server dengan SMTP & Claude API palsu (tools/fakes.py), lalu menguji:
@@ -16,14 +16,14 @@ ROOT = Path(__file__).resolve().parent.parent
 PSQL = os.environ.get("TEST_PSQL", "psql -h /tmp -p 55432 -U postgres -v ON_ERROR_STOP=1 -q")
 PORT, SMTP, AIP = 3399, 2525, 3499
 BASE = f"http://127.0.0.1:{PORT}"
-OUT = Path(tempfile.mkdtemp(prefix="hdstar_e2e_"))
+OUT = Path(tempfile.mkdtemp(prefix="hdjunior_e2e_"))
 ENV = {
     **os.environ,
-    "DATABASE_URL": "postgres://hdstar_app:apppw@127.0.0.1:55432/hdstar_test",
-    "MIGRATION_DATABASE_URL": "postgres://hdstar_owner:ownerpw@127.0.0.1:55432/hdstar_test",
+    "DATABASE_URL": "postgres://hdjunior_app:apppw@127.0.0.1:55432/hdjunior_test",
+    "MIGRATION_DATABASE_URL": "postgres://hdjunior_owner:ownerpw@127.0.0.1:55432/hdjunior_test",
     "PORT": str(PORT), "COOKIE_SECURE": "false", "TRUST_PROXY": "false",
     "SETUP_TOKEN": "setup-test-token-123", "PUBLIC_URL": BASE, "DB_DRIVER": "builtin",
-    "SMTP_HOST": "127.0.0.1", "SMTP_PORT": str(SMTP), "SMTP_USER": "hdstar@test.local", "SMTP_PASS": "x",
+    "SMTP_HOST": "127.0.0.1", "SMTP_PORT": str(SMTP), "SMTP_USER": "hdjunior@test.local", "SMTP_PASS": "x",
     "UPLOAD_DIR": str(OUT / "uploads"), "SCHEDULER": "false",
     "ANTHROPIC_API_KEY": "test-key", "ANTHROPIC_BASE_URL": f"http://127.0.0.1:{AIP}", "AI_DAILY_LIMIT": "50",
     "N8N_WEBHOOK_URL": "http://127.0.0.1:3498/webhook/hd-event", "N8N_WEBHOOK_SECRET": "rahasia-uji",
@@ -38,7 +38,7 @@ class _Hook(http.server.BaseHTTPRequestHandler):
         self.send_response(200); self.end_headers(); self.wfile.write(b"ok")
     def log_message(self, *a): pass
 threading.Thread(target=http.server.ThreadingHTTPServer(("127.0.0.1", 3498), _Hook).serve_forever, daemon=True).start()
-ADMIN = ("admin@hdstar.id", "RahasiaKuat2026")
+ADMIN = ("admin@hdjunior.id", "RahasiaKuat2026")
 errors, passed = [], [0]
 
 def check(cond, msg):
@@ -47,7 +47,7 @@ def check(cond, msg):
     passed[0] += 1
     print("  ✓", msg)
 
-def psql(sql, db="hdstar_test"):
+def psql(sql, db="hdjunior_test"):
     return subprocess.run(f'{PSQL} -d {db} -At -c "{sql}"', shell=True, capture_output=True, text=True)
 
 def http(method, path, body=None, cookie=None, headers=None):
@@ -67,7 +67,7 @@ def latest_otp():
     time.sleep(0.4)
     files = sorted(glob.glob(str(OUT / "mail" / "*.eml")))
     for f in reversed(files):
-        m = re.search(r"Subject: Kode masuk HD Star: (\d{6})", open(f).read())
+        m = re.search(r"Subject: Kode masuk HD Junior: (\d{6})", open(f).read())
         if m: return m.group(1)
     raise AssertionError("email kode 2FA tidak ditemukan")
 
@@ -118,7 +118,7 @@ def wait_synced(pg, timeout=8.0):
 def main():
     subprocess.run("su postgres -c \"/usr/lib/postgresql/16/bin/pg_ctl -D /tmp/pgdata/d -o '-p 55432 -k /tmp' -l /tmp/pgdata/log start\" >/dev/null 2>&1", shell=True)
     time.sleep(1)
-    psql("DROP SCHEMA IF EXISTS hdstar CASCADE")
+    psql("DROP SCHEMA IF EXISTS hdjunior CASCADE")
     subprocess.run("rm -rf " + str(OUT / "uploads"), shell=True)
     subprocess.run(["python3", str(ROOT / "tools" / "build.py")], check=True, capture_output=True)
     fakes = subprocess.Popen(["python3", str(ROOT / "tools" / "fakes.py"), str(SMTP), str(AIP), str(OUT)])
@@ -200,15 +200,15 @@ def run():
         page.wait_for_selector("#modalBox:has-text('PIN Baru')"); modal_click("Selesai")
         synced()
         dewi = page.evaluate("DB.siswa.find(s=>s.nama==='Dewi Anggraini')")
-        check(psql(f"SELECT count(*) FROM hdstar.records WHERE collection='siswa' AND deleted_at IS NULL").stdout.strip() == "2", "2 siswa tersimpan di database")
-        check(psql("SELECT count(*) FROM hdstar.records WHERE data::text ~ 'pinSiswa|pinOrtu'").stdout.strip() == "0", "PIN tidak tersimpan di data record")
-        check(psql("SELECT pin_siswa_hash LIKE 'scrypt$%' FROM hdstar.student_credentials LIMIT 1").stdout.strip() == "t", "PIN disimpan sebagai hash scrypt")
+        check(psql(f"SELECT count(*) FROM hdjunior.records WHERE collection='siswa' AND deleted_at IS NULL").stdout.strip() == "2", "2 siswa tersimpan di database")
+        check(psql("SELECT count(*) FROM hdjunior.records WHERE data::text ~ 'pinSiswa|pinOrtu'").stdout.strip() == "0", "PIN tidak tersimpan di data record")
+        check(psql("SELECT pin_siswa_hash LIKE 'scrypt$%' FROM hdjunior.student_credentials LIMIT 1").stdout.strip() == "t", "PIN disimpan sebagai hash scrypt")
         check("pinSiswa" not in json.dumps(page.evaluate("DB.siswa")), "PIN tidak pernah dikirim ke browser")
 
         print("4. Keuangan")
         go("tagihan")
         page.evaluate(f"formBayarSpp('{dewi['id']}', bulanIni)"); modal_click("Simpan"); synced()
-        check(psql("SELECT count(*) FROM hdstar.records WHERE collection='payments'").stdout.strip() == "1", "pembayaran SPP tersimpan di database")
+        check(psql("SELECT count(*) FROM hdjunior.records WHERE collection='payments'").stdout.strip() == "1", "pembayaran SPP tersimpan di database")
         go("tagihan")
         eko_id = page.evaluate("DB.siswa.find(s=>s.nama==='Eko Prasetyo').id")
         page.evaluate(f"formPengingat('{eko_id}', bulanIni)")
@@ -240,7 +240,7 @@ def run():
         go("asisten"); page.evaluate("aiAsk('Siapa saja siswanya?')"); page.wait_for_timeout(1000)
         check("Dewi Anggraini" in page.inner_text("#aiLog"), "asisten AI menjawab dari data database")
         ctx_mail = sorted(glob.glob(str(OUT / "mail" / "*.eml")))
-        page.evaluate(f"kirimEmailOrtu('{dewi['id']}','Uji','Halo dari HD Star','x')"); page.wait_for_timeout(600)
+        page.evaluate(f"kirimEmailOrtu('{dewi['id']}','Uji','Halo dari HD Junior','x')"); page.wait_for_timeout(600)
         check(len(glob.glob(str(OUT / "mail" / "*.eml"))) == len(ctx_mail) + 1, "email ke orang tua terkirim via SMTP")
 
         print("5. Simpan & muat ulang (data dari server)")
@@ -267,13 +267,13 @@ def run():
         for m in tp.evaluate("menuItems().map(m=>m.id)"):
             tp.evaluate(f"go('{m}')"); tp.wait_for_timeout(150)
         tp.evaluate("formPresensi(SESSION.refId)"); tp.locator("#modalBox button", has_text="Simpan Presensi").click(); wait_synced(tp)
-        check(psql("SELECT count(*) FROM hdstar.records WHERE collection='presensi'").stdout.strip() == "1", "tutor menyimpan presensi")
+        check(psql("SELECT count(*) FROM hdjunior.records WHERE collection='presensi'").stdout.strip() == "1", "tutor menyimpan presensi")
         tp.evaluate("formNilai(SESSION.refId)")
         for k in ["speaking", "listening", "reading", "writing", "grammar", "vocab"]: tp.fill(f"#f_{k}", "82")
         tp.click("#modalBox button:has-text('Tulis dengan AI')"); tp.wait_for_timeout(700)
         check("Grammar" in tp.input_value("#f_cat"), "AI menulis catatan rapor untuk tutor")
         tp.locator("#modalBox button", has_text="Simpan").last.click(); wait_synced(tp)
-        check(psql("SELECT count(*) FROM hdstar.records WHERE collection='nilai'").stdout.strip() == "1", "tutor menyimpan nilai")
+        check(psql("SELECT count(*) FROM hdjunior.records WHERE collection='nilai'").stdout.strip() == "1", "tutor menyimpan nilai")
         # Upaya terlarang lewat API langsung
         r = tp.evaluate("""async()=>{ try{ await api('POST','/api/sync',{changes:[{op:'put',collection:'payments',id:'X1',data:{id:'X1',type:'SPP',amount:1,date:'2026-01-01',month:'2026-01'},baseVersion:0}]}); return 'lolos'; }catch(e){ return e.status; } }""")
         check(r == 403, "tutor tidak bisa menulis data keuangan (403)")
@@ -306,18 +306,18 @@ def run():
         check(http("POST", "/api/sync", {"changes": []}, cookie=c)[0] == 403, "POST tanpa token CSRF ditolak")
         check(http("POST", "/api/sync", {"changes": []}, cookie=c, headers={"X-CSRF-Token": csrf, "Origin": "https://evil.example"})[0] == 403, "POST dari origin lain ditolak")
         check(http("POST", "/api/sync", {"changes": []}, cookie=c, headers={"X-CSRF-Token": csrf})[0] == 200, "POST dengan token CSRF diterima")
-        http("POST", "/api/users", {"email": "kunci@hdstar.id", "name": "Uji Kunci", "role": "akademik"}, cookie=c, headers={"X-CSRF-Token": csrf})
-        accept_invite("kunci@hdstar.id", "KataSandi2026x")
-        st = [http("POST", "/api/auth/login", {"email": "kunci@hdstar.id", "password": "salah-salah-1"})[0] for _ in range(9)]
+        http("POST", "/api/users", {"email": "kunci@hdjunior.id", "name": "Uji Kunci", "role": "akademik"}, cookie=c, headers={"X-CSRF-Token": csrf})
+        accept_invite("kunci@hdjunior.id", "KataSandi2026x")
+        st = [http("POST", "/api/auth/login", {"email": "kunci@hdjunior.id", "password": "salah-salah-1"})[0] for _ in range(9)]
         check(423 in st, f"akun dikunci setelah 8x salah password ({st})")
-        check(http("POST", "/api/auth/login", {"email": "kunci@hdstar.id", "password": "KataSandi2026x"})[0] in (423, 429), "password benar pun ditolak selama terkunci")
+        check(http("POST", "/api/auth/login", {"email": "kunci@hdjunior.id", "password": "KataSandi2026x"})[0] in (423, 429), "password benar pun ditolak selama terkunci")
         csp = http("GET", "/")[2].get("Content-Security-Policy", "")
         check("script-src 'self'" in csp and "unsafe-inline" not in csp.split("script-src")[1].split(";")[0], "CSP ketat: script tanpa unsafe-inline")
-        r2 = subprocess.run("PGPASSWORD=apppw psql -h 127.0.0.1 -p 55432 -U hdstar_app -d hdstar_test -Atc \"UPDATE hdstar.audit_log SET action='x'\"", shell=True, capture_output=True, text=True)
+        r2 = subprocess.run("PGPASSWORD=apppw psql -h 127.0.0.1 -p 55432 -U hdjunior_app -d hdjunior_test -Atc \"UPDATE hdjunior.audit_log SET action='x'\"", shell=True, capture_output=True, text=True)
         check("permission denied" in r2.stderr, "role aplikasi tidak bisa mengubah jejak audit")
-        r3 = subprocess.run("PGPASSWORD=apppw psql -h 127.0.0.1 -p 55432 -U hdstar_app -d hdstar_test -Atc \"DROP TABLE hdstar.records\"", shell=True, capture_output=True, text=True)
+        r3 = subprocess.run("PGPASSWORD=apppw psql -h 127.0.0.1 -p 55432 -U hdjunior_app -d hdjunior_test -Atc \"DROP TABLE hdjunior.records\"", shell=True, capture_output=True, text=True)
         check("must be owner" in r3.stderr or "permission denied" in r3.stderr, "role aplikasi tidak bisa DROP tabel")
-        check(int(psql("SELECT count(*) FROM hdstar.audit_log WHERE action='login_failed'").stdout.strip()) >= 8, "login gagal tercatat di audit")
+        check(int(psql("SELECT count(*) FROM hdjunior.audit_log WHERE action='login_failed'").stdout.strip()) >= 8, "login gagal tercatat di audit")
         go("audit", 600)
         check("Login gagal" in page.inner_text("#pageContent"), "halaman Jejak Aktivitas menampilkan log")
 
@@ -329,14 +329,14 @@ def run():
         check(p2.evaluate(f"getSiswa('{dewi['id']}').ortu") == "Ibu Sari A", "edit bentrok terdeteksi: data tidak tertimpa diam-diam")
         c4.close()
 
-        print("10. Gabungkan backup HD Star Finance lama")
+        print("10. Gabungkan backup HD Junior Finance lama")
         legacy = {"teachers": [{"id": "teacher_x1", "name": "Ms Rina", "type": "regular", "fee": 60000, "active": True}],
                   "students": [{"id": "st1", "name": "Alya Putri", "className": "Senin-Rabu A", "teacherId": "teacher_x1", "fee": 185000, "active": True}],
                   "payments": [{"id": "p1", "type": "SPP", "studentId": "st1", "month": "2026-10", "amount": 185000, "date": "2026-10-05", "method": "Transfer"}],
                   "expenses": [], "settings": {"spp": 185000}}
         f = OUT / "fin.json"; f.write_text(json.dumps(legacy))
         go("pengaturan"); page.locator("input[type=file]").nth(1).set_input_files(str(f)); page.wait_for_timeout(500); synced()
-        check(psql("SELECT count(*) FROM hdstar.records WHERE collection='siswa' AND data->>'nama'='Alya Putri'").stdout.strip() == "1", "backup Finance lama masuk ke database")
+        check(psql("SELECT count(*) FROM hdjunior.records WHERE collection='siswa' AND data->>'nama'='Alya Putri'").stdout.strip() == "1", "backup Finance lama masuk ke database")
         page.evaluate("closeModal()")
 
         print("11. Lupa password via email")
@@ -352,7 +352,7 @@ def run():
         pay = page.evaluate("DB.fin.payments.find(p=>p.type==='SPP' && !p.void)")
         go("pemasukan")
         page.evaluate(f"deletePayment('{pay['id']}')"); page.fill("#void_reason", "salah input uji"); modal_click("Batalkan Transaksi"); synced()
-        check(psql(f"SELECT data->'void'->>'reason' FROM hdstar.records WHERE collection='payments' AND id='{pay['id']}'").stdout.strip() == "salah input uji", "transaksi dibatalkan dengan alasan (tidak hilang)")
+        check(psql(f"SELECT data->'void'->>'reason' FROM hdjunior.records WHERE collection='payments' AND id='{pay['id']}'").stdout.strip() == "salah input uji", "transaksi dibatalkan dengan alasan (tidak hilang)")
         go("tagihan")
         check("Belum" in page.inner_text("#pageContent"), "SPP kembali belum lunas setelah transaksi dibatalkan")
         c, csrf = login_cookie(*ADMIN)
@@ -371,11 +371,11 @@ def run():
         check("Tutup buku" in page.inner_text("#pageContent"), "halaman Tutup Buku tampil")
 
         print("14. Peran keuangan, akademik, pimpinan kedua & persetujuan")
-        for email, role in [("keu@hdstar.id", "keuangan"), ("akad@hdstar.id", "akademik"), ("bos2@hdstar.id", "pimpinan")]:
+        for email, role in [("keu@hdjunior.id", "keuangan"), ("akad@hdjunior.id", "akademik"), ("bos2@hdjunior.id", "pimpinan")]:
             st, b, _ = http("POST", "/api/users", {"email": email, "name": role.title(), "role": role}, cookie=c, headers={"X-CSRF-Token": csrf})
             check(st == 200 and b.get("emailed"), f"akun {role} dibuat & undangan dikirim")
             accept_invite(email, "KataSandi2026x")
-        ck, kcsrf = login_cookie("keu@hdstar.id", "KataSandi2026x")
+        ck, kcsrf = login_cookie("keu@hdjunior.id", "KataSandi2026x")
         d = http("GET", "/api/data", cookie=ck)[1]
         check(d["me"]["role"] == "keuangan" and "finance" in d["me"]["perms"] and "academic" not in d["me"]["perms"], "keuangan: hak akses keuangan tanpa akademik")
         st, _, _ = sync(ck, kcsrf, [{"op": "put", "collection": "siswa", "id": dewi["id"], "baseVersion": d["versions"][f"siswa:{dewi['id']}"], "data": {**[x for x in d["data"]["siswa"] if x["id"] == dewi["id"]][0], "nama": "Diubah"}}])
@@ -384,7 +384,7 @@ def run():
         check(st == 200, "keuangan bisa mencatat pengeluaran")
         st, _, _ = http("POST", "/api/finance/close", {"bulan": prev}, cookie=ck, headers={"X-CSRF-Token": kcsrf})
         check(st == 403, "keuangan tidak bisa tutup buku (khusus pimpinan)")
-        ca, acsrf = login_cookie("akad@hdstar.id", "KataSandi2026x")
+        ca, acsrf = login_cookie("akad@hdjunior.id", "KataSandi2026x")
         da = http("GET", "/api/data", cookie=ca)[1]
         check(len(da["data"]["expenses"]) == 0, "admin akademik tidak menerima data pengeluaran/profit")
         st, _, _ = sync(ca, acsrf, [{"op": "put", "collection": "expenses", "id": "EA1", "baseVersion": 0, "data": {"id": "EA1", "date": "2026-11-01", "period": "2026-11", "category": "Operasional", "amount": 1, "desc": "x"}}])
@@ -397,16 +397,16 @@ def run():
         # Persetujuan pembayaran founder (maker–checker)
         mf = {"id": "EM1", "date": page.evaluate("iso(today)"), "period": page.evaluate("bulanIni"), "category": "Management Fee", "recipientId": "teacher_hanny", "amount": 1000, "desc": "uji"}
         st, b, _ = sync(c, csrf, [{"op": "put", "collection": "expenses", "id": "EM1", "baseVersion": 0, "data": mf}])
-        apr = json.loads(psql("SELECT data->'approval' FROM hdstar.records WHERE collection='expenses' AND id='EM1'").stdout.strip())
+        apr = json.loads(psql("SELECT data->'approval' FROM hdjunior.records WHERE collection='expenses' AND id='EM1'").stdout.strip())
         check(apr["status"] == "pending", "pembayaran founder menunggu persetujuan (ada pimpinan lain)")
         check(http("POST", "/api/approvals/expense/EM1", {"approve": True}, cookie=c, headers={"X-CSRF-Token": csrf})[0] == 403, "pencatat tidak bisa menyetujui sendiri")
-        cb, bcsrf = login_cookie("bos2@hdstar.id", "KataSandi2026x")
+        cb, bcsrf = login_cookie("bos2@hdjunior.id", "KataSandi2026x")
         check(http("POST", "/api/approvals/expense/EM1", {"approve": True}, cookie=cb, headers={"X-CSRF-Token": bcsrf})[0] == 200, "pimpinan kedua menyetujui")
-        check(json.loads(psql("SELECT data->'approval' FROM hdstar.records WHERE collection='expenses' AND id='EM1'").stdout.strip())["status"] == "approved", "status persetujuan tersimpan")
+        check(json.loads(psql("SELECT data->'approval' FROM hdjunior.records WHERE collection='expenses' AND id='EM1'").stdout.strip())["status"] == "approved", "status persetujuan tersimpan")
         # Browser: login sebagai keuangan → menu sesuai peran
         c5 = browser.new_context(locale="id-ID", timezone_id="Asia/Jakarta"); kp = c5.new_page()
         kp.on("pageerror", lambda e: errors.append(f"keuangan pageerror: {e}"))
-        browser_staff_login(kp, "keu@hdstar.id", "KataSandi2026x")
+        browser_staff_login(kp, "keu@hdjunior.id", "KataSandi2026x")
         ids = kp.evaluate("menuItems().map(m=>m.id)")
         check("profit" in ids and "siswa" not in ids and "akun" not in ids, "menu keuangan sesuai peran")
         for m in ids: kp.evaluate(f"go('{m}')"); kp.wait_for_timeout(200)
@@ -422,9 +422,9 @@ def run():
         op.fill("#li_nis", dewi["nis"]); op.fill("#li_pin", pin_ortu); op.click("#li_btn"); op.wait_for_selector("#app", state="visible")
         op.evaluate("go('konfirmasi')"); op.wait_for_timeout(200)
         op.set_input_files("#kf_file", str(png)); op.fill("#kf_jml", "185000"); op.click("#kf_btn"); op.wait_for_timeout(1200)
-        check(psql("SELECT count(*) FROM hdstar.records WHERE collection='konfirmasi'").stdout.strip() == "1", "orang tua mengirim konfirmasi + bukti")
-        check(psql("SELECT count(*) FROM hdstar.files WHERE purpose='bukti_bayar'").stdout.strip() == "1", "file bukti tersimpan (tercatat di tabel files)")
-        fid = psql("SELECT id FROM hdstar.files LIMIT 1").stdout.strip()
+        check(psql("SELECT count(*) FROM hdjunior.records WHERE collection='konfirmasi'").stdout.strip() == "1", "orang tua mengirim konfirmasi + bukti")
+        check(psql("SELECT count(*) FROM hdjunior.files WHERE purpose='bukti_bayar'").stdout.strip() == "1", "file bukti tersimpan (tercatat di tabel files)")
+        fid = psql("SELECT id FROM hdjunior.files LIMIT 1").stdout.strip()
         check(http("GET", f"/api/files/{fid}", cookie=ca)[0] == 200, "staf berwenang bisa membuka bukti")
         check(http("GET", f"/api/files/{fid}")[0] == 401, "bukti tidak bisa dibuka tanpa login")
         bad = OUT / "bad.png"; bad.write_bytes(b"<script>alert(1)</script>")
@@ -434,7 +434,7 @@ def run():
         page.reload(); page.wait_for_selector("#app", state="visible"); go("konfirmasi", 300)
         kid = page.evaluate("DB.konfirmasi[0].id")
         page.evaluate(f"setujuiKonfirmasi('{kid}')"); page.wait_for_timeout(800); synced()
-        check(psql("SELECT count(*) FROM hdstar.records WHERE collection='payments' AND data->>'konfirmasiId' IS NOT NULL").stdout.strip() == "1", "konfirmasi disetujui → pembayaran SPP tercatat")
+        check(psql("SELECT count(*) FROM hdjunior.records WHERE collection='payments' AND data->>'konfirmasiId' IS NOT NULL").stdout.strip() == "1", "konfirmasi disetujui → pembayaran SPP tercatat")
 
         print("16. Tugas: siswa mengumpulkan, tutor menilai")
         t3 = browser.new_context(locale="id-ID", timezone_id="Asia/Jakarta"); tp = t3.new_page()
@@ -450,12 +450,12 @@ def run():
         sp.evaluate("go('tugas')"); sp.wait_for_timeout(200)
         tid = sp.evaluate("DB.tugas[0].id")
         sp.evaluate(f"formKumpulTugas('{tid}')"); sp.fill("#pk_jwb", "I wake up at 5."); sp.click("#pk_btn"); sp.wait_for_timeout(800)
-        check(psql("SELECT count(*) FROM hdstar.records WHERE collection='pengumpulan'").stdout.strip() == "1", "siswa mengumpulkan tugas")
+        check(psql("SELECT count(*) FROM hdjunior.records WHERE collection='pengumpulan'").stdout.strip() == "1", "siswa mengumpulkan tugas")
         tp.evaluate("reloadData()"); tp.wait_for_timeout(600)
         tp.evaluate(f"formNilaiTugas('{tid}')")
         pkid = tp.evaluate("DB.pengumpulan[0].id")
         tp.fill(f"#nt_{pkid}", "88"); tp.fill(f"#nk_{pkid}", "Bagus!"); tp.locator("#modalBox button", has_text="Simpan Nilai").click(); wait_synced(tp)
-        check(psql("SELECT data->>'nilai' FROM hdstar.records WHERE collection='pengumpulan'").stdout.strip() == "88", "tutor menilai tugas")
+        check(psql("SELECT data->>'nilai' FROM hdjunior.records WHERE collection='pengumpulan'").stdout.strip() == "88", "tutor menilai tugas")
         r = sp.evaluate(f"""async()=>{{ await reloadData(); const p=DB.pengumpulan[0]; p.jawaban='ubah'; try{{ await api('POST','/api/sync',{{changes:[{{op:'put',collection:'pengumpulan',id:p.id,data:p,baseVersion:SYNC.versions['pengumpulan:'+p.id]}}]}}); return 'lolos'; }}catch(e){{ return e.status; }} }}""")
         check(r == 403, "siswa tidak bisa mengubah tugas yang sudah dinilai")
 
@@ -467,9 +467,9 @@ def run():
         tp.evaluate("formPresensi(SESSION.refId, null, previousMonths(bulanIni,0)+'-02', 'Pengganti')")
         tp.select_option(f"#absenRows select[data-sid='{dewi['id']}']", "A")
         tp.locator("#modalBox button", has_text="Simpan Presensi").click(); wait_synced(tp)
-        check(psql("SELECT count(*) FROM hdstar.records WHERE collection='presensi' AND data->>'jenis'='Pengganti'").stdout.strip() == "1", "kelas pengganti tercatat")
+        check(psql("SELECT count(*) FROM hdjunior.records WHERE collection='presensi' AND data->>'jenis'='Pengganti'").stdout.strip() == "1", "kelas pengganti tercatat")
         time.sleep(3)
-        check(psql("SELECT count(*) FROM hdstar.notifications WHERE kind='alpa'").stdout.strip() == "1", "notifikasi alpa ke orang tua diantrikan")
+        check(psql("SELECT count(*) FROM hdjunior.notifications WHERE kind='alpa'").stdout.strip() == "1", "notifikasi alpa ke orang tua diantrikan")
         check(len(glob.glob(str(OUT / "mail" / "*.eml"))) > n0, "email ketidakhadiran terkirim")
         t3.close()
 
@@ -493,15 +493,15 @@ def run():
         check(st == 400, "siswa aktif tidak bisa dianonimkan")
         page.evaluate(f"getSiswa('{eko_id}').status='Berhenti'; getSiswa('{eko_id}').berhentiSpp=bulanIni; persist()"); synced()
         st, b, _ = http("POST", f"/api/privacy/anonymize/{eko_id}", {"alasan": "permintaan orang tua (uji)"}, cookie=c, headers={"X-CSRF-Token": csrf})
-        check(st == 200 and psql(f"SELECT data->>'nama' FROM hdstar.records WHERE collection='siswa' AND id='{eko_id}'").stdout.strip().startswith("Siswa Anonim"), "siswa nonaktif dianonimkan")
-        check(psql(f"SELECT count(*) FROM hdstar.student_credentials WHERE siswa_id='{eko_id}'").stdout.strip() == "0", "PIN siswa anonim dihapus")
+        check(st == 200 and psql(f"SELECT data->>'nama' FROM hdjunior.records WHERE collection='siswa' AND id='{eko_id}'").stdout.strip().startswith("Siswa Anonim"), "siswa nonaktif dianonimkan")
+        check(psql(f"SELECT count(*) FROM hdjunior.student_credentials WHERE siswa_id='{eko_id}'").stdout.strip() == "0", "PIN siswa anonim dihapus")
         go("privasi", 600)
         check("Masa Simpan" in page.inner_text("#pageContent"), "halaman Privasi Data tampil")
 
         print("20. PWA & arsip")
         check(http("GET", "/manifest.webmanifest")[0] == 200 and http("GET", "/sw.js")[0] == 200, "manifest & service worker tersedia")
         old = json.dumps({"id": "POLD", "kelasId": k1, "tanggal": "2024-01-08", "records": {}})
-        subprocess.run(PSQL.split() + ["-d", "hdstar_test", "-c", f"INSERT INTO hdstar.records(collection,id,data) VALUES ('presensi','POLD','{old}')"], capture_output=True)
+        subprocess.run(PSQL.split() + ["-d", "hdjunior_test", "-c", f"INSERT INTO hdjunior.records(collection,id,data) VALUES ('presensi','POLD','{old}')"], capture_output=True)
         d1 = http("GET", "/api/data", cookie=c)[1]; d2 = http("GET", "/api/data?arsip=1", cookie=c)[1]
         check(not any(p["id"] == "POLD" for p in d1["data"]["presensi"]) and any(p["id"] == "POLD" for p in d2["data"]["presensi"]), "data > 12 bulan hanya dimuat saat minta arsip")
         check(not errors, "tidak ada error JavaScript di semua alur baru " + str(errors[:3]))
@@ -510,7 +510,7 @@ def run():
         d = http("GET", "/api/data", cookie=c)[1]; V = d["versions"]
         st, b, _ = sync(c, csrf, [{"op": "put", "collection": "siswa", "id": "SNIS1", "baseVersion": 0, "data": {"id": "SNIS1", "nama": "Uji Otomatis", "nis": "", "status": "Aktif", "spp": 185000, "hp": "0812 3456 7890", "kelasId": k1}}])
         pd = (b.get("patched") or {}).get("siswa:SNIS1", {})
-        check(st == 200 and re.match(r"^HDS-\d+$", pd.get("nis", "")), f"NIS kosong dibuat otomatis oleh server ({pd.get('nis')})")
+        check(st == 200 and re.match(r"^HDJ-\d+$", pd.get("nis", "")), f"NIS kosong dibuat otomatis oleh server ({pd.get('nis')})")
         check(pd.get("hp") == "6281234567890", "nomor WA 0812… disimpan sebagai 62812…")
         st, b, _ = sync(c, csrf, [{"op": "put", "collection": "siswa", "id": "SNIS2", "baseVersion": 0, "data": {"id": "SNIS2", "nama": "Kembar", "nis": pd.get("nis", "X").lower(), "status": "Aktif", "spp": 1}}])
         check(st == 409 and b.get("code") == "NIS_TAKEN", "NIS kembar ditolak server")
@@ -525,21 +525,21 @@ def run():
         r1, r2 = b["patched"]["payments:PK1"]["receiptNo"], b["patched"]["payments:PK2"]["receiptNo"]
         check(re.match(r"^KW-\d{4}-\d{4}$", r1) and int(r2[-4:]) == int(r1[-4:]) + 1, f"nomor kuitansi urut dari server ({r1}, {r2})")
         V = http("GET", "/api/data", cookie=c)[1]["versions"]
-        pk1 = json.loads(psql("SELECT data FROM hdstar.records WHERE collection='payments' AND id='PK1'").stdout.strip())
+        pk1 = json.loads(psql("SELECT data FROM hdjunior.records WHERE collection='payments' AND id='PK1'").stdout.strip())
         st, _, _ = sync(ca, acsrf, [{"op": "put", "collection": "payments", "id": "PK1", "baseVersion": V["payments:PK1"], "data": {**pk1, "amount": 999999}}])
         check(st == 403, "admin akademik tidak bisa mengubah nominal transaksi")
         st, _, _ = sync(c, csrf, [{"op": "put", "collection": "payments", "id": "PK1", "baseVersion": V["payments:PK1"], "data": {**pk1, "amount": 2000}}])
         check(st == 200, "pimpinan bisa mengoreksi nominal (tercatat di riwayat)")
         h = http("GET", "/api/history/payments/PK1", cookie=c)[1]["rows"]
         check(any((x.get("detail") or {}).get("diubah", {}).get("amount") == ["1000", "2000"] for x in h), "riwayat mencatat nominal lama → baru")
-        V = http("GET", "/api/data", cookie=c)[1]["versions"]; pk1 = json.loads(psql("SELECT data FROM hdstar.records WHERE collection='payments' AND id='PK1'").stdout.strip())
+        V = http("GET", "/api/data", cookie=c)[1]["versions"]; pk1 = json.loads(psql("SELECT data FROM hdjunior.records WHERE collection='payments' AND id='PK1'").stdout.strip())
         st, _, _ = sync(c, csrf, [{"op": "put", "collection": "payments", "id": "PK1", "baseVersion": V["payments:PK1"], "data": {**pk1, "void": {"reason": "uji void", "by": "x", "at": tg}}}])
         V = http("GET", "/api/data", cookie=c)[1]["versions"]
         st, b, _ = sync(c, csrf, [{"op": "put", "collection": "payments", "id": "PK1", "baseVersion": V["payments:PK1"], "data": pk1}])
         check(st == 400 and b.get("code") == "VOID_FINAL", "transaksi yang dibatalkan tidak bisa dipulihkan (pimpinan pun)")
         check(http("GET", "/api/history/payments/PK1", cookie=ca)[0] == 200 and http("GET", "/api/history/expenses/EK1", cookie=ca)[0] == 403, "riwayat mengikuti hak akses peran")
         # Diskon 100% (beasiswa): tagihan 0, bukan SPP standar.
-        V = http("GET", "/api/data", cookie=c)[1]["versions"]; sx = json.loads(psql("SELECT data FROM hdstar.records WHERE collection='siswa' AND id='SNIS1'").stdout.strip())
+        V = http("GET", "/api/data", cookie=c)[1]["versions"]; sx = json.loads(psql("SELECT data FROM hdjunior.records WHERE collection='siswa' AND id='SNIS1'").stdout.strip())
         st, _, _ = sync(c, csrf, [{"op": "put", "collection": "siswa", "id": "SNIS1", "baseVersion": V["siswa:SNIS1"], "data": {**sx, "diskon": 185000, "ketDiskon": "beasiswa"}}])
         rep = http("GET", f"/api/finance/report?bulan={bln}", cookie=c)[1]
         row = [x for x in rep["report"]["perSiswa"] if x["id"] == "SNIS1"]
@@ -584,12 +584,12 @@ def run():
         st, kb, _ = http("POST", "/api/admin/integrasi/keys", {"name": "n8n uji", "scopes": ["lead", "ringkasan"]}, cookie=c, headers={"X-CSRF-Token": csrf})
         key = kb.get("key", "")
         check(st == 200 and key.startswith("hds_"), "pimpinan membuat kunci API (ditampilkan sekali)")
-        check(key not in psql("SELECT string_agg(key_hash,',') FROM hdstar.api_keys").stdout, "kunci API disimpan sebagai hash, bukan teks asli")
+        check(key not in psql("SELECT string_agg(key_hash,',') FROM hdjunior.api_keys").stdout, "kunci API disimpan sebagai hash, bukan teks asli")
         check(http("POST", "/api/admin/integrasi/keys", {"name": "x"}, cookie=ck, headers={"X-CSRF-Token": kcsrf})[0] == 403, "peran keuangan tidak bisa membuat kunci API")
         K = {"x-api-key": key}
         st, b, _ = http("POST", "/api/integrasi/lead", {"nama": "Calon Uji WA", "wa": "0857 1111 2222", "program": "Kids", "sumber": "Konektor", "catatan": "tanya jadwal"}, headers=K)
         check(st == 200 and b.get("duplikat") is False, "lead dari n8n masuk tanpa cookie/CSRF")
-        lead = json.loads(psql(f"SELECT data FROM hdstar.records WHERE collection='pendaftar' AND id='{b.get('id')}'").stdout.strip())
+        lead = json.loads(psql(f"SELECT data FROM hdjunior.records WHERE collection='pendaftar' AND id='{b.get('id')}'").stdout.strip())
         check(lead["hp"] == "6285711112222" and lead["sumber"] == "Konektor" and lead["status"] == "Baru", "lead tersimpan di PSB (WA 62…, sumber Konektor)")
         st, b2, _ = http("POST", "/api/integrasi/lead", {"nama": "Calon Uji WA", "wa": "+62 857-1111-2222", "catatan": "follow up"}, headers=K)
         check(st == 200 and b2.get("duplikat") is True and b2["id"] == b["id"], "nomor yang sama tidak membuat lead ganda")
@@ -665,6 +665,21 @@ def run():
         page.goto(BASE + "/"); page.evaluate("logout()"); page.wait_for_selector("#authBox .login-alt")
         page.screenshot(path=str(OUT / "login.png"))
         browser.close()
+
+    print("Data dummy HD Junior (demo-data)")
+    r = subprocess.run(["node", "src/cli.js", "demo-data"], cwd=ROOT / "server", env=ENV, capture_output=True, text=True)
+    check(r.returncode == 1 and psql("SELECT count(*) FROM hdjunior.records WHERE id LIKE 'S_DEMO_%'").stdout.strip() == "0", "demo-data tanpa --ya-hapus-semua tidak menghapus apa pun")
+    r = subprocess.run(["node", "src/cli.js", "demo-data", "--ya-hapus-semua"], cwd=ROOT / "server", env=ENV, capture_output=True, text=True)
+    check(r.returncode == 0, f"demo-data berjalan ({r.stdout.strip().splitlines()[0] if r.stdout.strip() else r.stderr})")
+    n = dict(l.split("|") for l in psql("SELECT collection, count(*) FROM hdjunior.records GROUP BY 1").stdout.split())
+    check(n.get("siswa") == "12" and n.get("kelas") == "3" and n.get("tutor") == "4" and not psql("SELECT 1 FROM hdjunior.records WHERE collection='siswa' AND id NOT LIKE 'S_DEMO_%'").stdout.strip(), f"data lama terhapus, data contoh terisi ({n})")
+    check(psql("SELECT count(*) FROM hdjunior.users WHERE email=lower('" + ADMIN[0] + "')").stdout.strip() == "1", "akun pimpinan tetap ada setelah demo-data")
+    s, b, h = http("POST", "/api/auth/student-login", {"nis": "HDJ-2601", "pin": "654321", "as": "ortu"}, headers={"Origin": BASE})
+    check(s == 200, "orang tua data contoh bisa login (NIS HDJ-2601, PIN 654321)")
+    s, d, _ = http("GET", "/api/data", cookie=h.get("Set-Cookie").split(";")[0])
+    check(s == 200 and len(d["data"]["siswa"]) == 1 and d["data"]["payments"], "orang tua melihat anaknya & riwayat pembayaran data contoh")
+    s, b, _ = http("POST", "/api/auth/student-login", {"nis": "HDJ-2601", "pin": "111111", "as": "siswa"}, headers={"Origin": BASE})
+    check(s == 401, "PIN salah tetap ditolak")
 
 if __name__ == "__main__":
     main()

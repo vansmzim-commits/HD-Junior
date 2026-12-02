@@ -1,6 +1,6 @@
-# HD Star — jalankan di VPS: docker compose up -d --build
+# HD Junior — jalankan di VPS: docker compose up -d --build
 # Semua rahasia ada di file .env (dibuat oleh scripts/install.sh). Jangan commit .env.
-name: hdstar
+name: hdjunior
 
 services:
   db:
@@ -18,7 +18,7 @@ services:
     # Database TIDAK dibuka ke internet / host: hanya bisa diakses container di jaringan internal.
     networks: [internal]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d hdstar"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d hdjunior"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -29,8 +29,8 @@ services:
     build: .
     command: ["node", "src/migrate-cli.js"]
     environment:
-      MIGRATION_DATABASE_URL: postgres://hdstar_owner:${DB_OWNER_PASSWORD}@db:5432/hdstar
-      DATABASE_URL: postgres://hdstar_app:${DB_APP_PASSWORD}@db:5432/hdstar
+      MIGRATION_DATABASE_URL: postgres://hdjunior_owner:${DB_OWNER_PASSWORD}@db:5432/hdjunior
+      DATABASE_URL: postgres://hdjunior_app:${DB_APP_PASSWORD}@db:5432/hdjunior
     depends_on:
       db: { condition: service_healthy }
     networks: [internal]
@@ -42,7 +42,7 @@ services:
     restart: unless-stopped
     # Hanya variabel yang dibutuhkan app yang diteruskan (password pemilik DB tidak ikut).
     environment:
-      DATABASE_URL: postgres://hdstar_app:${DB_APP_PASSWORD}@db:5432/hdstar
+      DATABASE_URL: postgres://hdjunior_app:${DB_APP_PASSWORD}@db:5432/hdjunior
       PUBLIC_URL: ${PUBLIC_URL:?isi PUBLIC_URL di .env}
       SETUP_TOKEN: ${SETUP_TOKEN:-}
       SMTP_HOST: ${SMTP_HOST:-}
@@ -50,7 +50,7 @@ services:
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASS: ${SMTP_PASS:-}
       SMTP_FROM: ${SMTP_FROM:-}
-      SMTP_FROM_NAME: ${SMTP_FROM_NAME:-HD Star English Course}
+      SMTP_FROM_NAME: ${SMTP_FROM_NAME:-HD Junior}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       AI_MODEL: ${AI_MODEL:-claude-sonnet-5-5}
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}

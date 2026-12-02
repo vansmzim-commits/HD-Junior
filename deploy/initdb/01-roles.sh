@@ -3,13 +3,13 @@
 # Membuat 2 akun: pemilik skema (untuk migrasi) dan akun aplikasi (hak minimum).
 set -eu
 psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname postgres <<SQL
-CREATE ROLE hdstar_owner LOGIN PASSWORD '${DB_OWNER_PASSWORD}';
-CREATE ROLE hdstar_app LOGIN PASSWORD '${DB_APP_PASSWORD}' NOSUPERUSER NOCREATEDB NOCREATEROLE;
-CREATE DATABASE hdstar OWNER hdstar_owner;
-REVOKE ALL ON DATABASE hdstar FROM PUBLIC;
-GRANT CONNECT ON DATABASE hdstar TO hdstar_app;
+CREATE ROLE hdjunior_owner LOGIN PASSWORD '${DB_OWNER_PASSWORD}';
+CREATE ROLE hdjunior_app LOGIN PASSWORD '${DB_APP_PASSWORD}' NOSUPERUSER NOCREATEDB NOCREATEROLE;
+CREATE DATABASE hdjunior OWNER hdjunior_owner;
+REVOKE ALL ON DATABASE hdjunior FROM PUBLIC;
+GRANT CONNECT ON DATABASE hdjunior TO hdjunior_app;
 SQL
-psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname hdstar <<SQL
+psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname hdjunior <<SQL
 REVOKE ALL ON SCHEMA public FROM PUBLIC;
-ALTER SCHEMA public OWNER TO hdstar_owner;
+ALTER SCHEMA public OWNER TO hdjunior_owner;
 SQL

@@ -1,5 +1,5 @@
 /* =====================================================
-   HD STAR — Klien server: login, sinkronisasi data, akun, AI
+   HD JUNIOR — Klien server: login, sinkronisasi data, akun, AI
    ===================================================== */
 let ME = null;                 // pengguna yang login (dari server)
 let FEATURES = {email:false, ai:false};
@@ -238,7 +238,7 @@ function showAuth(mode, extra){
       <div class="login-alt"><p>Siswa atau orang tua? Masuk dengan NIS &amp; PIN:</p>
         <div class="row2"><button class="btn btn-light" onclick="authTab='siswa';showAuth('login')">🎒 Siswa</button><button class="btn btn-light" onclick="authTab='ortu';showAuth('login')">👪 Orang Tua</button></div></div>`
     : `<h2>Masuk ${authTab==="siswa"?"Siswa":"Orang Tua"}</h2><p>Masukkan NIS dan PIN 6 digit dari lembaga.</p>
-      <div class="field"><label>${authTab==="siswa"?"NIS Siswa":"NIS Anak"}</label><input id="li_nis" placeholder="Contoh: HDS-2601" autocapitalize="characters" autocomplete="username"></div>
+      <div class="field"><label>${authTab==="siswa"?"NIS Siswa":"NIS Anak"}</label><input id="li_nis" placeholder="Contoh: HDJ-2601" autocapitalize="characters" autocomplete="username"></div>
       <div class="field"><label>PIN ${authTab==="siswa"?"Siswa":"Orang Tua"}</label><input id="li_pin" type="password" inputmode="numeric" maxlength="8" autocomplete="current-password"></div>
       <button class="btn btn-gold btn-block" id="li_btn" onclick="doLogin()">Masuk →</button>
       <p style="margin-top:14px;text-align:center;font-size:13px;color:var(--muted)">Lupa PIN? Hubungi admin lembaga untuk dibuatkan PIN baru.</p>

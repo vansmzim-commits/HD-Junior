@@ -1,6 +1,6 @@
-# Integrasi HD Star ↔ n8n
+# Integrasi HD Junior ↔ n8n
 
-Semua alamat integrasi ada di `https://hdstar.pilarmas.online/api/integrasi/…` dan memakai **kunci API** di header `x-api-key` (tanpa login/cookie).
+Semua alamat integrasi ada di `https://hdjunior.pilarmas.online/api/integrasi/…` dan memakai **kunci API** di header `x-api-key` (tanpa login/cookie).
 
 ## 1. Buat kunci API
 1. Login sebagai **Pimpinan** → menu **Integrasi n8n** → **+ Buat Kunci**.
@@ -29,20 +29,20 @@ Isi: `siswa` (aktif, cuti, baru hari ini/bulan ini), `pemasukanHariIni` (total, 
 
 ```json
 { "jumlahSiswa": 5, "totalTunggakan": 925000, "tanpaNomorWa": 2,
-  "siswa": [ { "nis": "HDS-2603", "nama": "…", "kelas": "…", "ortu": "…", "wa": "62812…", "emailOrtu": null,
+  "siswa": [ { "nis": "HDJ-2603", "nama": "…", "kelas": "…", "ortu": "…", "wa": "62812…", "emailOrtu": null,
                "totalTunggakan": 185000, "bulan": [ { "bulan": "2026-10", "tagihan": 185000, "dibayar": 0, "sisa": 185000 } ] } ] }
 ```
 Siswa dengan `wa: null` perlu dilengkapi nomornya di Data Siswa.
 
 ## 5. Kabar keluar (webhook) → Telegram & dashboard
-Isi di `/opt/hdstar/.env`, lalu `docker compose up -d`:
+Isi di `/opt/hdjunior/.env`, lalu `docker compose up -d`:
 ```
 N8N_WEBHOOK_URL=https://n8n.pilarmas.online/webhook/hd-event
 N8N_WEBHOOK_SECRET=<rahasia acak, mis. hasil: openssl rand -hex 24>
 ```
 Kabar dikirim sebagai `POST` JSON:
 ```json
-{ "id": 12, "event": "pembayaran.spp", "at": "2026-11-13T08:00:00.000Z", "sumber": "hdstar", "lembaga": "HD Star English Course", "data": { … } }
+{ "id": 12, "event": "pembayaran.spp", "at": "2026-11-13T08:00:00.000Z", "sumber": "hdjunior", "lembaga": "HD Junior", "data": { … } }
 ```
 | event | kapan | isi `data` |
 |---|---|---|

@@ -1,5 +1,5 @@
 /* =====================================================
-   HD STAR COURSE — Sistem Informasi Kursus (single file)
+   HD JUNIOR COURSE — Sistem Informasi Kursus (single file)
    ===================================================== */
 
 // ---------- TANGGAL (zona waktu lokal, bukan UTC) ----------
@@ -16,7 +16,7 @@ function defaultDB(){
   return {
     version: 1,
     settings: {
-      nama: "HD Star English Course",
+      nama: "HD Junior",
       alamat: "Sukabumi, Jawa Barat",
       telepon: ""
     },
@@ -76,7 +76,7 @@ function normalizeDB(d){
 // ke server — lihat api.js (syncNow). Tidak ada lagi data yang disimpan di browser.
 function persist(){ if(typeof scheduleSync==="function") scheduleSync(); }
 
-// Gabungkan backup HD Star Finance lama (teachers/students/payments/expenses/settings) ke DB.
+// Gabungkan backup HD Junior Finance lama (teachers/students/payments/expenses/settings) ke DB.
 // Siswa & pengajar dicocokkan berdasarkan nama; yang belum ada dibuat baru.
 function mergeLegacyFinance(db, f){
   if(!f || typeof f!=="object") return {siswa:0,tutor:0,payments:0,expenses:0};
@@ -151,7 +151,7 @@ function mergeLegacyFinance(db, f){
 function getTutorIn(db,id){ return db.tutor.find(t=>t.id===id); }
 function nextNISIn(db){
   const nums = db.siswa.map(s=>parseInt((s.nis||"").split("-")[1]||0)).filter(n=>!isNaN(n));
-  return "HDS-" + ((nums.length?Math.max(...nums):2600)+1);
+  return "HDJ-" + ((nums.length?Math.max(...nums):2600)+1);
 }
 
 // ---------- STATE & HELPERS ----------
@@ -351,10 +351,10 @@ function welcomeHero(){
   const pesan = {
     manajemen:"Mari periksa capaian belajar, sapa para tutor, dan pastikan pencatatan kas tetap rapi hari ini.",
     tutor:"Semua kelas siap berjalan. Jangan lupa isi presensi dan nilai setelah sesi selesai ya!",
-    siswa:"Ayo lihat jadwal, tugas, dan nilai terbarumu. Terus semangat belajar bahasa Inggris!",
+    siswa:"Ayo lihat jadwal, tugas, dan nilai terbarumu. Terus semangat belajar!",
     ortu:"Pantau kehadiran, nilai, dan pembayaran SPP putra-putri Anda di sini."
   }[SESSION.role] || "";
-  return `<section class="hero"><span class="tag">🌻 ${esc(DB.settings?.nama||"HD Star English Course")}</span>
+  return `<section class="hero"><span class="tag">🌻 ${esc(DB.settings?.nama||"HD Junior")}</span>
     <h1>${salam}${nama?", "+esc(nama):""}! ☀️</h1><p>${pesan}</p></section>`;
 }
 function setActions(html){ $("topActions").innerHTML = html; }
@@ -399,7 +399,7 @@ PAGES.manajemen_dashboard = () => {
   $("pageContent").innerHTML = `
     ${!DB.siswa.length ? `<div class="card" style="border-left:4px solid var(--blue)"><b>👋 Selamat datang! Langkah awal:</b>
       <ol style="font-size:13px;color:var(--muted);margin:6px 0 0 18px;line-height:1.8">
-        <li>Punya data dari aplikasi lama (HD Star Finance / Course)? Buka <a href="#" onclick="go('pengaturan');return false">Pengaturan & Backup</a> → <b>Gabungkan Data dari Aplikasi Lama</b>.</li>
+        <li>Punya data dari aplikasi lama (HD Junior Finance / Course)? Buka <a href="#" onclick="go('pengaturan');return false">Pengaturan & Backup</a> → <b>Gabungkan Data dari Aplikasi Lama</b>.</li>
         <li>Buat level & kelas di <a href="#" onclick="go('kelas');return false">Kelas & Jadwal</a>, lalu tambah siswa.</li>
         <li>Buat akun login tutor (email) di <a href="#" onclick="go('akun');return false">Akun Pengguna</a>.</li>
       </ol></div>` : ""}
@@ -1142,7 +1142,7 @@ PAGES.manajemen_pengaturan = () => {
       <p style="font-size:12px;color:var(--muted);margin-top:8px">Agar aplikasi tetap cepat, presensi, tugas, materi, dan pengumuman yang lebih lama dari 12 bulan tidak dimuat otomatis. Klik <b>Muat Arsip Lama</b> untuk melihat semuanya (mis. sebelum ekspor backup lengkap).</p>
     </div>
     <div class="card"><h3>🔗 Gabungkan Data dari Aplikasi Lama</h3>
-      <p style="color:var(--muted);font-size:13px;margin-bottom:12px">Punya backup dari <b>HD Star Finance</b> (HD_Star_Finance_Backup.json) atau <b>HD Star Course</b> (hdstar-backup-….json)? Muat di sini. Data akan <b>ditambahkan</b> ke data sekarang — siswa & pengajar dengan nama sama digabung, tidak diduplikasi. Unduh backup lengkap dulu sebelum menggabungkan.</p>
+      <p style="color:var(--muted);font-size:13px;margin-bottom:12px">Punya backup dari <b>HD Junior Finance</b> (HD_Junior_Finance_Backup.json) atau <b>HD Junior Course</b> (hdjunior-backup-….json)? Muat di sini. Data akan <b>ditambahkan</b> ke data sekarang — siswa & pengajar dengan nama sama digabung, tidak diduplikasi. Unduh backup lengkap dulu sebelum menggabungkan.</p>
       <label class="btn btn-primary" style="cursor:pointer">📥 Pilih File Backup Lama<input type="file" accept=".json,application/json" style="display:none" onchange="importData(this,'merge')"></label>
     </div>
     ${canDo("accounts")?`<div class="card" style="border:1.5px solid var(--bad-soft)"><h3 style="color:var(--bad)">⚠️ Hapus Semua Data</h3>
@@ -1158,9 +1158,9 @@ function saveProfil(){
 }
 function exportData(){
   persist();
-  const blob = new Blob([JSON.stringify({app:"HD Star", ...DB},null,2)],{type:"application/json"});
+  const blob = new Blob([JSON.stringify({app:"HD Junior", ...DB},null,2)],{type:"application/json"});
   const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
-  a.download="hdstar-backup-"+iso(new Date())+".json"; document.body.appendChild(a); a.click(); a.remove();
+  a.download="hdjunior-backup-"+iso(new Date())+".json"; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
   toast("Backup diunduh ✓");
 }
@@ -1181,7 +1181,7 @@ function importData(inp, mode){
     const kind = detectBackup(d);
     if(!kind){ toast("Format file backup tidak dikenali."); return; }
     if(mode==="replace"){
-      if(kind==="finance"){ toast("Ini backup HD Star Finance lama — pakai tombol 'Gabungkan Data dari Aplikasi Lama'."); return; }
+      if(kind==="finance"){ toast("Ini backup HD Junior Finance lama — pakai tombol 'Gabungkan Data dari Aplikasi Lama'."); return; }
       openModal(`<h3>Pulihkan Backup?</h3><p style="color:var(--muted);font-size:13.5px">Seluruh data sekarang akan <b>diganti</b> dengan isi file <b>${esc(f.name)}</b> (${d.siswa.length} siswa).</p>
         <div class="modal-actions"><button class="btn btn-light" onclick="closeModal()">Batal</button><button class="btn btn-danger" id="btnRestore">Ya, Pulihkan</button></div>`);
       $("btnRestore").onclick = async ()=>{ DB = normalizeDB(d); delete DB.app; closeModal(); toast("Memulihkan data ke server…"); const ok = await syncNow(); if(ok){ toast("Data berhasil dipulihkan ✓"); go("dashboard"); } };
@@ -1225,7 +1225,7 @@ function mergeCourseBackup(db, src){
       ["ortu","hp","level","tglDaftar"].forEach(k=>{ if(!ex[k] && s[k]) ex[k]=s[k]; });
       // PIN dari backup Course lama ikut dikirim sekali; server menyimpannya sebagai hash bila siswa belum punya PIN.
       if(s.pinSiswa) ex.pinSiswa=s.pinSiswa; if(s.pinOrtu) ex.pinOrtu=s.pinOrtu;
-      if(s.nis && !db.siswa.some(x=>x!==ex && x.nis===s.nis) && /^HDS-/.test(s.nis)) ex.nis = ex.nis||s.nis;
+      if(s.nis && !db.siswa.some(x=>x!==ex && x.nis===s.nis) && /^HDJ-/.test(s.nis)) ex.nis = ex.nis||s.nis;
     } else {
       if(db.siswa.some(x=>x.nis===s.nis)) s.nis = nextNISIn(db);
       db.siswa.push(s); res.siswa++;

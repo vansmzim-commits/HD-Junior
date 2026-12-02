@@ -8,13 +8,13 @@ import { can } from './perms.js';
 
 export class AiError extends Error { constructor(status, code, message) { super(message); this.status = status; this.code = code; } }
 
-const SYSTEM_BASE = `Anda adalah asisten AI untuk HD Star English Course (lembaga kursus bahasa Inggris di Sukabumi).
+const SYSTEM_BASE = `Anda adalah asisten AI untuk HD Junior (program belajar anak usia dini (Kelas BIMBA, 4–6 tahun) dari Pilar Mas Group).
 Jawab dalam Bahasa Indonesia yang ramah, jelas, dan ringkas. Gunakan format Rupiah "Rp 1.250.000".
 Jangan mengarang angka: gunakan hanya data yang diberikan. Bila data tidak cukup, katakan terus terang.
 Jangan pernah meminta atau menampilkan PIN, password, atau data rahasia.`;
 
 async function checkQuota(me) {
-  const n = (await query(`SELECT count(*)::int AS n FROM hdstar.ai_usage WHERE user_id=$1 AND at > now() - interval '1 day'`, [me.id])).rows[0].n;
+  const n = (await query(`SELECT count(*)::int AS n FROM hdjunior.ai_usage WHERE user_id=$1 AND at > now() - interval '1 day'`, [me.id])).rows[0].n;
   if (n >= config.ai.dailyLimit) throw new AiError(429, 'AI_QUOTA', `Batas pemakaian AI harian (${config.ai.dailyLimit}x) sudah tercapai. Coba lagi besok.`);
 }
 
@@ -25,7 +25,7 @@ export async function requestAi({ system, messages, maxTokens }) {
     const call = async (limit, reasoning) => {
       const res = await fetch(`${config.ai.openrouterUrl}/chat/completions`, {
         method: 'POST',
-        headers: { authorization: `Bearer ${config.ai.apiKey}`, 'content-type': 'application/json', 'HTTP-Referer': config.ai.publicUrl || 'https://hdstar', 'X-Title': 'HD Star' },
+        headers: { authorization: `Bearer ${config.ai.apiKey}`, 'content-type': 'application/json', 'HTTP-Referer': config.ai.publicUrl || 'https://hdjunior', 'X-Title': 'HD Junior' },
         body: JSON.stringify({ model: config.ai.model, max_tokens: limit, ...(reasoning ? { reasoning } : {}), messages: [{ role: 'system', content: system }, ...messages] }),
         signal: AbortSignal.timeout(120000)
       });
@@ -80,14 +80,14 @@ async function callClaude(me, feature, { system, messages, maxTokens = 1200 }) {
   return r.text;
 }
 async function logUsage(me, feature, i, o, ok) {
-  try { await query('INSERT INTO hdstar.ai_usage(user_id,feature,input_tokens,output_tokens,ok) VALUES ($1,$2,$3,$4,$5)', [me.id, feature, i, o, ok]); } catch (e) { console.error('[ai] log usage', e.message); }
+  try { await query('INSERT INTO hdjunior.ai_usage(user_id,feature,input_tokens,output_tokens,ok) VALUES ($1,$2,$3,$4,$5)', [me.id, feature, i, o, ok]); } catch (e) { console.error('[ai] log usage', e.message); }
 }
 
 const clip = (s, n) => String(s ?? '').slice(0, n);
 
 // ---------- Ringkasan data untuk Asisten (diambil langsung dari database) ----------
 async function buildContext() {
-  const rows = (await query(`SELECT collection, id, data FROM hdstar.records WHERE deleted_at IS NULL AND collection IN ('config','tutor','kelas','siswa','presensi','nilai','pendaftar','payments','expenses')`)).rows;
+  const rows = (await query(`SELECT collection, id, data FROM hdjunior.records WHERE deleted_at IS NULL AND collection IN ('config','tutor','kelas','siswa','presensi','nilai','pendaftar','payments','expenses')`)).rows;
   const by = {}; rows.forEach(r => (by[r.collection] ||= []).push(r));
   const cfg = Object.fromEntries((by.config || []).map(r => [r.id, r.data]));
   const tutorName = Object.fromEntries((by.tutor || []).map(r => [r.id, r.data.nama]));
@@ -126,7 +126,7 @@ export async function assistant(me, { question, history = [] }, ip) {
   const hist = (Array.isArray(history) ? history : []).slice(-6).filter(m => ['user', 'assistant'].includes(m?.role)).map(m => ({ role: m.role, content: clip(m.content, 4000) }));
   if (hist.length && hist[0].role !== 'user') hist.shift();
   const system = `${SYSTEM_BASE}
-Anda membantu manajemen HD Star menjawab pertanyaan tentang data lembaga. Catatan:
+Anda membantu manajemen HD Junior menjawab pertanyaan tentang data lembaga. Catatan:
 - "sppDibayar" = total SPP yang sudah dibayar untuk bulan tagihan tersebut; siswa Aktif yang dibayarnya < sppPerBulan berarti belum lunas (kecuali bulan sebelum mulaiSpp / sejak berhentiSpp).
 - "keuanganResmi3Bulan" adalah angka resmi dari mesin keuangan aplikasi (waterfall, profit, kas, hak founder, jumlah aman dibayar). Gunakan angka ini apa adanya.
 - Jawab langsung, pakai daftar bila berisi banyak nama. Akhiri dengan saran tindakan singkat bila relevan.
@@ -141,7 +141,7 @@ ${JSON.stringify(ctx)}`;
 export async function raporNote(me, { nama, periode, level, nilai, kehadiran, catatan }) {
   const asp = ['speaking', 'listening', 'reading', 'writing', 'grammar', 'vocab'];
   if (!nilai || asp.some(k => typeof nilai[k] !== 'number')) throw new AiError(400, 'INVALID', 'Nilai 6 aspek wajib diisi.');
-  const prompt = `Tulis catatan tutor untuk rapor kursus bahasa Inggris.
+  const prompt = `Tulis catatan tutor untuk rapor anak usia dini (Kelas BIMBA).
 Siswa: ${clip(nama, 80)} | Level: ${clip(level, 60)} | Periode: ${clip(periode, 40)}
 Nilai (0-100): Speaking ${nilai.speaking}, Listening ${nilai.listening}, Reading ${nilai.reading}, Writing ${nilai.writing}, Grammar ${nilai.grammar}, Vocabulary ${nilai.vocab}
 Kehadiran: ${kehadiran ?? 'tidak ada data'}${catatan ? `\nCatatan awal tutor: ${clip(catatan, 500)}` : ''}
@@ -160,7 +160,7 @@ const DRAFT_KINDS = {
 export async function draft(me, { kind, instruksi, konteks }) {
   if (!DRAFT_KINDS[kind]) throw new AiError(400, 'INVALID', 'Jenis draf tidak dikenal.');
   const prompt = `Tugas: ${DRAFT_KINDS[kind]}
-${konteks ? `Konteks: ${clip(JSON.stringify(konteks), 1500)}\n` : ''}${instruksi ? `Instruksi tambahan: ${clip(instruksi, 800)}\n` : ''}Atas nama lembaga HD Star English Course. Tulis hanya teks pesannya saja.`;
+${konteks ? `Konteks: ${clip(JSON.stringify(konteks), 1500)}\n` : ''}${instruksi ? `Instruksi tambahan: ${clip(instruksi, 800)}\n` : ''}Atas nama lembaga HD Junior. Tulis hanya teks pesannya saja.`;
   return callClaude(me, 'draft_' + kind, { system: SYSTEM_BASE, messages: [{ role: 'user', content: prompt }], maxTokens: 600 });
 }
 
@@ -171,7 +171,7 @@ export async function financeAnalysis(me, { bulan }) {
   ringkasan.siswaBelumLunasNama = ringkasan.perSiswa.filter(x => !x.lunas).map(x => x.nama).slice(0, 40); delete ringkasan.perSiswa;
   const prev = monthlySummary(core, state, core.previousMonthKey(bulan)); delete prev.perSiswa;
   ringkasan.bulanSebelumnya = { pendapatan: prev.pendapatan, profit: prev.profit, piutang: prev.piutang };
-  const prompt = `Analisis laporan keuangan HD Star periode ${clip(bulan, 20)}. Angka di bawah dihitung oleh aplikasi (waterfall: Teaching Fee → Operasional → Growth → Management Fee → Profit Sharing; profit sharing dibayar mulai tanggal 28; Profit Sharing tidak boleh memakai Dana Operasional).
+  const prompt = `Analisis laporan keuangan HD Junior periode ${clip(bulan, 20)}. Angka di bawah dihitung oleh aplikasi (waterfall: Teaching Fee → Operasional → Growth → Management Fee → Profit Sharing; profit sharing dibayar mulai tanggal 28; Profit Sharing tidak boleh memakai Dana Operasional).
 
 DATA (JSON): ${clip(JSON.stringify(ringkasan), 12000)}
 
@@ -184,6 +184,6 @@ Gunakan angka dari data. Jangan mengulang semua angka.`;
 }
 
 export async function aiStatus(me) {
-  const used = me ? (await query(`SELECT count(*)::int AS n FROM hdstar.ai_usage WHERE user_id=$1 AND at > now() - interval '1 day'`, [me.id])).rows[0].n : 0;
+  const used = me ? (await query(`SELECT count(*)::int AS n FROM hdjunior.ai_usage WHERE user_id=$1 AND at > now() - interval '1 day'`, [me.id])).rows[0].n : 0;
   return { enabled: aiEnabled(), model: config.ai.model, dailyLimit: config.ai.dailyLimit, usedToday: used };
 }

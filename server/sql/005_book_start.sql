@@ -1,7 +1,7 @@
 -- v2.4.1: awal pembukuan. Data lama (aplikasi Finance) tidak punya bulan mulai tagih, sehingga semua
 -- siswa ikut "ditagih" di bulan-bulan sebelum sistem dipakai. Untuk data yang sudah ada, awal pembukuan
 -- diisi otomatis dengan bulan SPP pertama yang benar-benar dicatat. Bisa diubah di Pengaturan Keuangan.
-SET search_path = hdstar;
+SET search_path = hdjunior;
 UPDATE records r
    SET data = r.data || jsonb_build_object('bookStart', s.m), version = r.version + 1, updated_at = now(), updated_by = 'migrasi:005'
   FROM (SELECT min(data->>'month') AS m FROM records

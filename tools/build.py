@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rakit frontend HD Star dari folder web/ menjadi file statis di server/public/.
+"""Rakit frontend HD Junior dari folder web/ menjadi file statis di server/public/.
 
 Pemakaian:  python3 tools/build.py
 
@@ -46,8 +46,8 @@ def scope_object(js):
 
 
 def solid_icon(size):
-    """Ikon PWA sederhana (bintang emas di latar navy), dibuat tanpa dependensi."""
-    navy, gold = (11, 37, 69), (242, 183, 5)
+    """Ikon PWA cadangan (bintang kuning di latar navy) bila icon-*.png belum ada; ikon resmi HD Junior sudah disertakan."""
+    navy, gold = (11, 45, 107), (255, 199, 0)
     cx = cy = size / 2
     R, r = size * 0.36, size * 0.15
     pts = [(cx + (R if i % 2 == 0 else r) * math.sin(math.pi * i / 5), cy - (R if i % 2 == 0 else r) * math.cos(math.pi * i / 5)) for i in range(10)]
@@ -72,7 +72,7 @@ def build():
     for part in JS_PARTS:
         src = (ROOT / "server" / "shared" / "finance-core.js").read_text(encoding="utf-8") if part.startswith("core:") else read(part)
         body += f"\n/* ===== {part} ===== */\n" + no_inline_handlers(src) + "\n"
-    js = ('/* HD Star — Sistem Kursus & Keuangan */\nconst HD_LOGO = location.origin + "/logo.png";\n'
+    js = ('/* HD Junior — Sistem Kursus & Keuangan */\nconst HD_LOGO = location.origin + "/logo.png";\n'
           + body + scope_object(body) + "\n// ---------- INIT ----------\nboot();\n")
     css = read("app.css")
     jh = hashlib.sha256(js.encode()).hexdigest()[:10]
@@ -87,7 +87,7 @@ def build():
         if not p.exists():
             p.write_bytes(solid_icon(s))
     (OUT / "manifest.webmanifest").write_text(json.dumps({
-        "name": "HD Star — Kursus & Keuangan", "short_name": "HD Star", "start_url": "/", "scope": "/", "display": "standalone",
+        "name": "HD Junior — Kursus & Keuangan", "short_name": "HD Junior", "start_url": "/", "scope": "/", "display": "standalone",
         "background_color": "#FCFAF6", "theme_color": "#FCFAF6", "lang": "id",
         "icons": [{"src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
                   {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]
@@ -101,7 +101,7 @@ def build():
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FCFAF6">
-<title>HD Star — Sistem Kursus &amp; Keuangan</title>
+<title>HD Junior — Sistem Kursus &amp; Keuangan</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">

@@ -63,10 +63,10 @@ export async function migrate() {
   const client = await mpool.connect();
   const applied = [];
   try {
-    await client.query('CREATE SCHEMA IF NOT EXISTS hdstar');
-    await client.query(`CREATE TABLE IF NOT EXISTS hdstar.schema_migrations (name text PRIMARY KEY, checksum text NOT NULL, applied_at timestamptz NOT NULL DEFAULT now())`);
-    await client.query("SELECT pg_advisory_lock(hashtext('hdstar_migrate'))");
-    const done = new Map((await client.query('SELECT name, checksum FROM hdstar.schema_migrations')).rows.map(r => [r.name, r.checksum]));
+    await client.query('CREATE SCHEMA IF NOT EXISTS hdjunior');
+    await client.query(`CREATE TABLE IF NOT EXISTS hdjunior.schema_migrations (name text PRIMARY KEY, checksum text NOT NULL, applied_at timestamptz NOT NULL DEFAULT now())`);
+    await client.query("SELECT pg_advisory_lock(hashtext('hdjunior_migrate'))");
+    const done = new Map((await client.query('SELECT name, checksum FROM hdjunior.schema_migrations')).rows.map(r => [r.name, r.checksum]));
     for (const f of files) {
       const sql = fs.readFileSync(path.join(dir, f), 'utf8');
       const sum = crypto.createHash('sha256').update(sql).digest('hex');
@@ -77,12 +77,12 @@ export async function migrate() {
       await client.query('BEGIN');
       try {
         for (const stmt of splitSql(sql)) await client.query(stmt);
-        await client.query('INSERT INTO hdstar.schema_migrations(name, checksum) VALUES ($1,$2)', [f, sum]);
+        await client.query('INSERT INTO hdjunior.schema_migrations(name, checksum) VALUES ($1,$2)', [f, sum]);
         await client.query('COMMIT');
         applied.push(f);
       } catch (e) { await client.query('ROLLBACK'); throw new Error(`Migrasi ${f} gagal: ${e.message}`); }
     }
-    await client.query("SELECT pg_advisory_unlock(hashtext('hdstar_migrate'))");
+    await client.query("SELECT pg_advisory_unlock(hashtext('hdjunior_migrate'))");
   } finally { client.release(); await mpool.end(); }
   return applied;
 }

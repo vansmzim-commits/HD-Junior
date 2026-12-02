@@ -1,9 +1,9 @@
--- HD Star — skema awal
+-- HD Junior — skema awal
 -- Dijalankan otomatis oleh server saat start (lihat src/migrate.js) memakai akun pemilik database.
--- Aplikasi berjalan dengan role terbatas `hdstar_app` (lihat bagian GRANT di bawah).
+-- Aplikasi berjalan dengan role terbatas `hdjunior_app` (lihat bagian GRANT di bawah).
 
-CREATE SCHEMA IF NOT EXISTS hdstar;
-SET search_path = hdstar;
+CREATE SCHEMA IF NOT EXISTS hdjunior;
+SET search_path = hdjunior;
 
 -- Akun staf (manajemen & tutor): login email + password.
 CREATE TABLE users (
@@ -110,10 +110,10 @@ CREATE INDEX ai_usage_user_day_idx ON ai_usage (user_id, at);
 -- tidak boleh DDL, tidak boleh mengubah/menghapus jejak audit.
 DO $$
 BEGIN
-  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'hdstar_app') THEN
-    EXECUTE 'GRANT USAGE ON SCHEMA hdstar TO hdstar_app';
-    EXECUTE 'GRANT SELECT, INSERT, UPDATE, DELETE ON users, student_credentials, sessions, auth_tokens, records, ai_usage TO hdstar_app';
-    EXECUTE 'GRANT SELECT, INSERT ON audit_log TO hdstar_app';
-    EXECUTE 'GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA hdstar TO hdstar_app';
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'hdjunior_app') THEN
+    EXECUTE 'GRANT USAGE ON SCHEMA hdjunior TO hdjunior_app';
+    EXECUTE 'GRANT SELECT, INSERT, UPDATE, DELETE ON users, student_credentials, sessions, auth_tokens, records, ai_usage TO hdjunior_app';
+    EXECUTE 'GRANT SELECT, INSERT ON audit_log TO hdjunior_app';
+    EXECUTE 'GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA hdjunior TO hdjunior_app';
   END IF;
 END $$;

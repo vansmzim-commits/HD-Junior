@@ -1,9 +1,9 @@
-/* HD Star — Sistem Kursus & Keuangan */
+/* HD Junior — Sistem Kursus & Keuangan */
 const HD_LOGO = location.origin + "/logo.png";
 
 /* ===== handlers.js ===== */
 /* =====================================================
-   HD STAR — Penangan aksi tanpa JavaScript inline (CSP ketat)
+   HD JUNIOR — Penangan aksi tanpa JavaScript inline (CSP ketat)
    Atribut onclick/onchange/oninput di template diubah tools/build.py menjadi data-on-*.
    Teksnya dijalankan oleh interpreter mini di bawah — TANPA eval/new Function —
    sehingga Content-Security-Policy bisa melarang semua script inline.
@@ -133,7 +133,7 @@ window.addEventListener("unhandledrejection", e => reportClientError(e.reason));
 
 /* ===== core:finance-core ===== */
 /* =====================================================
-   HD STAR — Mesin hitung keuangan (dipakai browser DAN server)
+   HD JUNIOR — Mesin hitung keuangan (dipakai browser DAN server)
    Waterfall SPP: Teaching Fee → Operasional → Growth → Management Fee → Profit Sharing.
    File ini tidak boleh memakai DOM. Di browser di-inline oleh tools/build.py;
    di server dimuat oleh src/finance.js.
@@ -155,7 +155,7 @@ function monthEndDate(m){
   const d=new Date(y,mo,0);
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 }
-// Kebijakan pembayaran HD Star: Teaching Fee dan Profit Sharing dibuka mulai tanggal 28.
+// Kebijakan pembayaran HD Junior: Teaching Fee dan Profit Sharing dibuka mulai tanggal 28.
 // Tanggal 28–30 adalah periode pembayaran utama. Jika bulan memiliki tanggal 31,
 // tanggal 31 diperlakukan sebagai hari closing/koreksi. Hak tetap dihitung sejak awal bulan.
 function paymentWindowOpenDate(m){
@@ -666,7 +666,7 @@ if (typeof module !== "undefined") module.exports = { createFinanceCore };
 
 /* ===== course.js ===== */
 /* =====================================================
-   HD STAR COURSE — Sistem Informasi Kursus (single file)
+   HD JUNIOR COURSE — Sistem Informasi Kursus (single file)
    ===================================================== */
 
 // ---------- TANGGAL (zona waktu lokal, bukan UTC) ----------
@@ -683,7 +683,7 @@ function defaultDB(){
   return {
     version: 1,
     settings: {
-      nama: "HD Star English Course",
+      nama: "HD Junior",
       alamat: "Sukabumi, Jawa Barat",
       telepon: ""
     },
@@ -743,7 +743,7 @@ function normalizeDB(d){
 // ke server — lihat api.js (syncNow). Tidak ada lagi data yang disimpan di browser.
 function persist(){ if(typeof scheduleSync==="function") scheduleSync(); }
 
-// Gabungkan backup HD Star Finance lama (teachers/students/payments/expenses/settings) ke DB.
+// Gabungkan backup HD Junior Finance lama (teachers/students/payments/expenses/settings) ke DB.
 // Siswa & pengajar dicocokkan berdasarkan nama; yang belum ada dibuat baru.
 function mergeLegacyFinance(db, f){
   if(!f || typeof f!=="object") return {siswa:0,tutor:0,payments:0,expenses:0};
@@ -818,7 +818,7 @@ function mergeLegacyFinance(db, f){
 function getTutorIn(db,id){ return db.tutor.find(t=>t.id===id); }
 function nextNISIn(db){
   const nums = db.siswa.map(s=>parseInt((s.nis||"").split("-")[1]||0)).filter(n=>!isNaN(n));
-  return "HDS-" + ((nums.length?Math.max(...nums):2600)+1);
+  return "HDJ-" + ((nums.length?Math.max(...nums):2600)+1);
 }
 
 // ---------- STATE & HELPERS ----------
@@ -1018,10 +1018,10 @@ function welcomeHero(){
   const pesan = {
     manajemen:"Mari periksa capaian belajar, sapa para tutor, dan pastikan pencatatan kas tetap rapi hari ini.",
     tutor:"Semua kelas siap berjalan. Jangan lupa isi presensi dan nilai setelah sesi selesai ya!",
-    siswa:"Ayo lihat jadwal, tugas, dan nilai terbarumu. Terus semangat belajar bahasa Inggris!",
+    siswa:"Ayo lihat jadwal, tugas, dan nilai terbarumu. Terus semangat belajar!",
     ortu:"Pantau kehadiran, nilai, dan pembayaran SPP putra-putri Anda di sini."
   }[SESSION.role] || "";
-  return `<section class="hero"><span class="tag">🌻 ${esc(DB.settings?.nama||"HD Star English Course")}</span>
+  return `<section class="hero"><span class="tag">🌻 ${esc(DB.settings?.nama||"HD Junior")}</span>
     <h1>${salam}${nama?", "+esc(nama):""}! ☀️</h1><p>${pesan}</p></section>`;
 }
 function setActions(html){ $("topActions").innerHTML = html; }
@@ -1066,7 +1066,7 @@ PAGES.manajemen_dashboard = () => {
   $("pageContent").innerHTML = `
     ${!DB.siswa.length ? `<div class="card" style="border-left:4px solid var(--blue)"><b>👋 Selamat datang! Langkah awal:</b>
       <ol style="font-size:13px;color:var(--muted);margin:6px 0 0 18px;line-height:1.8">
-        <li>Punya data dari aplikasi lama (HD Star Finance / Course)? Buka <a href="#" data-on-click="go('pengaturan');return false">Pengaturan & Backup</a> → <b>Gabungkan Data dari Aplikasi Lama</b>.</li>
+        <li>Punya data dari aplikasi lama (HD Junior Finance / Course)? Buka <a href="#" data-on-click="go('pengaturan');return false">Pengaturan & Backup</a> → <b>Gabungkan Data dari Aplikasi Lama</b>.</li>
         <li>Buat level & kelas di <a href="#" data-on-click="go('kelas');return false">Kelas & Jadwal</a>, lalu tambah siswa.</li>
         <li>Buat akun login tutor (email) di <a href="#" data-on-click="go('akun');return false">Akun Pengguna</a>.</li>
       </ol></div>` : ""}
@@ -1809,7 +1809,7 @@ PAGES.manajemen_pengaturan = () => {
       <p style="font-size:12px;color:var(--muted);margin-top:8px">Agar aplikasi tetap cepat, presensi, tugas, materi, dan pengumuman yang lebih lama dari 12 bulan tidak dimuat otomatis. Klik <b>Muat Arsip Lama</b> untuk melihat semuanya (mis. sebelum ekspor backup lengkap).</p>
     </div>
     <div class="card"><h3>🔗 Gabungkan Data dari Aplikasi Lama</h3>
-      <p style="color:var(--muted);font-size:13px;margin-bottom:12px">Punya backup dari <b>HD Star Finance</b> (HD_Star_Finance_Backup.json) atau <b>HD Star Course</b> (hdstar-backup-….json)? Muat di sini. Data akan <b>ditambahkan</b> ke data sekarang — siswa & pengajar dengan nama sama digabung, tidak diduplikasi. Unduh backup lengkap dulu sebelum menggabungkan.</p>
+      <p style="color:var(--muted);font-size:13px;margin-bottom:12px">Punya backup dari <b>HD Junior Finance</b> (HD_Junior_Finance_Backup.json) atau <b>HD Junior Course</b> (hdjunior-backup-….json)? Muat di sini. Data akan <b>ditambahkan</b> ke data sekarang — siswa & pengajar dengan nama sama digabung, tidak diduplikasi. Unduh backup lengkap dulu sebelum menggabungkan.</p>
       <label class="btn btn-primary" style="cursor:pointer">📥 Pilih File Backup Lama<input type="file" accept=".json,application/json" style="display:none" data-on-change="importData(this,'merge')"></label>
     </div>
     ${canDo("accounts")?`<div class="card" style="border:1.5px solid var(--bad-soft)"><h3 style="color:var(--bad)">⚠️ Hapus Semua Data</h3>
@@ -1825,9 +1825,9 @@ function saveProfil(){
 }
 function exportData(){
   persist();
-  const blob = new Blob([JSON.stringify({app:"HD Star", ...DB},null,2)],{type:"application/json"});
+  const blob = new Blob([JSON.stringify({app:"HD Junior", ...DB},null,2)],{type:"application/json"});
   const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
-  a.download="hdstar-backup-"+iso(new Date())+".json"; document.body.appendChild(a); a.click(); a.remove();
+  a.download="hdjunior-backup-"+iso(new Date())+".json"; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
   toast("Backup diunduh ✓");
 }
@@ -1848,7 +1848,7 @@ function importData(inp, mode){
     const kind = detectBackup(d);
     if(!kind){ toast("Format file backup tidak dikenali."); return; }
     if(mode==="replace"){
-      if(kind==="finance"){ toast("Ini backup HD Star Finance lama — pakai tombol 'Gabungkan Data dari Aplikasi Lama'."); return; }
+      if(kind==="finance"){ toast("Ini backup HD Junior Finance lama — pakai tombol 'Gabungkan Data dari Aplikasi Lama'."); return; }
       openModal(`<h3>Pulihkan Backup?</h3><p style="color:var(--muted);font-size:13.5px">Seluruh data sekarang akan <b>diganti</b> dengan isi file <b>${esc(f.name)}</b> (${d.siswa.length} siswa).</p>
         <div class="modal-actions"><button class="btn btn-light" data-on-click="closeModal()">Batal</button><button class="btn btn-danger" id="btnRestore">Ya, Pulihkan</button></div>`);
       $("btnRestore").onclick = async ()=>{ DB = normalizeDB(d); delete DB.app; closeModal(); toast("Memulihkan data ke server…"); const ok = await syncNow(); if(ok){ toast("Data berhasil dipulihkan ✓"); go("dashboard"); } };
@@ -1892,7 +1892,7 @@ function mergeCourseBackup(db, src){
       ["ortu","hp","level","tglDaftar"].forEach(k=>{ if(!ex[k] && s[k]) ex[k]=s[k]; });
       // PIN dari backup Course lama ikut dikirim sekali; server menyimpannya sebagai hash bila siswa belum punya PIN.
       if(s.pinSiswa) ex.pinSiswa=s.pinSiswa; if(s.pinOrtu) ex.pinOrtu=s.pinOrtu;
-      if(s.nis && !db.siswa.some(x=>x!==ex && x.nis===s.nis) && /^HDS-/.test(s.nis)) ex.nis = ex.nis||s.nis;
+      if(s.nis && !db.siswa.some(x=>x!==ex && x.nis===s.nis) && /^HDJ-/.test(s.nis)) ex.nis = ex.nis||s.nis;
     } else {
       if(db.siswa.some(x=>x.nis===s.nis)) s.nis = nextNISIn(db);
       db.siswa.push(s); res.siswa++;
@@ -2358,13 +2358,13 @@ function tugasMenunggu(){
 
 
 /* ===== finance.js ===== */
-const HDSTAR_LOGO = HD_LOGO;
+const HDJUNIOR_LOGO = HD_LOGO;
 const fmt = n => new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(n||0));
 const idr = n => fmt(n).replace(/\s/g,' ');
 // Tanggal lokal (bukan UTC) — dihitung dari helper course `iso()`.
 const todayStr = iso(new Date());
 const monthNow = todayStr.slice(0,7);
-// HDSTAR_EXPLICIT_DOM_BINDINGS_START
+// HDJUNIOR_EXPLICIT_DOM_BINDINGS_START
 // Explicit element references for consistent behavior across browsers.
 const mStudents = document.getElementById('mStudents');
 const mIncome = document.getElementById('mIncome');
@@ -2545,7 +2545,7 @@ const setOpex = document.getElementById('setOpex');
 const setGrowth = document.getElementById('setGrowth');
 const setMgmt = document.getElementById('setMgmt');
 const setOpeningBalance = document.getElementById('setOpeningBalance');
-// HDSTAR_EXPLICIT_DOM_BINDINGS_END
+// HDJUNIOR_EXPLICIT_DOM_BINDINGS_END
 
 
 
@@ -2555,7 +2555,7 @@ const setOpeningBalance = document.getElementById('setOpeningBalance');
 // disimpan di DB.fin. Jadi data siswa/tutor cukup diinput sekali.
 // ================================================================
 const FIN_DEFAULT_SETTINGS = {
-  spp:185000, founderFee:65000, regularFee:60000,
+  spp:250000, founderFee:65000, regularFee:60000,
   hannyShare:50, opex:15, growth:10, mgmt:5, mgmtHannyShare:50, openingBalance:0
 };
 let state = {teachers:[],students:[],payments:[],expenses:[],settings:{...FIN_DEFAULT_SETTINGS}};
@@ -2748,7 +2748,7 @@ function confirmVoid(kind,id){
 
 function receiptNumber(studentId, month){
   const clean=(studentId||'').replace(/[^a-z0-9]/gi,'').slice(-5).toUpperCase();
-  return `HDS-${(month||'').replace('-','')}-${clean||'00000'}`;
+  return `HDJ-${(month||'').replace('-','')}-${clean||'00000'}`;
 }
 
 function generateReceipt(studentId, month){
@@ -2782,7 +2782,7 @@ function generateReceipt(studentId, month){
   </style></head><body>
   <div class="wrap">
     <div class="head">
-      <div><img class="logo" src="${HDSTAR_LOGO}" alt="HD Star Course"></div>
+      <div><img class="logo" src="${HDJUNIOR_LOGO}" alt="HD Junior Course"></div>
       <div class="receipt-no"><b>No. Bukti</b><br>${receipt}<br><span class="status">LUNAS</span></div>
     </div>
     <div class="title">BUKTI PEMBAYARAN SPP</div>
@@ -2797,7 +2797,7 @@ function generateReceipt(studentId, month){
       <tr><td>Catatan</td><td>${esc(notes||'-')}</td></tr>
     </table>
     <div class="foot">
-      Bukti pembayaran ini dibuat melalui HD Star Finance dan merupakan catatan pembayaran SPP HD Star Course.
+      Bukti pembayaran ini dibuat melalui HD Junior Finance dan merupakan catatan pembayaran SPP HD Junior Course.
       Simpan bukti ini untuk arsip pembayaran.
     </div>
   </div>
@@ -2810,12 +2810,12 @@ function generateGeneralReceipt(paymentId){
   const p=state.payments.find(x=>x.id===paymentId);if(!p)return toast('Data pemasukan tidak ditemukan.');
   const st=state.students.find(x=>x.id===p.studentId);
   const type=paymentType(p);
-  const receipt=p.receiptNo||('HDS-'+p.date.replaceAll('-','')+'-'+p.id.slice(-5).toUpperCase());
+  const receipt=p.receiptNo||('HDJ-'+p.date.replaceAll('-','')+'-'+p.id.slice(-5).toUpperCase());
   const win=window.open('','_blank','width=760,height=900');
   if(!win)return toast('Browser memblokir jendela bukti pembayaran. Izinkan pop-up untuk aplikasi ini.');
   win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${receipt}</title><style>
   *{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;margin:0;background:#eef3f8;color:#10233f}.wrap{max-width:700px;margin:28px auto;background:#fff;padding:34px 40px;border:1px solid #cfdae6;border-radius:14px}.head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;border-bottom:2px solid #163a63;padding-bottom:18px}.logo{width:126px;height:auto}.receipt-no{text-align:right;font-size:12px;line-height:1.6}.title{text-align:center;font-weight:700;font-size:18px;margin:26px 0 20px}table{width:100%;border-collapse:collapse}td{padding:9px 5px;border-bottom:1px solid #dde5ee;font-size:14px}td:first-child{width:38%;color:#52657b}.amount{font-size:19px;font-weight:700;color:#0d2745}.status{display:inline-block;border:1px solid #276749;color:#276749;border-radius:999px;padding:4px 10px;font-size:12px}.foot{margin-top:28px;padding-top:16px;border-top:1px solid #dde5ee;font-size:11px;color:#66758a;line-height:1.6}.actions{max-width:700px;margin:0 auto 24px;display:flex;gap:8px;justify-content:flex-end}button{border:0;background:#163a63;color:#fff;padding:10px 15px;border-radius:8px;cursor:pointer}@media print{body{background:#fff}.wrap{margin:0;border:0;border-radius:0;max-width:none}.actions{display:none}}
-  </style></head><body><div class="wrap"><div class="head"><img class="logo" src="${HDSTAR_LOGO}" alt="HD Star Course"><div class="receipt-no"><b>No. Bukti</b><br>${receipt}<br><span class="status">DITERIMA</span></div></div><div class="title">BUKTI PEMBAYARAN</div><table>
+  </style></head><body><div class="wrap"><div class="head"><img class="logo" src="${HDJUNIOR_LOGO}" alt="HD Junior Course"><div class="receipt-no"><b>No. Bukti</b><br>${receipt}<br><span class="status">DITERIMA</span></div></div><div class="title">BUKTI PEMBAYARAN</div><table>
   <tr><td>Jenis Pembayaran</td><td><b>${esc(paymentTypeLabel(type))}</b></td></tr>
   <tr><td>Nama Siswa / Sumber</td><td>${esc(st?.name||p.title||'-')}</td></tr>
   <tr><td>Kelas / Grup</td><td>${esc(st?.className||'-')}</td></tr>
@@ -2824,7 +2824,7 @@ function generateGeneralReceipt(paymentId){
   <tr><td>Metode Pembayaran</td><td>${esc(p.method||'-')}</td></tr>
   <tr><td>Total Dibayar</td><td class="amount">${idr(p.amount)}</td></tr>
   <tr><td>Catatan</td><td>${esc(p.note||'-')}</td></tr>
-  </table><div class="foot">Bukti pembayaran ini dibuat melalui HD Star Finance dan merupakan catatan penerimaan HD Star Course.</div></div><div class="actions"><button data-print="1">Cetak / Simpan PDF</button></div></body></html>`);
+  </table><div class="foot">Bukti pembayaran ini dibuat melalui HD Junior Finance dan merupakan catatan penerimaan HD Junior Course.</div></div><div class="actions"><button data-print="1">Cetak / Simpan PDF</button></div></body></html>`);
   win.document.close(); bindPopupPrint(win);
 }
 // Filter bulan transaksi, diisi dari tombol "lihat" Kas Masuk di dashboard.
@@ -3447,7 +3447,7 @@ function generateMonthlyReport(){
   if(!win)return toast('Browser memblokir jendela laporan. Izinkan pop-up untuk aplikasi ini.');
 
   win.document.write(`<!doctype html><html><head><meta charset="utf-8">
-  <title>Laporan Keuangan HD Star - ${esc(monthLabelID(m))}</title>
+  <title>Laporan Keuangan HD Junior - ${esc(monthLabelID(m))}</title>
   <style>
     @page{size:A4 portrait;margin:12mm 11mm 13mm}
     *{box-sizing:border-box}
@@ -3488,7 +3488,7 @@ function generateMonthlyReport(){
   </style></head><body>
     <div class="report">
       <div class="header">
-        <div><img class="logo" src="${HDSTAR_LOGO}" alt="HD Star Course"></div>
+        <div><img class="logo" src="${HDJUNIOR_LOGO}" alt="HD Junior Course"></div>
         <div class="meta">
           <h1>Laporan Keuangan Bulanan</h1>
           <div class="period">${esc(monthLabelID(m))}</div>
@@ -3497,7 +3497,7 @@ function generateMonthlyReport(){
         </div>
       </div>
       ${sections.join('')}
-      <div class="footer-note">HD Star Finance • Laporan dibuat berdasarkan data yang telah diinput pada aplikasi. Pastikan seluruh transaksi bulan terkait sudah dicatat sebelum evaluasi dan profit sharing.</div>
+      <div class="footer-note">HD Junior Finance • Laporan dibuat berdasarkan data yang telah diinput pada aplikasi. Pastikan seluruh transaksi bulan terkait sudah dicatat sebelum evaluasi dan profit sharing.</div>
     </div>
     <div class="actions"><button data-print="1">Cetak / Simpan PDF</button></div>
   </body></html>`);
@@ -3590,12 +3590,12 @@ function csvDownload(filename, rows){
 function exportPaymentsCSV(){
   const rows=[['Tanggal','Jenis','Periode SPP','Siswa / Sumber','Keterangan','Nominal','Metode','Status Kewajiban','Catatan','Dibatalkan']];
   state.payments.forEach(p=>{const st=state.students.find(x=>x.id===p.studentId);rows.push([p.date,paymentType(p),p.month||'',st?.name||'',p.title||'',p.amount,p.method,isProductIncome(p)?(p.fulfilled===true?'Selesai':'Belum selesai'):'-',p.note||'',p.void?('Ya: '+p.void.reason):''])});
-  csvDownload('HD_Star_Pemasukan.csv',rows);
+  csvDownload('HD_Junior_Pemasukan.csv',rows);
 }
 function exportStudentsCSV(){
   const rows=[['Nama','Kelas','Pengajar','SPP','Status','Catatan']];
   state.students.forEach(s=>rows.push([s.name,s.className,teacherName(s.teacherId),s.fee,s.active?'Aktif':'Nonaktif',s.note||'']));
-  csvDownload('HD_Star_Data_Siswa.csv',rows);
+  csvDownload('HD_Junior_Data_Siswa.csv',rows);
 }
 function renderAdvanceLedger(){
   if(!window.advanceLedgerRows)return;
@@ -3633,7 +3633,7 @@ function bindPopupPrint(win){ try{ win.document.querySelectorAll('[data-print]')
 
 /* ===== api.js ===== */
 /* =====================================================
-   HD STAR — Klien server: login, sinkronisasi data, akun, AI
+   HD JUNIOR — Klien server: login, sinkronisasi data, akun, AI
    ===================================================== */
 let ME = null;                 // pengguna yang login (dari server)
 let FEATURES = {email:false, ai:false};
@@ -3872,7 +3872,7 @@ function showAuth(mode, extra){
       <div class="login-alt"><p>Siswa atau orang tua? Masuk dengan NIS &amp; PIN:</p>
         <div class="row2"><button class="btn btn-light" data-on-click="authTab='siswa';showAuth('login')">🎒 Siswa</button><button class="btn btn-light" data-on-click="authTab='ortu';showAuth('login')">👪 Orang Tua</button></div></div>`
     : `<h2>Masuk ${authTab==="siswa"?"Siswa":"Orang Tua"}</h2><p>Masukkan NIS dan PIN 6 digit dari lembaga.</p>
-      <div class="field"><label>${authTab==="siswa"?"NIS Siswa":"NIS Anak"}</label><input id="li_nis" placeholder="Contoh: HDS-2601" autocapitalize="characters" autocomplete="username"></div>
+      <div class="field"><label>${authTab==="siswa"?"NIS Siswa":"NIS Anak"}</label><input id="li_nis" placeholder="Contoh: HDJ-2601" autocapitalize="characters" autocomplete="username"></div>
       <div class="field"><label>PIN ${authTab==="siswa"?"Siswa":"Orang Tua"}</label><input id="li_pin" type="password" inputmode="numeric" maxlength="8" autocomplete="current-password"></div>
       <button class="btn btn-gold btn-block" id="li_btn" data-on-click="doLogin()">Masuk →</button>
       <p style="margin-top:14px;text-align:center;font-size:13px;color:var(--muted)">Lupa PIN? Hubungi admin lembaga untuk dibuatkan PIN baru.</p>
@@ -4203,7 +4203,7 @@ async function muatArsip(){ ARSIP=true; toast("Memuat seluruh arsip…"); await 
 
 /* ===== features.js ===== */
 /* =====================================================
-   HD STAR — Fitur v2.1: tutup buku, persetujuan, konfirmasi bayar, pengumpulan tugas,
+   HD JUNIOR — Fitur v2.1: tutup buku, persetujuan, konfirmasi bayar, pengumpulan tugas,
    jadwal sesi, notifikasi otomatis, kesehatan sistem, privasi data (UU PDP)
    ===================================================== */
 const canDo = p => !!(ME && Array.isArray(ME.perms) && ME.perms.includes(p));
@@ -4516,7 +4516,7 @@ async function ujiLayanan(jenis){
 async function tandaiGalat(id){ try{ await api("POST",`/api/admin/errors/${id}/resolve`,{}); go("sistem"); }catch(e){ toast(e.message); } }
 
 // ---------- Privasi data (UU PDP) ----------
-const KEBIJAKAN_PRIVASI = `HD Star English Course menyimpan data pribadi siswa dan orang tua (nama, NIS, kontak, kehadiran, nilai, dan pembayaran) hanya untuk keperluan layanan kursus: administrasi kelas, laporan belajar, penagihan, dan komunikasi dengan orang tua/wali.
+const KEBIJAKAN_PRIVASI = `HD Junior menyimpan data pribadi siswa dan orang tua (nama, NIS, kontak, kehadiran, nilai, dan pembayaran) hanya untuk keperluan layanan kursus: administrasi kelas, laporan belajar, penagihan, dan komunikasi dengan orang tua/wali.
 • Data disimpan di server lembaga yang dilindungi password, enkripsi koneksi (HTTPS), dan pencatatan akses.
 • Data tidak dijual atau dibagikan ke pihak lain, kecuali penyedia layanan yang diperlukan (pengiriman email/WhatsApp, dan asisten AI untuk menyusun laporan tanpa nomor HP, email, atau PIN).
 • Orang tua/wali berhak meminta salinan data anaknya (menu Data Pribadi), meminta perbaikan, atau meminta penghapusan identitas setelah anak tidak lagi aktif.
@@ -4860,7 +4860,7 @@ function eksporSiswa(){
   const head = ["NIS","Nama","Jenis Kelamin","Tanggal Lahir","Sekolah","Alamat","Level","Kelas","Tutor","Orang Tua","No. WA","Email Orang Tua","SPP","Diskon","Keterangan Diskon","Status","Tanggal Masuk","Mulai SPP","Berhenti SPP"];
   const rows = DB.siswa.slice().sort((a,b)=>(a.nama||"").localeCompare(b.nama||"")).map(s => { const k = getKelas(s.kelasId);
     return [s.nis, s.nama, s.jk==="L"?"Laki-laki":s.jk==="P"?"Perempuan":"", s.tglLahir||"", s.sekolah||"", s.alamat||"", s.level||"", k?.nama||"", getTutor(k?.tutorId)?.nama||"", s.ortu||"", s.hp||"", s.emailOrtu||"", Number(s.spp)||0, Number(s.diskon)||0, s.ketDiskon||"", s.status, s.tglMasuk||s.tglDaftar||"", s.mulaiSpp||"", s.berhentiSpp||""]; });
-  downloadXlsx(`HDStar-Siswa-${tglFile()}.xlsx`, [["Data Siswa", [head, ...rows]]]);
+  downloadXlsx(`HDJunior-Siswa-${tglFile()}.xlsx`, [["Data Siswa", [head, ...rows]]]);
 }
 function eksporPresensi(){
   const label = {H:"Hadir", I:"Izin", S:"Sakit", A:"Alpa"};
@@ -4871,7 +4871,7 @@ function eksporPresensi(){
   });
   const rekap = DB.siswa.filter(s=>s.status==="Aktif").map(s => { const c = {H:0,I:0,S:0,A:0}; DB.presensi.forEach(p => { const v = p.records?.[s.id]; if(v) c[v]++; }); const tot = c.H+c.I+c.S+c.A;
     return [s.nis, s.nama, getKelas(s.kelasId)?.nama||"", c.H, c.I, c.S, c.A, tot ? Math.round(c.H/tot*100) : 0]; });
-  downloadXlsx(`HDStar-Presensi-${tglFile()}.xlsx`, [["Rekap per Siswa", [["NIS","Nama","Kelas","Hadir","Izin","Sakit","Alpa","% Hadir"], ...rekap]], ["Detail Presensi", [["Tanggal","Kelas","Jenis Sesi","Materi","NIS","Siswa","Status"], ...rows]]]);
+  downloadXlsx(`HDJunior-Presensi-${tglFile()}.xlsx`, [["Rekap per Siswa", [["NIS","Nama","Kelas","Hadir","Izin","Sakit","Alpa","% Hadir"], ...rekap]], ["Detail Presensi", [["Tanggal","Kelas","Jenis Sesi","Materi","NIS","Siswa","Status"], ...rows]]]);
 }
 function eksporKas(){
   syncFinance();
@@ -4882,7 +4882,7 @@ function eksporKas(){
     [p.date, p.receiptNo||"", paymentType(p), sName(p.studentId), p.month||"", Number(p.amount)||0, p.method||"", p.title||"", p.note||"", p.void ? "DIBATALKAN: "+(p.void.reason||"") : "Sah"]);
   const exps = state.expenses.filter(e => inM(e.date) || e.period === m).sort((a,b)=>a.date.localeCompare(b.date)).map(e =>
     [e.date, e.period||"", e.category||"", e.desc||"", DB.tutor.find(t=>t.id===e.recipientId)?.nama||"", Number(e.amount)||0, e.approval?.status||"", e.void ? "DIBATALKAN: "+(e.void.reason||"") : "Sah"]);
-  downloadXlsx(`HDStar-BukuKas-${m||"semua"}.xlsx`, [
+  downloadXlsx(`HDJunior-BukuKas-${m||"semua"}.xlsx`, [
     ["Pemasukan", [["Tanggal","No. Kuitansi","Jenis","Siswa","Bulan SPP","Nominal","Metode","Keterangan","Catatan","Status"], ...pays]],
     ["Pengeluaran", [["Tanggal","Periode","Kategori","Keterangan","Penerima","Nominal","Persetujuan","Status"], ...exps]]]);
 }
@@ -4890,7 +4890,7 @@ function eksporKas(){
 
 /* ===== pwa.js ===== */
 /* =====================================================
-   HD STAR — PWA: pasang di layar utama HP & mode offline (baca saja)
+   HD JUNIOR — PWA: pasang di layar utama HP & mode offline (baca saja)
    ===================================================== */
 let OFFLINE = false;
 // Service worker hanya aktif di HTTPS (atau localhost untuk uji).
@@ -4911,10 +4911,10 @@ let deferredInstall = null;
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstall = e; document.body.classList.add("can-install"); });
 async function installApp(){
   if(deferredInstall){ deferredInstall.prompt(); await deferredInstall.userChoice; deferredInstall=null; document.body.classList.remove("can-install"); return; }
-  openModal(`<h3>Pasang HD Star di HP</h3><p style="font-size:13.5px;line-height:1.7"><b>Android (Chrome):</b> menu ⋮ → <i>Tambahkan ke layar utama</i> / <i>Instal aplikasi</i>.<br><b>iPhone (Safari):</b> tombol Bagikan ⬆️ → <i>Tambah ke Layar Utama</i>.</p><div class="modal-actions"><button class="btn btn-primary" data-on-click="closeModal()">OK</button></div>`);
+  openModal(`<h3>Pasang HD Junior di HP</h3><p style="font-size:13.5px;line-height:1.7"><b>Android (Chrome):</b> menu ⋮ → <i>Tambahkan ke layar utama</i> / <i>Instal aplikasi</i>.<br><b>iPhone (Safari):</b> tombol Bagikan ⬆️ → <i>Tambah ke Layar Utama</i>.</p><div class="modal-actions"><button class="btn btn-primary" data-on-click="closeModal()">OK</button></div>`);
 }
 
-const HANDLER_SCOPE = {get ARSIP(){return ARSIP},set ARSIP(v){ARSIP=v},get CSRF(){return CSRF},set CSRF(v){CSRF=v},get DB(){return DB},set DB(v){DB=v},get FEATURES(){return FEATURES},set FEATURES(v){FEATURES=v},get LOCKS(){return LOCKS},set LOCKS(v){LOCKS=v},get ME(){return ME},set ME(v){ME=v},get OFFLINE(){return OFFLINE},set OFFLINE(v){OFFLINE=v},get SESSION(){return SESSION},set SESSION(v){SESSION=v},get aiChat(){return aiChat},set aiChat(v){aiChat=v},get authTab(){return authTab},set authTab(v){authTab=v},get clientErrCount(){return clientErrCount},set clientErrCount(v){clientErrCount=v},get currentPage(){return currentPage},set currentPage(v){currentPage=v},get deferredInstall(){return deferredInstall},set deferredInstall(v){deferredInstall=v},get editingExpenseId(){return editingExpenseId},set editingExpenseId(v){editingExpenseId=v},get editingId(){return editingId},set editingId(v){editingId=v},get editingPaymentId(){return editingPaymentId},set editingPaymentId(v){editingPaymentId=v},get founderDraft(){return founderDraft},set founderDraft(v){founderDraft=v},get payDateFilter(){return payDateFilter},set payDateFilter(v){payDateFilter=v},get sesiBulan(){return sesiBulan},set sesiBulan(v){sesiBulan=v},get state(){return state},set state(v){state=v},get tagihanBulan(){return tagihanBulan},set tagihanBulan(v){tagihanBulan=v},get $(){return $},get ACAD_COLS(){return ACAD_COLS},get AI_SARAN(){return AI_SARAN},get ARRAY_KEYS(){return ARRAY_KEYS},get ASSET_CATS(){return ASSET_CATS},get AUDIT_LABEL(){return AUDIT_LABEL},get BUSINESS_CATS(){return BUSINESS_CATS},get CAT_HINTS(){return CAT_HINTS},get CRC_TABLE(){return CRC_TABLE},get EXP(){return EXP},get FC(){return FC},get FIN_DEFAULT_SETTINGS(){return FIN_DEFAULT_SETTINGS},get FIN_DESC(){return FIN_DESC},get GROWTH_CATS(){return GROWTH_CATS},get HARI_IDX(){return HARI_IDX},get HDSTAR_LOGO(){return HDSTAR_LOGO},get HIST_ACTION(){return HIST_ACTION},get HIST_FIELD(){return HIST_FIELD},get KEBIJAKAN_PRIVASI(){return KEBIJAKAN_PRIVASI},get MENUS(){return MENUS},get MONEY_LABEL(){return MONEY_LABEL},get MONTH_SUPPORTED(){return MONTH_SUPPORTED},get OPEX_CATS(){return OPEX_CATS},get OTHER_BIZ_CATS(){return OTHER_BIZ_CATS},get PAGES(){return PAGES},get PAY(){return PAY},get PSB_STATUS(){return PSB_STATUS},get ROLES(){return ROLES},get ROLE_KEY(){return ROLE_KEY},get ROLE_NAME(){return ROLE_NAME},get ST(){return ST},get SYNC(){return SYNC},get SYNC_COLS(){return SYNC_COLS},get WAJIB_KATA(){return WAJIB_KATA},get WRITABLE(){return WRITABLE},get aiOn(){return aiOn},get allowKey(){return allowKey},get avg(){return avg},get budgetBars(){return budgetBars},get bulanIni(){return bulanIni},get canDo(){return canDo},get cashBalance(){return cashBalance},get cashExpenseAll(){return cashExpenseAll},get cashIncomeAll(){return cashIncomeAll},get cashOperationalCarryoverAll(){return cashOperationalCarryoverAll},get closingArrearsNote(){return closingArrearsNote},get closingArrearsProfit(){return closingArrearsProfit},get closingCarryProfit(){return closingCarryProfit},get closingEligibleProfit(){return closingEligibleProfit},get closingOpenDate(){return closingOpenDate},get closingPaidProfit(){return closingPaidProfit},get closingRegularProfit(){return closingRegularProfit},get closingSafeProfit(){return closingSafeProfit},get closingStatus(){return closingStatus},get daysAgo(){return daysAgo},get daysAhead(){return daysAhead},get eAmount(){return eAmount},get eCategory(){return eCategory},get eDate(){return eDate},get eDesc(){return eDesc},get ePeriod(){return ePeriod},get eRecipient(){return eRecipient},get eRecipientWrap(){return eRecipientWrap},get esc(){return esc},get expenseCancelBtn(){return expenseCancelBtn},get expenseRows(){return expenseRows},get expenseSaveBtn(){return expenseSaveBtn},get fileLink(){return fileLink},get fmt(){return fmt},get fmtDT(){return fmtDT},get fmtDate(){return fmtDate},get founderCashAvailable(){return founderCashAvailable},get founderCompRows(){return founderCompRows},get founderMgmtSafe(){return founderMgmtSafe},get founderOutstandingTotal(){return founderOutstandingTotal},get founderPaidTotal(){return founderPaidTotal},get founderPendingTotal(){return founderPendingTotal},get founderPotential(){return founderPotential},get founderProfitPaid(){return founderProfitPaid},get founderProfitSafe(){return founderProfitSafe},get founderProtectedFunds(){return founderProtectedFunds},get founderRegularTeacherDue(){return founderRegularTeacherDue},get founderSafeTotal(){return founderSafeTotal},get founderTeachingAdvance(){return founderTeachingAdvance},get founderTeachingSafe(){return founderTeachingSafe},get fundGrowthBalance(){return fundGrowthBalance},get fundMgmtBalance(){return fundMgmtBalance},get fundOpexBalance(){return fundOpexBalance},get fundProfitBalance(){return fundProfitBalance},get fundProfitSafe(){return fundProfitSafe},get fundTeachingAdvance(){return fundTeachingAdvance},get fundTeachingDue(){return fundTeachingDue},get fundTeachingUnfunded(){return fundTeachingUnfunded},get getKelas(){return getKelas},get getSiswa(){return getSiswa},get getTutor(){return getTutor},get idr(){return idr},get isGanti(){return isGanti},get isLocked(){return isLocked},get iso(){return iso},get jenisPill(){return jenisPill},get linkBtn(){return linkBtn},get mCashBalance(){return mCashBalance},get mCashStatus(){return mCashStatus},get mCollection(){return mCollection},get mExpense(){return mExpense},get mFounderDue(){return mFounderDue},get mFounderSafe(){return mFounderSafe},get mIncome(){return mIncome},get mIncomeBreakdown(){return mIncomeBreakdown},get mReceivable(){return mReceivable},get mStudents(){return mStudents},get mUnpaid(){return mUnpaid},get managementBalance(){return managementBalance},get managementFeeRows(){return managementFeeRows},get managementIncome(){return managementIncome},get managementMonth(){return managementMonth},get managementPaid(){return managementPaid},get managementReady(){return managementReady},get managementTotal(){return managementTotal},get menuItems(){return menuItems},get monthNow(){return monthNow},get namaHari(){return namaHari},get pAmount(){return pAmount},get pDate(){return pDate},get pFulfilled(){return pFulfilled},get pFulfilledWrap(){return pFulfilledWrap},get pMethod(){return pMethod},get pMonth(){return pMonth},get pMonthWrap(){return pMonthWrap},get pNote(){return pNote},get pStudent(){return pStudent},get pStudentWrap(){return pStudentWrap},get pTitle(){return pTitle},get pType(){return pType},get paidAmount(){return paidAmount},get paidCount(){return paidCount},get paymentCancelBtn(){return paymentCancelBtn},get paymentRows(){return paymentRows},get paymentSaveBtn(){return paymentSaveBtn},get pengumpulanOf(){return pengumpulanOf},get printReportMonth(){return printReportMonth},get profitAdvice(){return profitAdvice},get psGrowth(){return psGrowth},get psIncome(){return psIncome},get psMgmt(){return psMgmt},get psModuleCost(){return psModuleCost},get psModuleIncome(){return psModuleIncome},get psModuleMargin(){return psModuleMargin},get psModuleMatured(){return psModuleMatured},get psModuleProfitReady(){return psModuleProfitReady},get psOpex(){return psOpex},get psOther(){return psOther},get psOtherIncome(){return psOtherIncome},get psProductProfitReady(){return psProductProfitReady},get psProfit(){return psProfit},get psProfitHeld(){return psProfitHeld},get psProfitReady(){return psProfitReady},get psRegistrationCost(){return psRegistrationCost},get psRegistrationIncome(){return psRegistrationIncome},get psRegistrationMargin(){return psRegistrationMargin},get psRegistrationMatured(){return psRegistrationMatured},get psRegistrationProfitReady(){return psRegistrationProfitReady},get psSppCollected(){return psSppCollected},get psSppIncome(){return psSppIncome},get psTeaching(){return psTeaching},get psbPill(){return psbPill},get rBudget(){return rBudget},get rCollection(){return rCollection},get rExpenseDetail(){return rExpenseDetail},get rGrowth(){return rGrowth},get rIncomeDetail(){return rIncomeDetail},get rProfit(){return rProfit},get rStudentList(){return rStudentList},get rSummary(){return rSummary},get rTeaching(){return rTeaching},get rUnpaid(){return rUnpaid},get reportMonth(){return reportMonth},get reportNote(){return reportNote},get reportPreset(){return reportPreset},get rupiah(){return rupiah},get safeLink(){return safeLink},get setFounderFee(){return setFounderFee},get setGrowth(){return setGrowth},get setMgmt(){return setMgmt},get setOpeningBalance(){return setOpeningBalance},get setOpex(){return setOpex},get setRegularFee(){return setRegularFee},get setSpp(){return setSpp},get stars(){return stars},get sumBusinessExpense(){return sumBusinessExpense},get sumCashInMonth(){return sumCashInMonth},get sumCashOutMonth(){return sumCashOutMonth},get sumExpenseTotal(){return sumExpenseTotal},get sumFounderOutstanding(){return sumFounderOutstanding},get sumFounderPaid(){return sumFounderPaid},get sumFounderSafe(){return sumFounderSafe},get sumFounderTotalDue(){return sumFounderTotalDue},get sumGrowth(){return sumGrowth},get sumIncome(){return sumIncome},get sumMgmt(){return sumMgmt},get sumMgmtOutstanding(){return sumMgmtOutstanding},get sumMgmtPaid(){return sumMgmtPaid},get sumModuleCost(){return sumModuleCost},get sumModuleIncome(){return sumModuleIncome},get sumModuleMargin(){return sumModuleMargin},get sumModuleProfitReady(){return sumModuleProfitReady},get sumNetCash(){return sumNetCash},get sumOpex(){return sumOpex},get sumOtherIncome(){return sumOtherIncome},get sumProductProfitReady(){return sumProductProfitReady},get sumProfit(){return sumProfit},get sumProfitHeld(){return sumProfitHeld},get sumProfitReady(){return sumProfitReady},get sumProfitSafe(){return sumProfitSafe},get sumRegistrationCost(){return sumRegistrationCost},get sumRegistrationIncome(){return sumRegistrationIncome},get sumRegistrationMargin(){return sumRegistrationMargin},get sumRegistrationProfitReady(){return sumRegistrationProfitReady},get sumSppCollected(){return sumSppCollected},get sumSppIncome(){return sumSppIncome},get sumTeaching(){return sumTeaching},get sumTeachingAdvance(){return sumTeachingAdvance},get sumTeachingFromSpp(){return sumTeachingFromSpp},get sumTeachingOutstanding(){return sumTeachingOutstanding},get sumTeachingPaid(){return sumTeachingPaid},get sumTeachingUnfunded(){return sumTeachingUnfunded},get teachingRows(){return teachingRows},get tfAdvance(){return tfAdvance},get tfBalance(){return tfBalance},get tfDue(){return tfDue},get tfFromSpp(){return tfFromSpp},get tfOpexAfter(){return tfOpexAfter},get tfOpexBefore(){return tfOpexBefore},get tfPaid(){return tfPaid},get tfPaymentStatus(){return tfPaymentStatus},get tfPaymentWindow(){return tfPaymentWindow},get tfSafePayable(){return tfSafePayable},get tfUnfunded(){return tfUnfunded},get tglFile(){return tglFile},get today(){return today},get todayStr(){return todayStr},get totalTeachingFee(){return totalTeachingFee},get uid(){return uid},get unpaidAmount(){return unpaidAmount},get unpaidCount(){return unpaidCount},get unpaidList(){return unpaidList},get waUrl(){return waUrl},get waValid(){return waValid},get xmlEsc(){return xmlEsc}};
+const HANDLER_SCOPE = {get ARSIP(){return ARSIP},set ARSIP(v){ARSIP=v},get CSRF(){return CSRF},set CSRF(v){CSRF=v},get DB(){return DB},set DB(v){DB=v},get FEATURES(){return FEATURES},set FEATURES(v){FEATURES=v},get LOCKS(){return LOCKS},set LOCKS(v){LOCKS=v},get ME(){return ME},set ME(v){ME=v},get OFFLINE(){return OFFLINE},set OFFLINE(v){OFFLINE=v},get SESSION(){return SESSION},set SESSION(v){SESSION=v},get aiChat(){return aiChat},set aiChat(v){aiChat=v},get authTab(){return authTab},set authTab(v){authTab=v},get clientErrCount(){return clientErrCount},set clientErrCount(v){clientErrCount=v},get currentPage(){return currentPage},set currentPage(v){currentPage=v},get deferredInstall(){return deferredInstall},set deferredInstall(v){deferredInstall=v},get editingExpenseId(){return editingExpenseId},set editingExpenseId(v){editingExpenseId=v},get editingId(){return editingId},set editingId(v){editingId=v},get editingPaymentId(){return editingPaymentId},set editingPaymentId(v){editingPaymentId=v},get founderDraft(){return founderDraft},set founderDraft(v){founderDraft=v},get payDateFilter(){return payDateFilter},set payDateFilter(v){payDateFilter=v},get sesiBulan(){return sesiBulan},set sesiBulan(v){sesiBulan=v},get state(){return state},set state(v){state=v},get tagihanBulan(){return tagihanBulan},set tagihanBulan(v){tagihanBulan=v},get $(){return $},get ACAD_COLS(){return ACAD_COLS},get AI_SARAN(){return AI_SARAN},get ARRAY_KEYS(){return ARRAY_KEYS},get ASSET_CATS(){return ASSET_CATS},get AUDIT_LABEL(){return AUDIT_LABEL},get BUSINESS_CATS(){return BUSINESS_CATS},get CAT_HINTS(){return CAT_HINTS},get CRC_TABLE(){return CRC_TABLE},get EXP(){return EXP},get FC(){return FC},get FIN_DEFAULT_SETTINGS(){return FIN_DEFAULT_SETTINGS},get FIN_DESC(){return FIN_DESC},get GROWTH_CATS(){return GROWTH_CATS},get HARI_IDX(){return HARI_IDX},get HDJUNIOR_LOGO(){return HDJUNIOR_LOGO},get HIST_ACTION(){return HIST_ACTION},get HIST_FIELD(){return HIST_FIELD},get KEBIJAKAN_PRIVASI(){return KEBIJAKAN_PRIVASI},get MENUS(){return MENUS},get MONEY_LABEL(){return MONEY_LABEL},get MONTH_SUPPORTED(){return MONTH_SUPPORTED},get OPEX_CATS(){return OPEX_CATS},get OTHER_BIZ_CATS(){return OTHER_BIZ_CATS},get PAGES(){return PAGES},get PAY(){return PAY},get PSB_STATUS(){return PSB_STATUS},get ROLES(){return ROLES},get ROLE_KEY(){return ROLE_KEY},get ROLE_NAME(){return ROLE_NAME},get ST(){return ST},get SYNC(){return SYNC},get SYNC_COLS(){return SYNC_COLS},get WAJIB_KATA(){return WAJIB_KATA},get WRITABLE(){return WRITABLE},get aiOn(){return aiOn},get allowKey(){return allowKey},get avg(){return avg},get budgetBars(){return budgetBars},get bulanIni(){return bulanIni},get canDo(){return canDo},get cashBalance(){return cashBalance},get cashExpenseAll(){return cashExpenseAll},get cashIncomeAll(){return cashIncomeAll},get cashOperationalCarryoverAll(){return cashOperationalCarryoverAll},get closingArrearsNote(){return closingArrearsNote},get closingArrearsProfit(){return closingArrearsProfit},get closingCarryProfit(){return closingCarryProfit},get closingEligibleProfit(){return closingEligibleProfit},get closingOpenDate(){return closingOpenDate},get closingPaidProfit(){return closingPaidProfit},get closingRegularProfit(){return closingRegularProfit},get closingSafeProfit(){return closingSafeProfit},get closingStatus(){return closingStatus},get daysAgo(){return daysAgo},get daysAhead(){return daysAhead},get eAmount(){return eAmount},get eCategory(){return eCategory},get eDate(){return eDate},get eDesc(){return eDesc},get ePeriod(){return ePeriod},get eRecipient(){return eRecipient},get eRecipientWrap(){return eRecipientWrap},get esc(){return esc},get expenseCancelBtn(){return expenseCancelBtn},get expenseRows(){return expenseRows},get expenseSaveBtn(){return expenseSaveBtn},get fileLink(){return fileLink},get fmt(){return fmt},get fmtDT(){return fmtDT},get fmtDate(){return fmtDate},get founderCashAvailable(){return founderCashAvailable},get founderCompRows(){return founderCompRows},get founderMgmtSafe(){return founderMgmtSafe},get founderOutstandingTotal(){return founderOutstandingTotal},get founderPaidTotal(){return founderPaidTotal},get founderPendingTotal(){return founderPendingTotal},get founderPotential(){return founderPotential},get founderProfitPaid(){return founderProfitPaid},get founderProfitSafe(){return founderProfitSafe},get founderProtectedFunds(){return founderProtectedFunds},get founderRegularTeacherDue(){return founderRegularTeacherDue},get founderSafeTotal(){return founderSafeTotal},get founderTeachingAdvance(){return founderTeachingAdvance},get founderTeachingSafe(){return founderTeachingSafe},get fundGrowthBalance(){return fundGrowthBalance},get fundMgmtBalance(){return fundMgmtBalance},get fundOpexBalance(){return fundOpexBalance},get fundProfitBalance(){return fundProfitBalance},get fundProfitSafe(){return fundProfitSafe},get fundTeachingAdvance(){return fundTeachingAdvance},get fundTeachingDue(){return fundTeachingDue},get fundTeachingUnfunded(){return fundTeachingUnfunded},get getKelas(){return getKelas},get getSiswa(){return getSiswa},get getTutor(){return getTutor},get idr(){return idr},get isGanti(){return isGanti},get isLocked(){return isLocked},get iso(){return iso},get jenisPill(){return jenisPill},get linkBtn(){return linkBtn},get mCashBalance(){return mCashBalance},get mCashStatus(){return mCashStatus},get mCollection(){return mCollection},get mExpense(){return mExpense},get mFounderDue(){return mFounderDue},get mFounderSafe(){return mFounderSafe},get mIncome(){return mIncome},get mIncomeBreakdown(){return mIncomeBreakdown},get mReceivable(){return mReceivable},get mStudents(){return mStudents},get mUnpaid(){return mUnpaid},get managementBalance(){return managementBalance},get managementFeeRows(){return managementFeeRows},get managementIncome(){return managementIncome},get managementMonth(){return managementMonth},get managementPaid(){return managementPaid},get managementReady(){return managementReady},get managementTotal(){return managementTotal},get menuItems(){return menuItems},get monthNow(){return monthNow},get namaHari(){return namaHari},get pAmount(){return pAmount},get pDate(){return pDate},get pFulfilled(){return pFulfilled},get pFulfilledWrap(){return pFulfilledWrap},get pMethod(){return pMethod},get pMonth(){return pMonth},get pMonthWrap(){return pMonthWrap},get pNote(){return pNote},get pStudent(){return pStudent},get pStudentWrap(){return pStudentWrap},get pTitle(){return pTitle},get pType(){return pType},get paidAmount(){return paidAmount},get paidCount(){return paidCount},get paymentCancelBtn(){return paymentCancelBtn},get paymentRows(){return paymentRows},get paymentSaveBtn(){return paymentSaveBtn},get pengumpulanOf(){return pengumpulanOf},get printReportMonth(){return printReportMonth},get profitAdvice(){return profitAdvice},get psGrowth(){return psGrowth},get psIncome(){return psIncome},get psMgmt(){return psMgmt},get psModuleCost(){return psModuleCost},get psModuleIncome(){return psModuleIncome},get psModuleMargin(){return psModuleMargin},get psModuleMatured(){return psModuleMatured},get psModuleProfitReady(){return psModuleProfitReady},get psOpex(){return psOpex},get psOther(){return psOther},get psOtherIncome(){return psOtherIncome},get psProductProfitReady(){return psProductProfitReady},get psProfit(){return psProfit},get psProfitHeld(){return psProfitHeld},get psProfitReady(){return psProfitReady},get psRegistrationCost(){return psRegistrationCost},get psRegistrationIncome(){return psRegistrationIncome},get psRegistrationMargin(){return psRegistrationMargin},get psRegistrationMatured(){return psRegistrationMatured},get psRegistrationProfitReady(){return psRegistrationProfitReady},get psSppCollected(){return psSppCollected},get psSppIncome(){return psSppIncome},get psTeaching(){return psTeaching},get psbPill(){return psbPill},get rBudget(){return rBudget},get rCollection(){return rCollection},get rExpenseDetail(){return rExpenseDetail},get rGrowth(){return rGrowth},get rIncomeDetail(){return rIncomeDetail},get rProfit(){return rProfit},get rStudentList(){return rStudentList},get rSummary(){return rSummary},get rTeaching(){return rTeaching},get rUnpaid(){return rUnpaid},get reportMonth(){return reportMonth},get reportNote(){return reportNote},get reportPreset(){return reportPreset},get rupiah(){return rupiah},get safeLink(){return safeLink},get setFounderFee(){return setFounderFee},get setGrowth(){return setGrowth},get setMgmt(){return setMgmt},get setOpeningBalance(){return setOpeningBalance},get setOpex(){return setOpex},get setRegularFee(){return setRegularFee},get setSpp(){return setSpp},get stars(){return stars},get sumBusinessExpense(){return sumBusinessExpense},get sumCashInMonth(){return sumCashInMonth},get sumCashOutMonth(){return sumCashOutMonth},get sumExpenseTotal(){return sumExpenseTotal},get sumFounderOutstanding(){return sumFounderOutstanding},get sumFounderPaid(){return sumFounderPaid},get sumFounderSafe(){return sumFounderSafe},get sumFounderTotalDue(){return sumFounderTotalDue},get sumGrowth(){return sumGrowth},get sumIncome(){return sumIncome},get sumMgmt(){return sumMgmt},get sumMgmtOutstanding(){return sumMgmtOutstanding},get sumMgmtPaid(){return sumMgmtPaid},get sumModuleCost(){return sumModuleCost},get sumModuleIncome(){return sumModuleIncome},get sumModuleMargin(){return sumModuleMargin},get sumModuleProfitReady(){return sumModuleProfitReady},get sumNetCash(){return sumNetCash},get sumOpex(){return sumOpex},get sumOtherIncome(){return sumOtherIncome},get sumProductProfitReady(){return sumProductProfitReady},get sumProfit(){return sumProfit},get sumProfitHeld(){return sumProfitHeld},get sumProfitReady(){return sumProfitReady},get sumProfitSafe(){return sumProfitSafe},get sumRegistrationCost(){return sumRegistrationCost},get sumRegistrationIncome(){return sumRegistrationIncome},get sumRegistrationMargin(){return sumRegistrationMargin},get sumRegistrationProfitReady(){return sumRegistrationProfitReady},get sumSppCollected(){return sumSppCollected},get sumSppIncome(){return sumSppIncome},get sumTeaching(){return sumTeaching},get sumTeachingAdvance(){return sumTeachingAdvance},get sumTeachingFromSpp(){return sumTeachingFromSpp},get sumTeachingOutstanding(){return sumTeachingOutstanding},get sumTeachingPaid(){return sumTeachingPaid},get sumTeachingUnfunded(){return sumTeachingUnfunded},get teachingRows(){return teachingRows},get tfAdvance(){return tfAdvance},get tfBalance(){return tfBalance},get tfDue(){return tfDue},get tfFromSpp(){return tfFromSpp},get tfOpexAfter(){return tfOpexAfter},get tfOpexBefore(){return tfOpexBefore},get tfPaid(){return tfPaid},get tfPaymentStatus(){return tfPaymentStatus},get tfPaymentWindow(){return tfPaymentWindow},get tfSafePayable(){return tfSafePayable},get tfUnfunded(){return tfUnfunded},get tglFile(){return tglFile},get today(){return today},get todayStr(){return todayStr},get totalTeachingFee(){return totalTeachingFee},get uid(){return uid},get unpaidAmount(){return unpaidAmount},get unpaidCount(){return unpaidCount},get unpaidList(){return unpaidList},get waUrl(){return waUrl},get waValid(){return waValid},get xmlEsc(){return xmlEsc}};
 
 // ---------- INIT ----------
 boot();

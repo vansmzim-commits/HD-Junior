@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FCFAF6">
-<title>HD Star — Sistem Kursus &amp; Keuangan</title>
+<title>HD Junior — Sistem Kursus &amp; Keuangan</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="preload" href="/fonts/PlusJakartaSans.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="/app.fc968924c4.css">
+<link rel="stylesheet" href="/app.708a78f970.css">
 </head>
 <body>
 
@@ -17,8 +17,8 @@
 <div id="loginScreen">
   <div class="login-card">
     <div class="login-brand" style="display:flex;flex-direction:column;align-items:center;justify-content:center">
-      <div class="logo-chip"><img class="logo-img" alt="HD Star Course" style="height:150px"></div>
-      <div class="login-hello"><b>Selamat datang kembali! 👋</b><span>Ruang belajar &amp; kas HD Star English Course</span></div>
+      <div class="logo-chip"><img class="logo-img" alt="HD Junior" style="height:150px"></div>
+      <div class="login-hello"><b>Selamat datang kembali! 👋</b><span>Ruang belajar &amp; kas HD Junior</span></div>
       <div class="login-badges"><span>📚 Akademik</span><span>💰 Keuangan</span><span>✨ Asisten AI</span></div>
     </div>
     <div class="login-form" id="authBox"><p>Memuat…</p></div>
@@ -28,12 +28,12 @@
 <!-- ================= APP ================= -->
 <div id="app">
   <div class="mob-top">
-    <div class="brand"><span class="logo-chip"><img class="logo-img" alt="HD Star Course"></span></div>
+    <div class="brand"><span class="logo-chip"><img class="logo-img" alt="HD Junior"></span></div>
     <button class="btn btn-sm" style="background:rgba(255,255,255,.14);color:#fff" data-on-click="logout()">Keluar</button>
   </div>
   <div class="shell">
     <aside class="sidebar">
-      <div class="sb-brand" style="flex-direction:column;align-items:flex-start;gap:8px;display:flex"><span class="logo-chip"><img class="logo-img" alt="HD Star Course"></span><small>Kursus &amp; Keuangan</small></div>
+      <div class="sb-brand" style="flex-direction:column;align-items:flex-start;gap:8px;display:flex"><span class="logo-chip"><img class="logo-img" alt="HD Junior"></span><small>Kelas BIMBA</small></div>
       <nav id="navMenu"></nav>
       <div class="sb-user">
         <b id="userName">—</b><small id="userRole">—</small>
@@ -58,12 +58,12 @@
         <div class="card metric"><div class="label">Pendapatan Periode Bulan Ini</div><div class="value" id="mIncome">Rp0</div><div class="sub" id="mIncomeBreakdown">SPP tagihan Rp0 • Pendaftaran Rp0 • Modul Tambahan Rp0</div></div>
         <div class="card metric"><div class="label">Belum Bayar SPP</div><div class="value" id="mUnpaid">0</div><div class="sub" id="mReceivable">Piutang Rp0</div><div class="sub" id="mCollection">0% collection rate SPP</div></div>
         <div class="card metric"><div class="label">Pengeluaran Bulan Ini</div><div class="value" id="mExpense">Rp0</div><div class="sub">berdasarkan Periode terkait pada transaksi pengeluaran</div></div>
-        <div class="card metric"><div class="label">Saldo Kas HD Star</div><div class="value" id="mCashBalance">Rp0</div><div class="sub" id="mCashStatus">Saldo setelah seluruh pengeluaran tercatat</div></div>
+        <div class="card metric"><div class="label">Saldo Kas HD Junior</div><div class="value" id="mCashBalance">Rp0</div><div class="sub" id="mCashStatus">Saldo setelah seluruh pengeluaran tercatat</div></div>
         <div class="card metric"><div class="label">Total Hak Founder Bulan Ini</div><div class="value" id="mFounderDue">Rp0</div><div class="sub" id="mFounderSafe">Aman dibayar sekarang Rp0</div></div>
       </div>
 
       <div class="card" style="margin-top:16px">
-        <h2>Status Dana HD Star</h2>
+        <h2>Status Dana HD Junior</h2>
         <p class="note">Alokasi di bawah adalah <b>saldo pelacakan</b>, bukan rekening terpisah — semua uang tetap di satu kas utama. SPP mengalir: <b>Teaching Fee → Dana Usaha (acuan % SPP) → Management Fee → Profit Sharing</b>. <b>Dana Usaha</b> adalah satu kolam untuk Operasional, Growth, Aset/Investasi &amp; kebutuhan usaha lain yang disetujui; porsinya acuan, bukan kuota. Belanja di atas porsi ditutup dari kas utama dengan persetujuan dan <b>tidak memotong Profit Sharing</b> periode berjalan. Teaching Fee selalu dihitung <b>penuh</b>; kekurangan SPP ditalangi Dana Usaha lalu kas utama, dan SPP tunggakan yang masuk kemudian lebih dulu memulihkan talangan itu. Safety Floor hanya memberi peringatan. Saldo Operasional Bawaan masuk ke Dana Usaha.</p>
         <div class="summary-list">
           <div><b>Saldo kas tercatat</b></div><div id="cashBalance"><b>Rp0</b></div>
@@ -147,7 +147,7 @@
           <div id="pStudentWrap"><label>Siswa / Terkait dengan</label><select id="pStudent" data-on-change="syncIncomeAmount()"></select></div>
           <div id="pMonthWrap"><label>Bulan SPP</label><input type="month" id="pMonth"></div>
           <div id="pFulfilledWrap" style="display:none"><label>Status kewajiban barang</label><select id="pFulfilled"><option value="false">Belum selesai — profit ditahan</option><option value="true">Selesai — margin boleh dihitung</option></select></div>
-          <div><label class="req">Nominal</label><input type="number" id="pAmount" value="185000"></div>
+          <div><label class="req">Nominal</label><input type="number" id="pAmount" value="250000"></div>
           <div><label class="req">Tanggal diterima</label><input type="date" id="pDate"></div>
           <div><label>Metode</label><select id="pMethod"><option>Transfer</option><option>Tunai</option><option>Lainnya</option></select></div>
           <div class="span2"><label>Keterangan / Nama pembayaran</label><input id="pTitle" placeholder="Contoh: Saldo operasional Agustus 2026"></div>
@@ -450,6 +450,6 @@
 <div class="modal-bg" id="modalBg"><div class="modal" id="modalBox"></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="/app.fa78e9efca.js" defer></script>
+<script src="/app.f9d7b1ae60.js" defer></script>
 </body>
 </html>

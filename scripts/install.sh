@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Pasang HD Star di VPS Ubuntu baru (jalankan sebagai root di folder repo):
-#   bash scripts/install.sh app.hdstar.id admin@hdstar.id
+# Pasang HD Junior di VPS Ubuntu baru (jalankan sebagai root di folder repo):
+#   bash scripts/install.sh app.hdjunior.id admin@hdjunior.id
 # Langkah: Docker, firewall, file .env dengan password acak, Nginx + HTTPS, backup harian.
 set -euo pipefail
 DOMAIN="${1:-}"; CERT_EMAIL="${2:-}"
@@ -47,7 +47,7 @@ APP_PORT=$(grep -E '^APP_PORT=' .env | cut -d= -f2); APP_PORT=${APP_PORT:-3300}
 if ss -tln | awk '{print $4}' | grep -qE "[:.]${APP_PORT}$" && ! docker compose ps -q app 2>/dev/null | grep -q .; then
   for p in $(seq 3301 3399); do ss -tln | awk '{print $4}' | grep -qE "[:.]${p}$" || { APP_PORT=$p; break; }; done
   sed -i "s/^APP_PORT=.*/APP_PORT=${APP_PORT}/" .env
-  echo "    Port 3300 sudah dipakai, HD Star memakai port ${APP_PORT}."
+  echo "    Port 3300 sudah dipakai, HD Junior memakai port ${APP_PORT}."
 fi
 export APP_PORT
 
@@ -57,11 +57,11 @@ for i in $(seq 1 30); do curl -fsS http://127.0.0.1:${APP_PORT:-3300}/api/health
 curl -fsS http://127.0.0.1:${APP_PORT:-3300}/api/health && echo
 
 echo "==> Nginx"
-sed "s/127.0.0.1:3300/127.0.0.1:${APP_PORT}/" deploy/hdstar-proxy.conf > /etc/nginx/snippets/hdstar-proxy.conf
-sed "s/app.hdstar.id/${DOMAIN}/g" deploy/nginx-hdstar.conf > /etc/nginx/sites-available/hdstar
-ln -sf /etc/nginx/sites-available/hdstar /etc/nginx/sites-enabled/hdstar
+sed "s/127.0.0.1:3300/127.0.0.1:${APP_PORT}/" deploy/hdjunior-proxy.conf > /etc/nginx/snippets/hdjunior-proxy.conf
+sed "s/app.hdjunior.id/${DOMAIN}/g" deploy/nginx-hdjunior.conf > /etc/nginx/sites-available/hdjunior
+ln -sf /etc/nginx/sites-available/hdjunior /etc/nginx/sites-enabled/hdjunior
 # Situs bawaan Nginx hanya dihapus bila server ini belum punya situs lain.
-[ -z "$(ls /etc/nginx/sites-enabled | grep -vE '^(default|hdstar)$')" ] && rm -f /etc/nginx/sites-enabled/default
+[ -z "$(ls /etc/nginx/sites-enabled | grep -vE '^(default|hdjunior)$')" ] && rm -f /etc/nginx/sites-enabled/default
 nginx -t && systemctl reload nginx
 
 echo "==> Sertifikat HTTPS (Let's Encrypt)"
@@ -70,8 +70,8 @@ if [ -n "$CERT_EMAIL" ]; then
 fi
 
 echo "==> Backup harian 02:30 WIB"
-mkdir -p /var/backups/hdstar && chmod 700 /var/backups/hdstar
-( crontab -l 2>/dev/null | grep -v hdstar-backup; echo "30 19 * * * cd $(pwd) && bash scripts/backup.sh >> /var/log/hdstar-backup.log 2>&1 # hdstar-backup" ) | crontab -
+mkdir -p /var/backups/hdjunior && chmod 700 /var/backups/hdjunior
+( crontab -l 2>/dev/null | grep -v hdjunior-backup; echo "30 19 * * * cd $(pwd) && bash scripts/backup.sh >> /var/log/hdjunior-backup.log 2>&1 # hdjunior-backup" ) | crontab -
 
 echo
 echo "SELESAI. Buka https://${DOMAIN} lalu buat akun admin dengan KODE SETUP di file .env (SETUP_TOKEN)."

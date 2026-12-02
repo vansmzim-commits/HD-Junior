@@ -1,7 +1,7 @@
 # Untuk server yang memakai Caddy (bukan Nginx). Tambahkan ke /etc/caddy/Caddyfile,
 # lalu: caddy validate --config /etc/caddy/Caddyfile && systemctl reload caddy
 # Caddy otomatis mengurus sertifikat HTTPS. Ganti port bila APP_PORT di .env bukan 3300.
-hdstar.pilarmas.online {
+hdjunior.pilarmas.online {
 	encode gzip
 	request_body {
 		max_size 10MB

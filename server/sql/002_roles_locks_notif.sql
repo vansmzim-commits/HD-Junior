@@ -1,5 +1,5 @@
--- HD Star v2.1: peran terpisah, tutup buku, 2FA email, notifikasi, file, monitoring.
-SET search_path = hdstar;
+-- HD Junior v2.1: peran terpisah, tutup buku, 2FA email, notifikasi, file, monitoring.
+SET search_path = hdjunior;
 
 -- Peran staf: pimpinan (semua + persetujuan), akademik, keuangan, tutor.
 ALTER TABLE users DROP CONSTRAINT IF EXISTS users_role_check;
@@ -92,10 +92,10 @@ CREATE TABLE system_status (
 
 DO $$
 BEGIN
-  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'hdstar_app') THEN
-    EXECUTE 'GRANT SELECT, INSERT, DELETE ON period_locks TO hdstar_app';
-    EXECUTE 'GRANT SELECT, INSERT, UPDATE, DELETE ON login_challenges, trusted_devices, notifications, files, system_status TO hdstar_app';
-    EXECUTE 'GRANT SELECT, INSERT, UPDATE ON system_errors TO hdstar_app';
-    EXECUTE 'GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA hdstar TO hdstar_app';
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'hdjunior_app') THEN
+    EXECUTE 'GRANT SELECT, INSERT, DELETE ON period_locks TO hdjunior_app';
+    EXECUTE 'GRANT SELECT, INSERT, UPDATE, DELETE ON login_challenges, trusted_devices, notifications, files, system_status TO hdjunior_app';
+    EXECUTE 'GRANT SELECT, INSERT, UPDATE ON system_errors TO hdjunior_app';
+    EXECUTE 'GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA hdjunior TO hdjunior_app';
   END IF;
 END $$;

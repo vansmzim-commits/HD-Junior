@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Asisten setup HD Star: buat akun Pimpinan, matikan kode setup, isi email Gmail & AI.
-# Jalankan di VPS:  bash /opt/hdstar/scripts/wizard.sh
+# Asisten setup HD Junior: buat akun Pimpinan, matikan kode setup, isi email Gmail & AI.
+# Jalankan di VPS:  bash /opt/hdjunior/scripts/wizard.sh
 # Cukup jawab pertanyaan. Tekan Enter untuk memakai nilai di [kurung] atau melewati.
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -23,14 +23,14 @@ json(){ docker compose exec -T -e N="$1" -e E="$2" -e W="$3" -e T="$4" app node 
 ok(){ echo "  ✓ $*"; }
 
 echo
-echo "=========== ASISTEN SETUP HD STAR ==========="
+echo "=========== ASISTEN SETUP HD JUNIOR ==========="
 
 # ---------- 1. Akun Pimpinan ----------
 STATUS=$(api GET /api/setup/status)
 if echo "$STATUS" | grep -q '"needsSetup":true'; then
   echo
   echo "1) Membuat akun PIMPINAN (admin utama)"
-  read -rp "   Nama lengkap [Pimpinan HD Star]: " NAMA; NAMA=${NAMA:-Pimpinan HD Star}
+  read -rp "   Nama lengkap [Pimpinan HD Junior]: " NAMA; NAMA=${NAMA:-Pimpinan HD Junior}
   read -rp "   Email login [$DEF_EMAIL]: " EMAIL; EMAIL=${EMAIL:-$DEF_EMAIL}
   while true; do
     echo "   Password: minimal 10 karakter, ada huruf & angka (tidak terlihat saat diketik)"
@@ -53,7 +53,7 @@ echo
 echo "2) Email Gmail untuk mengirim undangan, reset password, kode login, pengingat SPP"
 echo "   Butuh APP PASSWORD (16 huruf), bukan password Gmail biasa."
 echo "   Cara: buka https://myaccount.google.com/apppasswords (login $DEF_EMAIL),"
-echo "         ketik nama 'HD Star', klik Buat, salin 16 hurufnya."
+echo "         ketik nama 'HD Junior', klik Buat, salin 16 hurufnya."
 CUR=$(get_env SMTP_USER)
 read -rp "   Alamat Gmail pengirim [${CUR:-$DEF_EMAIL}]: " GM; GM=${GM:-${CUR:-$DEF_EMAIL}}
 read -rsp "   App Password 16 huruf (Enter = lewati dulu): " AP; echo

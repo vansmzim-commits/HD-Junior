@@ -1,12 +1,12 @@
 -- v2.3: integritas data (NIS unik, nomor kuitansi urut, index pencarian).
-SET search_path = hdstar;
+SET search_path = hdjunior;
 
 -- Penomoran urut (kuitansi per tahun, NIS) yang aman dipakai bersamaan.
 CREATE TABLE IF NOT EXISTS counters (
   name   text PRIMARY KEY,
   value  bigint NOT NULL DEFAULT 0
 );
-GRANT SELECT, INSERT, UPDATE ON counters TO hdstar_app;
+GRANT SELECT, INSERT, UPDATE ON counters TO hdjunior_app;
 
 -- NIS unik untuk siswa yang masih ada. Dibuat hanya bila data lama tidak punya NIS kembar
 -- (bila ada, server tetap menolak NIS kembar baru; admin perlu merapikan data lama).

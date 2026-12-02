@@ -1,5 +1,5 @@
 -- v2.5: revisi keuangan (Dana Usaha 20%, cuti berperiode). Tidak menghapus/merombak data.
-SET search_path = hdstar;
+SET search_path = hdjunior;
 
 -- 1) Siswa berstatus Cuti dari data lama (tanpa periode cuti): buat periode cuti terbuka yang
 --    dimulai di bulan berhenti ditagih (bila ada) atau di awal pembukuan — perilaku tagihan tetap sama.

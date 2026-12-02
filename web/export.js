@@ -47,7 +47,7 @@ function eksporSiswa(){
   const head = ["NIS","Nama","Jenis Kelamin","Tanggal Lahir","Sekolah","Alamat","Level","Kelas","Tutor","Orang Tua","No. WA","Email Orang Tua","SPP","Diskon","Keterangan Diskon","Status","Tanggal Masuk","Mulai SPP","Berhenti SPP"];
   const rows = DB.siswa.slice().sort((a,b)=>(a.nama||"").localeCompare(b.nama||"")).map(s => { const k = getKelas(s.kelasId);
     return [s.nis, s.nama, s.jk==="L"?"Laki-laki":s.jk==="P"?"Perempuan":"", s.tglLahir||"", s.sekolah||"", s.alamat||"", s.level||"", k?.nama||"", getTutor(k?.tutorId)?.nama||"", s.ortu||"", s.hp||"", s.emailOrtu||"", Number(s.spp)||0, Number(s.diskon)||0, s.ketDiskon||"", s.status, s.tglMasuk||s.tglDaftar||"", s.mulaiSpp||"", s.berhentiSpp||""]; });
-  downloadXlsx(`HDStar-Siswa-${tglFile()}.xlsx`, [["Data Siswa", [head, ...rows]]]);
+  downloadXlsx(`HDJunior-Siswa-${tglFile()}.xlsx`, [["Data Siswa", [head, ...rows]]]);
 }
 function eksporPresensi(){
   const label = {H:"Hadir", I:"Izin", S:"Sakit", A:"Alpa"};
@@ -58,7 +58,7 @@ function eksporPresensi(){
   });
   const rekap = DB.siswa.filter(s=>s.status==="Aktif").map(s => { const c = {H:0,I:0,S:0,A:0}; DB.presensi.forEach(p => { const v = p.records?.[s.id]; if(v) c[v]++; }); const tot = c.H+c.I+c.S+c.A;
     return [s.nis, s.nama, getKelas(s.kelasId)?.nama||"", c.H, c.I, c.S, c.A, tot ? Math.round(c.H/tot*100) : 0]; });
-  downloadXlsx(`HDStar-Presensi-${tglFile()}.xlsx`, [["Rekap per Siswa", [["NIS","Nama","Kelas","Hadir","Izin","Sakit","Alpa","% Hadir"], ...rekap]], ["Detail Presensi", [["Tanggal","Kelas","Jenis Sesi","Materi","NIS","Siswa","Status"], ...rows]]]);
+  downloadXlsx(`HDJunior-Presensi-${tglFile()}.xlsx`, [["Rekap per Siswa", [["NIS","Nama","Kelas","Hadir","Izin","Sakit","Alpa","% Hadir"], ...rekap]], ["Detail Presensi", [["Tanggal","Kelas","Jenis Sesi","Materi","NIS","Siswa","Status"], ...rows]]]);
 }
 function eksporKas(){
   syncFinance();
@@ -69,7 +69,7 @@ function eksporKas(){
     [p.date, p.receiptNo||"", paymentType(p), sName(p.studentId), p.month||"", Number(p.amount)||0, p.method||"", p.title||"", p.note||"", p.void ? "DIBATALKAN: "+(p.void.reason||"") : "Sah"]);
   const exps = state.expenses.filter(e => inM(e.date) || e.period === m).sort((a,b)=>a.date.localeCompare(b.date)).map(e =>
     [e.date, e.period||"", e.category||"", e.desc||"", DB.tutor.find(t=>t.id===e.recipientId)?.nama||"", Number(e.amount)||0, e.approval?.status||"", e.void ? "DIBATALKAN: "+(e.void.reason||"") : "Sah"]);
-  downloadXlsx(`HDStar-BukuKas-${m||"semua"}.xlsx`, [
+  downloadXlsx(`HDJunior-BukuKas-${m||"semua"}.xlsx`, [
     ["Pemasukan", [["Tanggal","No. Kuitansi","Jenis","Siswa","Bulan SPP","Nominal","Metode","Keterangan","Catatan","Status"], ...pays]],
     ["Pengeluaran", [["Tanggal","Periode","Kategori","Keterangan","Penerima","Nominal","Persetujuan","Status"], ...exps]]]);
 }

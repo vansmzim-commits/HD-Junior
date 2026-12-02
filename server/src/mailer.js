@@ -54,7 +54,7 @@ export async function sendMail({ to, subject, text, html }) {
   const implicitTls = port === 465;
   const sock = await connect(host, port, implicitTls);
   const s = new SmtpSession(sock);
-  const ehloName = os.hostname().replace(/[^A-Za-z0-9.-]/g, '') || 'hdstar.local';
+  const ehloName = os.hostname().replace(/[^A-Za-z0-9.-]/g, '') || 'hdjunior.local';
   try {
     let r = await s.read(); if (r.code !== 220) throw new Error('SMTP greeting: ' + r.text);
     r = await s.cmd(`EHLO ${ehloName}`, [250]);
@@ -84,7 +84,7 @@ export async function sendMail({ to, subject, text, html }) {
       `To: ${rcpts.join(', ')}`,
       `Subject: ${encodeHeader(subject)}`,
       `Date: ${new Date().toUTCString()}`,
-      `Message-ID: <${crypto.randomUUID()}@${from.split('@')[1] || 'hdstar'}>`,
+      `Message-ID: <${crypto.randomUUID()}@${from.split('@')[1] || 'hdjunior'}>`,
       'MIME-Version: 1.0',
       `Content-Type: multipart/alternative; boundary="${boundary}"`
     ];
@@ -99,7 +99,7 @@ export async function sendMail({ to, subject, text, html }) {
   } finally { s.sock.end(); }
 }
 
-// Template email sederhana bermerek HD Star.
+// Template email sederhana bermerek HD Junior.
 export function brandedEmail({ title, intro, buttonText, buttonUrl, outro }) {
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const html = `<!doctype html><html><body style="margin:0;background:#F2F6FA;font-family:Arial,Helvetica,sans-serif;color:#1B2733">

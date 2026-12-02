@@ -70,7 +70,7 @@ class Connection {
     this.sock.on('data', d => this.onData(d));
     this.sock.on('error', e => this.fail(e));
     this.sock.on('close', () => this.fail(new Error('Koneksi database tertutup')));
-    const params = { user: this.cfg.user, database: this.cfg.database, client_encoding: 'UTF8', DateStyle: 'ISO', TimeZone: 'UTC', application_name: 'hdstar' };
+    const params = { user: this.cfg.user, database: this.cfg.database, client_encoding: 'UTF8', DateStyle: 'ISO', TimeZone: 'UTC', application_name: 'hdjunior' };
     let body = Buffer.alloc(4); body.writeInt32BE(196608, 0);
     for (const [k, v] of Object.entries(params)) body = Buffer.concat([body, cstr(k), cstr(v)]);
     body = Buffer.concat([body, Buffer.from([0])]);

@@ -1,4 +1,4 @@
-# HD Star — image aplikasi (Node.js 22, non-root)
+# HD Junior — image aplikasi (Node.js 22, non-root)
 FROM node:22-alpine
 ENV NODE_ENV=production
 WORKDIR /app

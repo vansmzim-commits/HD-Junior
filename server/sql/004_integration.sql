@@ -1,5 +1,5 @@
 -- v2.4: integrasi n8n (kunci API & webhook keluar).
-SET search_path = hdstar;
+SET search_path = hdjunior;
 
 CREATE TABLE IF NOT EXISTS api_keys (
   id            text PRIMARY KEY,
@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS api_keys (
   last_ip       text,
   revoked_at    timestamptz
 );
-GRANT SELECT, INSERT, UPDATE ON api_keys TO hdstar_app;
+GRANT SELECT, INSERT, UPDATE ON api_keys TO hdjunior_app;
 
 -- Kotak keluar webhook: kabar disimpan dulu, lalu dikirim & diulang bila n8n sedang tidak bisa dihubungi.
 CREATE TABLE IF NOT EXISTS webhook_outbox (
@@ -28,5 +28,5 @@ CREATE TABLE IF NOT EXISTS webhook_outbox (
   last_error  text
 );
 CREATE INDEX IF NOT EXISTS webhook_outbox_due_idx ON webhook_outbox (next_at) WHERE sent_at IS NULL;
-GRANT SELECT, INSERT, UPDATE, DELETE ON webhook_outbox TO hdstar_app;
-GRANT USAGE ON SEQUENCE webhook_outbox_id_seq TO hdstar_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON webhook_outbox TO hdjunior_app;
+GRANT USAGE ON SEQUENCE webhook_outbox_id_seq TO hdjunior_app;

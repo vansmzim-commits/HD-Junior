@@ -1,5 +1,5 @@
 /* =====================================================
-   HD STAR — Fitur v2.1: tutup buku, persetujuan, konfirmasi bayar, pengumpulan tugas,
+   HD JUNIOR — Fitur v2.1: tutup buku, persetujuan, konfirmasi bayar, pengumpulan tugas,
    jadwal sesi, notifikasi otomatis, kesehatan sistem, privasi data (UU PDP)
    ===================================================== */
 const canDo = p => !!(ME && Array.isArray(ME.perms) && ME.perms.includes(p));
@@ -312,7 +312,7 @@ async function ujiLayanan(jenis){
 async function tandaiGalat(id){ try{ await api("POST",`/api/admin/errors/${id}/resolve`,{}); go("sistem"); }catch(e){ toast(e.message); } }
 
 // ---------- Privasi data (UU PDP) ----------
-const KEBIJAKAN_PRIVASI = `HD Star English Course menyimpan data pribadi siswa dan orang tua (nama, NIS, kontak, kehadiran, nilai, dan pembayaran) hanya untuk keperluan layanan kursus: administrasi kelas, laporan belajar, penagihan, dan komunikasi dengan orang tua/wali.
+const KEBIJAKAN_PRIVASI = `HD Junior menyimpan data pribadi siswa dan orang tua (nama, NIS, kontak, kehadiran, nilai, dan pembayaran) hanya untuk keperluan layanan kursus: administrasi kelas, laporan belajar, penagihan, dan komunikasi dengan orang tua/wali.
 • Data disimpan di server lembaga yang dilindungi password, enkripsi koneksi (HTTPS), dan pencatatan akses.
 • Data tidak dijual atau dibagikan ke pihak lain, kecuali penyedia layanan yang diperlukan (pengiriman email/WhatsApp, dan asisten AI untuk menyusun laporan tanpa nomor HP, email, atau PIN).
 • Orang tua/wali berhak meminta salinan data anaknya (menu Data Pribadi), meminta perbaikan, atau meminta penghapusan identitas setelah anak tidak lagi aktif.

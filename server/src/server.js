@@ -1,4 +1,4 @@
-// HD Star — server aplikasi (Node.js 22, tanpa framework).
+// HD Junior — server aplikasi (Node.js 22, tanpa framework).
 // Melayani frontend (public/index.html) dan API JSON di /api/*.
 import http from 'node:http';
 import fs from 'node:fs';
@@ -189,10 +189,10 @@ route('GET', '/api/files/:id', { raw: true }, async (req, res, { me, params }) =
 // ---------- Notifikasi ----------
 route('POST', '/api/notify/email', { perm: 'notify' }, async (req, res, { me, body }) => {
   if (!emailEnabled()) throw new HttpError(503, 'EMAIL_DISABLED', 'Email belum dikonfigurasi di server.');
-  const st = (await query(`SELECT data FROM hdstar.records WHERE collection='siswa' AND id=$1 AND deleted_at IS NULL`, [body.siswaId])).rows[0];
+  const st = (await query(`SELECT data FROM hdjunior.records WHERE collection='siswa' AND id=$1 AND deleted_at IS NULL`, [body.siswaId])).rows[0];
   const to = st?.data?.emailOrtu;
   if (!to) throw new HttpError(400, 'NO_EMAIL', 'Email orang tua belum diisi di Data Siswa.');
-  const subject = String(body.subject || 'Informasi dari HD Star').slice(0, 150);
+  const subject = String(body.subject || 'Informasi dari HD Junior').slice(0, 150);
   const message = String(body.message || '').slice(0, 4000);
   if (!message.trim()) throw new HttpError(400, 'INVALID', 'Isi pesan kosong.');
   await sendMail({ to, subject, ...brandedEmail({ title: subject, intro: message }) });
@@ -200,34 +200,34 @@ route('POST', '/api/notify/email', { perm: 'notify' }, async (req, res, { me, bo
   return { ok: true, to };
 });
 route('POST', '/api/notify/wa', { perm: 'notify' }, async (req, res, { me, body }) => {
-  const st = (await query(`SELECT data FROM hdstar.records WHERE collection='siswa' AND id=$1 AND deleted_at IS NULL`, [body.siswaId])).rows[0];
+  const st = (await query(`SELECT data FROM hdjunior.records WHERE collection='siswa' AND id=$1 AND deleted_at IS NULL`, [body.siswaId])).rows[0];
   if (!st?.data?.hp) throw new HttpError(400, 'NO_WA', 'No. WhatsApp orang tua belum diisi.');
   const message = String(body.message || '').slice(0, 4000); if (!message.trim()) throw new HttpError(400, 'INVALID', 'Isi pesan kosong.');
   await sendWa(st.data.hp, message);
-  await query(`INSERT INTO hdstar.notifications(kind,channel,target,siswa_id,body,status,sent_at,attempts) VALUES ('manual','wa',$1,$2,$3,'sent',now(),1)`, [st.data.hp, body.siswaId, message]);
+  await query(`INSERT INTO hdjunior.notifications(kind,channel,target,siswa_id,body,status,sent_at,attempts) VALUES ('manual','wa',$1,$2,$3,'sent',now(),1)`, [st.data.hp, body.siswaId, message]);
   await audit(me, 'wa_sent', { collection: 'siswa', recordId: body.siswaId, ip: req.ip });
   return { ok: true };
 });
-route('GET', '/api/notifications', { perm: 'notify' }, async () => ({ rows: (await query(`SELECT id, created_at, sent_at, kind, channel, target, siswa_id, subject, left(body,200) AS body, status, error FROM hdstar.notifications ORDER BY id DESC LIMIT 200`)).rows }));
+route('GET', '/api/notifications', { perm: 'notify' }, async () => ({ rows: (await query(`SELECT id, created_at, sent_at, kind, channel, target, siswa_id, subject, left(body,200) AS body, status, error FROM hdjunior.notifications ORDER BY id DESC LIMIT 200`)).rows }));
 route('POST', '/api/notifications/run', { perm: 'system' }, async () => ({ queued: (await sppReminders()) + (await weeklySummary()), sent: await processQueue() }));
 
 // ---------- Monitoring & uji koneksi ----------
 route('GET', '/api/admin/system', { perm: 'system' }, async () => systemReport(VERSION));
-route('POST', '/api/admin/errors/:id/resolve', { perm: 'system' }, async (req, res, { params }) => { await query('UPDATE hdstar.system_errors SET resolved_at=now() WHERE id=$1', [Number(params.id) || 0]); return { ok: true }; });
+route('POST', '/api/admin/errors/:id/resolve', { perm: 'system' }, async (req, res, { params }) => { await query('UPDATE hdjunior.system_errors SET resolved_at=now() WHERE id=$1', [Number(params.id) || 0]); return { ok: true }; });
 route('POST', '/api/admin/test-email', { perm: 'system' }, async (req, res, { me }) => {
   if (!emailEnabled()) throw new HttpError(503, 'EMAIL_DISABLED', 'SMTP belum diisi di .env.');
-  await sendMail({ to: me.email, subject: 'Uji email HD Star', ...brandedEmail({ title: 'Email berfungsi ✓', intro: `Pengaturan email server HD Star sudah benar. Dikirim ${new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' })} WIB.` }) });
+  await sendMail({ to: me.email, subject: 'Uji email HD Junior', ...brandedEmail({ title: 'Email berfungsi ✓', intro: `Pengaturan email server HD Junior sudah benar. Dikirim ${new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' })} WIB.` }) });
   return { ok: true, to: me.email };
 });
-route('POST', '/api/admin/test-wa', { perm: 'system' }, async (req, res, { body }) => { await sendWa(body.target, 'Uji WhatsApp HD Star ✓ — pengaturan WA API sudah benar.'); return { ok: true }; });
-route('POST', '/api/admin/test-ai', { perm: 'system' }, async (req, res, { me }) => ({ text: await ai.draft(me, { kind: 'bebas', instruksi: 'Balas tepat dengan kalimat: "AI HD Star berfungsi dengan baik."' }) }));
+route('POST', '/api/admin/test-wa', { perm: 'system' }, async (req, res, { body }) => { await sendWa(body.target, 'Uji WhatsApp HD Junior ✓ — pengaturan WA API sudah benar.'); return { ok: true }; });
+route('POST', '/api/admin/test-ai', { perm: 'system' }, async (req, res, { me }) => ({ text: await ai.draft(me, { kind: 'bebas', instruksi: 'Balas tepat dengan kalimat: "AI HD Junior berfungsi dengan baik."' }) }));
 route('POST', '/api/client-error', { public: true }, async (req, res, { me, body }) => {
   await logError('client', String(body.message || 'error'), { detail: body.stack, path: body.page, user: me?.label || req.ip });
   return { ok: true };
 });
 route('GET', '/api/admin/audit', { perm: 'audit' }, async (req, res, { url }) => {
   const limit = Math.min(500, Math.max(1, Number(url.searchParams.get('limit')) || 200));
-  const r = await query('SELECT id, at, actor_kind, actor_label, action, collection, record_id, detail, ip FROM hdstar.audit_log ORDER BY id DESC LIMIT $1', [limit]);
+  const r = await query('SELECT id, at, actor_kind, actor_label, action, collection, record_id, detail, ip FROM hdjunior.audit_log ORDER BY id DESC LIMIT $1', [limit]);
   return { rows: r.rows };
 });
 
@@ -236,7 +236,7 @@ const HISTORY_PERM = { siswa: 'academic', tutor: 'academic', kelas: 'academic', 
 route('GET', '/api/history/:collection/:id', {}, async (req, res, { me, params }) => {
   const perm = HISTORY_PERM[params.collection];
   if (!perm || !can(me, perm)) throw new HttpError(403, 'FORBIDDEN', 'Anda tidak berhak melihat riwayat data ini.');
-  const r = await query(`SELECT at, actor_label, action, detail FROM hdstar.audit_log WHERE collection=$1 AND record_id=$2 ORDER BY id DESC LIMIT 100`, [params.collection, params.id]);
+  const r = await query(`SELECT at, actor_label, action, detail FROM hdjunior.audit_log WHERE collection=$1 AND record_id=$2 ORDER BY id DESC LIMIT 100`, [params.collection, params.id]);
   return { rows: r.rows };
 });
 
@@ -249,7 +249,7 @@ route('POST', '/api/admin/integrasi/keys', { perm: 'system' }, async (req, res, 
 route('POST', '/api/admin/integrasi/keys/:id/revoke', { perm: 'system' }, async (req, res, { me, params }) => { await integ.revokeKey(me, params.id, req.ip); return { ok: true }; });
 route('POST', '/api/admin/integrasi/webhook-test', { perm: 'system' }, async (req, res, { me }) => {
   if (!integ.webhookEnabled()) throw new HttpError(400, 'NO_WEBHOOK', 'N8N_WEBHOOK_URL belum diisi di file .env server.');
-  integ.emit('tes', { pesan: 'Tes kabar dari HD Star', oleh: me.label });
+  integ.emit('tes', { pesan: 'Tes kabar dari HD Junior', oleh: me.label });
   await new Promise(r => setTimeout(r, 1500));
   return integ.outboxStatus();
 });
@@ -349,8 +349,8 @@ server.headersTimeout = 30000; server.requestTimeout = 120000; server.keepAliveT
 
 async function cleanup() {
   try {
-    await query(`DELETE FROM hdstar.sessions WHERE expires_at < now() - interval '7 days' OR revoked_at < now() - interval '7 days'`);
-    await query(`DELETE FROM hdstar.auth_tokens WHERE expires_at < now() - interval '7 days'`);
+    await query(`DELETE FROM hdjunior.sessions WHERE expires_at < now() - interval '7 days' OR revoked_at < now() - interval '7 days'`);
+    await query(`DELETE FROM hdjunior.auth_tokens WHERE expires_at < now() - interval '7 days'`);
   } catch (e) { console.error('[cleanup]', e.message); }
 }
 
@@ -367,13 +367,13 @@ export async function start() {
   integ.startWebhookWorker();
   await cleanup(); setInterval(cleanup, 6 * 3600e3).unref();
   await new Promise(r => server.listen(config.port, config.host, r));
-  console.log(`[hdstar] v${VERSION} berjalan di http://${config.host}:${config.port} (driver db: ${driver}, email: ${emailEnabled() ? 'aktif' : 'nonaktif'}, AI: ${aiEnabled() ? 'aktif' : 'nonaktif'})`);
-  if (await auth.needsSetup()) console.log(`[hdstar] Belum ada admin. Buka ${config.publicUrl} lalu isi kode SETUP_TOKEN untuk membuat akun admin pertama.`);
+  console.log(`[hdjunior] v${VERSION} berjalan di http://${config.host}:${config.port} (driver db: ${driver}, email: ${emailEnabled() ? 'aktif' : 'nonaktif'}, AI: ${aiEnabled() ? 'aktif' : 'nonaktif'})`);
+  if (await auth.needsSetup()) console.log(`[hdjunior] Belum ada admin. Buka ${config.publicUrl} lalu isi kode SETUP_TOKEN untuk membuat akun admin pertama.`);
   return server;
 }
 
-const shutdown = async sig => { console.log(`[hdstar] ${sig}, berhenti…`); server.close(); await closeDb().catch(() => {}); process.exit(0); };
+const shutdown = async sig => { console.log(`[hdjunior] ${sig}, berhenti…`); server.close(); await closeDb().catch(() => {}); process.exit(0); };
 process.on('SIGTERM', () => shutdown('SIGTERM'));
 process.on('SIGINT', () => shutdown('SIGINT'));
 
-if (import.meta.url === `file://${process.argv[1]}`) start().catch(e => { console.error('[hdstar] gagal start:', e.message); process.exit(1); });
+if (import.meta.url === `file://${process.argv[1]}`) start().catch(e => { console.error('[hdjunior] gagal start:', e.message); process.exit(1); });

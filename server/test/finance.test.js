@@ -1,6 +1,6 @@
 // Uji angka pasti untuk mesin keuangan (waterfall, profit sharing, founder, void, persetujuan).
 // Jalankan: cd server && npm test
-// Semua angka "harapan" dihitung manual dari aturan HD Star — bila uji gagal setelah kode
+// Semua angka "harapan" dihitung manual dari aturan HD Junior — bila uji gagal setelah kode
 // keuangan diubah, berarti perilaku uang ikut berubah dan harus diperiksa.
 import test from 'node:test';
 import assert from 'node:assert/strict';

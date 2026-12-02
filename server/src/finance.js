@@ -10,7 +10,7 @@ const code = fs.readFileSync(path.join(here, '..', 'shared', 'finance-core.js'),
 // eslint-disable-next-line no-new-func
 export const createFinanceCore = new Function('module', code + '\nreturn createFinanceCore;')(undefined);
 
-export const FIN_DEFAULTS = { spp: 185000, founderFee: 65000, regularFee: 60000, hannyShare: 50, opex: 15, growth: 10, mgmt: 5, mgmtHannyShare: 50, openingBalance: 0 };
+export const FIN_DEFAULTS = { spp: 250000, founderFee: 65000, regularFee: 60000, hannyShare: 50, opex: 15, growth: 10, mgmt: 5, mgmtHannyShare: 50, openingBalance: 0 };
 export const wibToday = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
 
 // Bangun state keuangan dari record database (sama seperti syncFinance() di browser).
@@ -31,7 +31,7 @@ export function stateFromRecords(by) {
 }
 
 export async function loadFinance(today = wibToday()) {
-  const rows = (await query(`SELECT collection, id, data FROM hdstar.records WHERE deleted_at IS NULL AND collection IN ('config','tutor','kelas','siswa','payments','expenses')`)).rows;
+  const rows = (await query(`SELECT collection, id, data FROM hdjunior.records WHERE deleted_at IS NULL AND collection IN ('config','tutor','kelas','siswa','payments','expenses')`)).rows;
   const by = {}; rows.forEach(r => (by[r.collection] ||= []).push(r));
   const state = stateFromRecords(by);
   return { state, by, core: createFinanceCore({ state, today: () => today, defaultMonth: () => today.slice(0, 7) }) };

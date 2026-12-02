@@ -1,5 +1,5 @@
 /* =====================================================
-   HD STAR — Mesin hitung keuangan (dipakai browser DAN server)
+   HD JUNIOR — Mesin hitung keuangan (dipakai browser DAN server)
    Waterfall SPP: Teaching Fee → Operasional → Growth → Management Fee → Profit Sharing.
    File ini tidak boleh memakai DOM. Di browser di-inline oleh tools/build.py;
    di server dimuat oleh src/finance.js.
@@ -21,7 +21,7 @@ function monthEndDate(m){
   const d=new Date(y,mo,0);
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 }
-// Kebijakan pembayaran HD Star: Teaching Fee dan Profit Sharing dibuka mulai tanggal 28.
+// Kebijakan pembayaran HD Junior: Teaching Fee dan Profit Sharing dibuka mulai tanggal 28.
 // Tanggal 28–30 adalah periode pembayaran utama. Jika bulan memiliki tanggal 31,
 // tanggal 31 diperlakukan sebagai hari closing/koreksi. Hak tetap dihitung sejak awal bulan.
 function paymentWindowOpenDate(m){

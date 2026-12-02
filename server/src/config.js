@@ -29,7 +29,7 @@ export const config = {
     user: env.SMTP_USER || '',
     pass: env.SMTP_PASS || '',
     from: env.SMTP_FROM || env.SMTP_USER || '',
-    fromName: env.SMTP_FROM_NAME || 'HD Star English Course'
+    fromName: env.SMTP_FROM_NAME || 'HD Junior'
   },
   ai: {
     // Penyedia: Anthropic langsung (ANTHROPIC_API_KEY) atau OpenRouter (OPENROUTER_API_KEY).

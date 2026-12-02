@@ -1,16 +1,37 @@
-# HD Star — Sistem Kursus & Keuangan (v2.5, server)
+# HD Junior — Sistem Kursus & Keuangan (v2.5, server)
 
-Aplikasi web untuk **HD Star English Course**: akademik (siswa, tutor, kelas, presensi, nilai/rapor, PSB) + keuangan (SPP, waterfall dana, fee mengajar, profit sharing, laporan) + **login email**, **database PostgreSQL di server**, dan **fitur AI (Claude)**.
+Aplikasi web untuk **Kelas BIMBA HD Junior** (Pilar Mas Group), program belajar anak usia dini 4–6 tahun dengan tagline *"Teman Belajar, Bertumbuh dan Berkarakter"*. Isinya: akademik (siswa, tutor, kelas, presensi, nilai/rapor, PSB) + keuangan (SPP, waterfall dana, fee mengajar, profit sharing, laporan) + **login email**, **database PostgreSQL di server**, dan **fitur AI (Claude)**.
+
+Kode ini disalin dari **HD Star v2.5** (repo HD-Star, branch `v2-server`), lalu diganti identitasnya menjadi HD Junior. Semua fitur v2.5 tetap sama.
 
 Arsitekturnya mengikuti pola GHS dan Pilarmas One: **Node.js 22 + PostgreSQL + Docker Compose + Nginx (HTTPS)** di VPS, dengan akun database ber-hak minimum, sesi berbasis cookie, CSRF, jejak audit, dan migrasi bernomor.
 
-```
-Browser ──HTTPS──> Nginx ──> app (Node.js, 127.0.0.1:3300) ──> PostgreSQL (jaringan internal, tidak terbuka)
-                                    ├──> Gmail SMTP (undangan, reset password, email ortu)
-                                    ├──> Claude API (asisten, rapor, draf pesan, analisis)
-                                    └──> WhatsApp API (Fonnte/Wablas, opsional)
+## Identitas HD Junior
+
+| Hal | Nilai |
+|---|---|
+| Logo | Logo resmi HD Junior (`web/logo.datauri`, ikon PWA `server/public/icon-*.png`), tidak diubah bentuk/warnanya |
+| Warna | Navy `#0B2D6B` (aksen utama), Kuning `#FFC700`, Putih |
+| Program/level bawaan | BIMBA HD Junior (4–6 Tahun) |
+| SPP bawaan | Rp250.000/bulan (harga promo) |
+| Kontak & lokasi bawaan | 0857-2112-2647 (Fiska) · Area Kolam Renang Pilar Mas |
+| Awalan NIS | `HDJ-` (kuitansi tetap `KW-tahun-urut`) |
+| Nama teknis | skema & role database `hdjunior`, folder `/opt/hdjunior`, konfigurasi Nginx `hdjunior` |
+
+Karena nama container, database, dan folder berbeda dari HD Star, HD Junior bisa dipasang di VPS yang sama dengan HD Star. Kalau port 3300 sudah dipakai HD Star, `scripts/install.sh` otomatis memilih port lain.
+
+## Data dummy (contoh) untuk demo
+
+Perintah berikut **menghapus semua data lembaga** (siswa, kelas, tutor, presensi, nilai, PSB, pemasukan, pengeluaran, tutup buku, PIN siswa) lalu mengisi data contoh Kelas BIMBA. Akun pimpinan/staf (email) tetap ada. Unduh backup dulu bila datanya masih diperlukan.
+
+```bash
+cd /opt/hdjunior
+sudo docker compose exec app node src/cli.js demo-data --ya-hapus-semua
 ```
 
+Isi data contoh: 4 tutor (2 founder + Bu Nisa, Bu Rani), 3 kelas (Bintang A, Bintang B, Pelangi), 12 siswa (1 nonaktif, 2 dengan diskon saudara), presensi 3 minggu terakhir, nilai Term 1, tugas, materi, 3 pengumuman, 4 calon siswa PSB, biaya administrasi Rp350.000, SPP 3 bulan terakhir (ada yang menunggak), dan pengeluaran. Tanggalnya mengikuti hari perintah dijalankan.
+
+Login siswa: NIS `HDJ-2601` s.d. `HDJ-2612`, PIN `123456`. Login orang tua: NIS anak, PIN `654321`.
 ## Baru di v2.4 — integrasi n8n
 
 - Kunci API (`x-api-key`) dengan hak terbatas, dibuat & dicabut di menu **Integrasi n8n**.
@@ -84,7 +105,7 @@ Belum termasuk: **payment gateway** (QRIS/VA otomatis). Fitur ini butuh akun mer
 - Data yang dikirim ke AI tidak memuat PIN, password, nomor HP, atau email. Pemakaian dibatasi per pengguna per hari dan tercatat di database.
 
 **Keamanan database & server** (detail di [docs/SECURITY.md](docs/SECURITY.md))
-- Dua akun database: `hdstar_owner` (khusus migrasi) dan `hdstar_app` (dipakai aplikasi). Akun aplikasi **tidak bisa DROP/ALTER tabel dan tidak bisa mengubah/menghapus jejak audit**.
+- Dua akun database: `hdjunior_owner` (khusus migrasi) dan `hdjunior_app` (dipakai aplikasi). Akun aplikasi **tidak bisa DROP/ALTER tabel dan tidak bisa mengubah/menghapus jejak audit**.
 - PostgreSQL hanya ada di jaringan internal Docker, tidak terbuka ke internet. Aplikasi hanya terbuka di 127.0.0.1 di belakang Nginx + HTTPS.
 - Password dan PIN di-hash dengan scrypt, sesi memakai cookie HttpOnly + Secure, ada token CSRF dan cek Origin, header CSP/HSTS, pembatasan percobaan login, dan penguncian akun.
 - Backup harian otomatis (`pg_dump`, disimpan 14 hari, bisa dienkripsi GPG).
@@ -94,15 +115,15 @@ Belum termasuk: **payment gateway** (QRIS/VA otomatis). Fitur ini butuh akun mer
 Panduan lengkap langkah demi langkah ada di **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**. Ringkasnya:
 
 ```bash
-git clone https://github.com/vansmzim-commits/hd-star.git /opt/hdstar
-cd /opt/hdstar
-sudo bash scripts/install.sh app.hdstar.id email-anda@gmail.com
-# buka https://app.hdstar.id → isi KODE SETUP (SETUP_TOKEN di .env) → buat admin
+git clone https://github.com/vansmzim-commits/HD-Junior.git /opt/hdjunior
+cd /opt/hdjunior
+sudo bash scripts/install.sh app.hdjunior.id email-anda@gmail.com
+# buka https://app.hdjunior.id → isi KODE SETUP (SETUP_TOKEN di .env) → buat admin
 ```
 
 Lalu isi `SMTP_*` (Gmail App Password) dan `ANTHROPIC_API_KEY` di `.env`, kemudian jalankan `docker compose up -d`.
 
-**Memindahkan data lama:** login sebagai admin, buka *Pengaturan & Backup*, pilih *Gabungkan Data dari Aplikasi Lama*, lalu pilih backup HD Star Finance atau Course (.json).
+**Memindahkan data lama:** login sebagai admin, buka *Pengaturan & Backup*, pilih *Gabungkan Data dari Aplikasi Lama*, lalu pilih backup HD Junior Finance atau Course (.json).
 
 ## Struktur repo
 
@@ -138,7 +159,7 @@ arsip/                  file asli & versi offline v1
 ```bash
 python3 tools/build.py                  # setelah mengubah web/
 cd server && npm run check && npm test  # cek sintaks + 19 uji emas keuangan
-python3 tools/test_e2e.py               # 164 uji end-to-end (server + PostgreSQL + browser)
+python3 tools/test_e2e.py               # 171 uji end-to-end (server + PostgreSQL + browser, termasuk data dummy)
 ```
 
-`test_e2e.py` membutuhkan PostgreSQL lokal (port 55432) dengan role `hdstar_owner` dan `hdstar_app`. Lihat bagian atas file tersebut.
+`test_e2e.py` membutuhkan PostgreSQL lokal (port 55432) dengan role `hdjunior_owner` dan `hdjunior_app`. Lihat bagian atas file tersebut.

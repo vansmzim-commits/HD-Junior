@@ -13,7 +13,7 @@ export async function hashSecret(secret) {
 export async function verifySecret(secret, stored) {
   if (!stored || typeof stored !== 'string') {
     // Tetap kerjakan hash palsu agar waktu respons tidak membocorkan keberadaan akun.
-    await scrypt('x', 'hdstar-dummy-salt', 64, SCRYPT); return false;
+    await scrypt('x', 'hdjunior-dummy-salt', 64, SCRYPT); return false;
   }
   const [alg, N, r, p, salt, key] = stored.split('$');
   if (alg !== 'scrypt') return false;
@@ -28,7 +28,7 @@ export const newId = prefix => prefix + Date.now().toString(36).toUpperCase() + 
 export const randomPin = (len = 6) => { let s = ''; while (s.length < len) s += crypto.randomInt(0, 10); return s; };
 
 // Aturan password staf: minimal 10 karakter, ada huruf & angka, bukan password umum.
-const COMMON = ['password', 'password1', '1234567890', 'qwertyuiop', 'hdstar123', 'admin12345', 'bismillah1', 'sukabumi123', 'star2025'];
+const COMMON = ['password', 'password1', '1234567890', 'qwertyuiop', 'hdjunior123', 'admin12345', 'bismillah1', 'sukabumi123', 'junior2025'];
 export function passwordProblem(pw, email = '') {
   pw = String(pw || '');
   if (pw.length < 10) return 'Password minimal 10 karakter.';

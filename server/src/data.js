@@ -15,10 +15,10 @@ const TIME_FIELD = { presensi: 'tanggal', tugas: 'dibuat', materi: 'tanggal', pe
 const MAX_RECORD_BYTES = 200 * 1024;
 
 export const DEFAULT_RECORDS = () => ([
-  ['config', 'settings', { nama: 'HD Star English Course', alamat: 'Sukabumi, Jawa Barat', telepon: '' }],
-  ['config', 'levels', { list: [] }],
+  ['config', 'settings', { nama: 'HD Junior', alamat: 'Area Kolam Renang Pilar Mas', telepon: '6285721122647' }],
+  ['config', 'levels', { list: ['BIMBA HD Junior (4–6 Tahun)'] }],
   ['config', 'jenisKelas', { list: [] }],
-  ['config', 'finSettings', { spp: 185000, founderFee: 65000, regularFee: 60000, hannyShare: 50, opex: 15, growth: 5, mgmt: 5, mgmtHannyShare: 50, openingBalance: 0, rateHistory: [{ from: '2000-01', business: 20, mgmt: 5 }], approvalThreshold: 500000,
+  ['config', 'finSettings', { spp: 250000, founderFee: 65000, regularFee: 60000, hannyShare: 50, opex: 15, growth: 5, mgmt: 5, mgmtHannyShare: 50, openingBalance: 0, rateHistory: [{ from: '2000-01', business: 20, mgmt: 5 }], approvalThreshold: 500000,
     founders: [{ tutorId: 'teacher_hanny', profitPct: 50, mgmtPct: 50 }, { tutorId: 'teacher_dhea', profitPct: 50, mgmtPct: 50 }] }],
   ['config', 'notif', { enabled: false, jatuhTempo: 10, ingatSebelum: 3, ingatSesudah: 3, ringkasanMingguan: true, notifAlpa: true, kanal: ['wa', 'email'] }],
   ['config', 'privacy', { retensiBulan: 24, versiPersetujuan: '1.0' }],
@@ -29,22 +29,22 @@ export const DEFAULT_RECORDS = () => ([
 export async function seedDefaults(client = null) {
   const q = client ? client.query.bind(client) : query;
   // Hanya untuk database baru (belum ada data selain konfigurasi).
-  const n = (await q("SELECT count(*)::int AS n FROM hdstar.records WHERE collection<>'config'")).rows[0].n;
+  const n = (await q("SELECT count(*)::int AS n FROM hdjunior.records WHERE collection<>'config'")).rows[0].n;
   if (n > 0) return false;
   for (const [c, id, d] of DEFAULT_RECORDS()) {
-    await q('INSERT INTO hdstar.records(collection,id,data,updated_by) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING', [c, id, d, 'system']);
+    await q('INSERT INTO hdjunior.records(collection,id,data,updated_by) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING', [c, id, d, 'system']);
   }
   return true;
 }
 // Lengkapi konfigurasi baru untuk database lama (dipanggil saat server start).
 export async function ensureConfig() {
   for (const [c, id, d] of DEFAULT_RECORDS()) if (c === 'config') {
-    await query('INSERT INTO hdstar.records(collection,id,data,updated_by) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING', [c, id, d, 'system']);
+    await query('INSERT INTO hdjunior.records(collection,id,data,updated_by) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING', [c, id, d, 'system']);
   }
 }
 
 export async function getLocks() {
-  return (await query('SELECT month, locked_at AS "lockedAt", locked_by AS "lockedBy", note FROM hdstar.period_locks ORDER BY month')).rows;
+  return (await query('SELECT month, locked_at AS "lockedAt", locked_by AS "lockedBy", note FROM hdjunior.period_locks ORDER BY month')).rows;
 }
 
 const pick = (o, keys) => Object.fromEntries(keys.filter(k => k in o).map(k => [k, o[k]]));
@@ -57,7 +57,7 @@ const monthsAgo = n => { const d = new Date(Date.now() + 7 * 3600e3); d.setUTCMo
 // opts.all = true memuat seluruh arsip (default: 12 bulan terakhir untuk presensi, tugas, dsb.).
 export async function snapshotFor(me, opts = {}) {
   const since = opts.all ? null : monthsAgo(12);
-  const r = await query('SELECT collection, id, data, version FROM hdstar.records WHERE deleted_at IS NULL');
+  const r = await query('SELECT collection, id, data, version FROM hdjunior.records WHERE deleted_at IS NULL');
   const all = Object.fromEntries(ALL.map(c => [c, []]));
   for (const row of r.rows) {
     const f = TIME_FIELD[row.collection];
@@ -71,8 +71,8 @@ export async function snapshotFor(me, opts = {}) {
   const meta = { since, locks: [] };
 
   if (['pimpinan', 'akademik', 'keuangan'].includes(me.role)) {
-    const creds = can(me, 'pins') ? new Map((await query('SELECT siswa_id, pin_siswa_hash IS NOT NULL AS s, pin_ortu_hash IS NOT NULL AS o FROM hdstar.student_credentials')).rows.map(x => [x.siswa_id, x])) : null;
-    const users = can(me, 'accounts') ? new Map((await query('SELECT tutor_id, email, active, password_hash IS NOT NULL AS ready FROM hdstar.users WHERE tutor_id IS NOT NULL')).rows.map(x => [x.tutor_id, x])) : null;
+    const creds = can(me, 'pins') ? new Map((await query('SELECT siswa_id, pin_siswa_hash IS NOT NULL AS s, pin_ortu_hash IS NOT NULL AS o FROM hdjunior.student_credentials')).rows.map(x => [x.siswa_id, x])) : null;
+    const users = can(me, 'accounts') ? new Map((await query('SELECT tutor_id, email, active, password_hash IS NOT NULL AS ready FROM hdjunior.users WHERE tutor_id IS NOT NULL')).rows.map(x => [x.tutor_id, x])) : null;
     for (const col of COLLECTIONS) {
       if (col === 'expenses' && !can(me, 'finance')) continue;
       for (const row of all[col]) {
@@ -170,9 +170,9 @@ async function sanitize(col, id, d, client) {
     if ([pins.s, pins.o].some(p => typeof p === 'string' && /^\d{4,8}$/.test(p))) {
       const hs = /^\d{4,8}$/.test(pins.s || '') ? await hashSecret(pins.s) : null;
       const ho = /^\d{4,8}$/.test(pins.o || '') ? await hashSecret(pins.o) : null;
-      await client.query(`INSERT INTO hdstar.student_credentials(siswa_id,pin_siswa_hash,pin_ortu_hash) VALUES ($1,$2,$3)
-        ON CONFLICT (siswa_id) DO UPDATE SET pin_siswa_hash=COALESCE(hdstar.student_credentials.pin_siswa_hash,EXCLUDED.pin_siswa_hash),
-        pin_ortu_hash=COALESCE(hdstar.student_credentials.pin_ortu_hash,EXCLUDED.pin_ortu_hash), updated_at=now()`, [id, hs, ho]);
+      await client.query(`INSERT INTO hdjunior.student_credentials(siswa_id,pin_siswa_hash,pin_ortu_hash) VALUES ($1,$2,$3)
+        ON CONFLICT (siswa_id) DO UPDATE SET pin_siswa_hash=COALESCE(hdjunior.student_credentials.pin_siswa_hash,EXCLUDED.pin_siswa_hash),
+        pin_ortu_hash=COALESCE(hdjunior.student_credentials.pin_ortu_hash,EXCLUDED.pin_ortu_hash), updated_at=now()`, [id, hs, ho]);
     }
   }
   if (col === 'tutor') delete clean.pin;
@@ -214,7 +214,7 @@ async function authorizeWrite(me, col, id, op, cur, next, ctx) {
       const kOld = cur?.kelasId, kNew = next?.kelasId;
       if ((cur && !ctx.myKelas.has(kOld)) || (op === 'put' && !ctx.myKelas.has(kNew))) forbid('Hanya data kelas yang Anda ampu yang boleh diubah.');
       if (col === 'nilai' && op === 'put') {
-        const s = (await ctx.client.query(`SELECT data->>'kelasId' AS k FROM hdstar.records WHERE collection='siswa' AND id=$1 AND deleted_at IS NULL`, [next.siswaId])).rows[0];
+        const s = (await ctx.client.query(`SELECT data->>'kelasId' AS k FROM hdjunior.records WHERE collection='siswa' AND id=$1 AND deleted_at IS NULL`, [next.siswaId])).rows[0];
         if (!s || s.k !== kNew) forbid('Siswa bukan anggota kelas tersebut.');
       }
       return true;
@@ -255,14 +255,14 @@ async function authorizeWrite(me, col, id, op, cur, next, ctx) {
       if (op !== 'put' || next.siswaId !== me.siswaId || (cur && cur.siswaId !== me.siswaId)) forbid('Hanya tugas milik Anda.');
       if (cur && cur.nilai !== undefined && cur.nilai !== null) forbid('Tugas sudah dinilai, tidak bisa diubah.');
       if (next.nilai !== undefined && next.nilai !== null) forbid('Siswa tidak boleh memberi nilai.');
-      const t = (await ctx.client.query(`SELECT data FROM hdstar.records WHERE collection='tugas' AND id=$1 AND deleted_at IS NULL`, [next.tugasId])).rows[0];
-      const s = (await ctx.client.query(`SELECT data->>'kelasId' AS k FROM hdstar.records WHERE collection='siswa' AND id=$1`, [me.siswaId])).rows[0];
+      const t = (await ctx.client.query(`SELECT data FROM hdjunior.records WHERE collection='tugas' AND id=$1 AND deleted_at IS NULL`, [next.tugasId])).rows[0];
+      const s = (await ctx.client.query(`SELECT data->>'kelasId' AS k FROM hdjunior.records WHERE collection='siswa' AND id=$1`, [me.siswaId])).rows[0];
       if (!t || t.data.kelasId !== s?.k) forbid('Tugas bukan untuk kelas Anda.');
       return true;
     }
     if (can(me, 'academic')) return true;
     if (role === 'tutor') {
-      const t = (await ctx.client.query(`SELECT data->>'kelasId' AS k FROM hdstar.records WHERE collection='tugas' AND id=$1`, [(next || cur).tugasId])).rows[0];
+      const t = (await ctx.client.query(`SELECT data->>'kelasId' AS k FROM hdjunior.records WHERE collection='tugas' AND id=$1`, [(next || cur).tugasId])).rows[0];
       if (!t || !ctx.myKelas.has(t.k)) forbid('Hanya tugas kelas Anda.');
       if (op === 'delete') forbid('Tutor tidak boleh menghapus pengumpulan siswa.');
       if (['jawaban', 'fileId', 'link', 'siswaId', 'tugasId'].some(k => JSON.stringify(next[k]) !== JSON.stringify(cur?.[k]))) forbid('Tutor hanya boleh mengisi nilai & komentar.');
@@ -278,14 +278,14 @@ export async function applyChanges(me, changes, ip) {
   if (changes.length > 2000) throw new SyncError(413, 'TOO_MANY', 'Terlalu banyak perubahan sekaligus.');
   const events = [];
   const result = await tx(async client => {
-    const ctx = { client, myKelas: new Set(), locks: new Set((await client.query('SELECT month FROM hdstar.period_locks')).rows.map(r => r.month)) };
-    if (me.role === 'tutor') ctx.myKelas = new Set((await client.query(`SELECT id FROM hdstar.records WHERE collection='kelas' AND deleted_at IS NULL AND data->>'tutorId'=$1`, [me.tutorId])).rows.map(r => r.id));
-    const pimpinanCount = (await client.query(`SELECT count(*)::int AS n FROM hdstar.users WHERE role='pimpinan' AND active AND id<>$1`, [me.id || ''])).rows[0].n;
+    const ctx = { client, myKelas: new Set(), locks: new Set((await client.query('SELECT month FROM hdjunior.period_locks')).rows.map(r => r.month)) };
+    if (me.role === 'tutor') ctx.myKelas = new Set((await client.query(`SELECT id FROM hdjunior.records WHERE collection='kelas' AND deleted_at IS NULL AND data->>'tutorId'=$1`, [me.tutorId])).rows.map(r => r.id));
+    const pimpinanCount = (await client.query(`SELECT count(*)::int AS n FROM hdjunior.users WHERE role='pimpinan' AND active AND id<>$1`, [me.id || ''])).rows[0].n;
     const versions = {}; const auditRows = []; const patched = {};
     for (const ch of changes) {
       const col = ch?.collection, id = String(ch?.id || ''), op = ch?.op;
       if (!ALL.includes(col) || !id || id.length > 80 || !['put', 'delete'].includes(op)) throw new SyncError(400, 'BAD_CHANGE', 'Perubahan tidak valid.');
-      const row = (await client.query('SELECT data, version, deleted_at FROM hdstar.records WHERE collection=$1 AND id=$2 FOR UPDATE', [col, id])).rows[0];
+      const row = (await client.query('SELECT data, version, deleted_at FROM hdjunior.records WHERE collection=$1 AND id=$2 FOR UPDATE', [col, id])).rows[0];
       const live = row && !row.deleted_at;
       const cur = live ? row.data : null;
       // Versi dasar harus sama dengan versi di server (record baru / terhapus = 0).
@@ -297,9 +297,9 @@ export async function applyChanges(me, changes, ip) {
         if (col === 'config') throw new SyncError(400, 'BAD_CHANGE', 'Konfigurasi tidak boleh dihapus.');
         await authorizeWrite(me, col, id, op, cur, null, ctx);
         await checkInUse(client, col, id, cur);
-        const r = await client.query('UPDATE hdstar.records SET deleted_at=now(), version=version+1, updated_at=now(), updated_by=$3 WHERE collection=$1 AND id=$2 RETURNING version', [col, id, me.label]);
+        const r = await client.query('UPDATE hdjunior.records SET deleted_at=now(), version=version+1, updated_at=now(), updated_by=$3 WHERE collection=$1 AND id=$2 RETURNING version', [col, id, me.label]);
         versions[`${col}:${id}`] = r.rows[0].version;
-        if (col === 'siswa') await client.query('DELETE FROM hdstar.student_credentials WHERE siswa_id=$1', [id]);
+        if (col === 'siswa') await client.query('DELETE FROM hdjunior.student_credentials WHERE siswa_id=$1', [id]);
         auditRows.push({ action: 'delete', collection: col, recordId: id, detail: summarize(col, cur) });
         continue;
       }
@@ -315,7 +315,7 @@ export async function applyChanges(me, changes, ip) {
         delete data.approval;
         let threshold = 500000;
         if (BUSINESS_CATS.includes(data.category)) {
-          const fs = (await client.query(`SELECT data FROM hdstar.records WHERE collection='config' AND id='finSettings'`)).rows[0]?.data || {};
+          const fs = (await client.query(`SELECT data FROM hdjunior.records WHERE collection='config' AND id='finSettings'`)).rows[0]?.data || {};
           if (fs.approvalThreshold !== undefined && Number.isFinite(Number(fs.approvalThreshold))) threshold = Number(fs.approvalThreshold);
         }
         const needsMutual = FOUNDER_PAYOUT.includes(data.category) || (BUSINESS_CATS.includes(data.category) && threshold > 0 && Number(data.amount) >= threshold);
@@ -331,8 +331,8 @@ export async function applyChanges(me, changes, ip) {
       if (!live && col === 'payments' && !data.void) events.push({ type: 'pembayaran.baru', data, by: me.label });
       if (col === 'presensi' && cur === null) events.push({ type: 'presensi', data });
       if (col === 'presensi' && cur) events.push({ type: 'presensi', data, prev: cur });
-      const r = await client.query(`INSERT INTO hdstar.records(collection,id,data,updated_by) VALUES ($1,$2,$3,$4)
-        ON CONFLICT (collection,id) DO UPDATE SET data=EXCLUDED.data, version=hdstar.records.version+1, updated_at=now(), updated_by=EXCLUDED.updated_by, deleted_at=NULL
+      const r = await client.query(`INSERT INTO hdjunior.records(collection,id,data,updated_by) VALUES ($1,$2,$3,$4)
+        ON CONFLICT (collection,id) DO UPDATE SET data=EXCLUDED.data, version=hdjunior.records.version+1, updated_at=now(), updated_by=EXCLUDED.updated_by, deleted_at=NULL
         RETURNING version`, [col, id, data, me.label]);
       versions[`${col}:${id}`] = r.rows[0].version;
       const action = !live ? 'create' : (data.void && !cur.void) ? 'void' : 'update';
@@ -341,7 +341,7 @@ export async function applyChanges(me, changes, ip) {
     for (const a of auditRows) await audit(me, a.action, { collection: a.collection, recordId: a.recordId, detail: a.detail, ip, client });
     // Expense dengan status persetujuan dari server juga dikirim balik agar tampilan langsung sesuai.
     for (const ch of changes) if (ch?.collection === 'expenses' && ch.op === 'put') {
-      const r = (await client.query(`SELECT data FROM hdstar.records WHERE collection='expenses' AND id=$1`, [String(ch.id)])).rows[0];
+      const r = (await client.query(`SELECT data FROM hdjunior.records WHERE collection='expenses' AND id=$1`, [String(ch.id)])).rows[0];
       if (r && JSON.stringify(r.data) !== JSON.stringify(ch.data)) patched[`expenses:${ch.id}`] = r.data;
     }
     return { versions, patched };
@@ -364,8 +364,8 @@ function diff(a, b) {
 }
 
 async function nextCounter(client, name, start) {
-  const r = await client.query(`INSERT INTO hdstar.counters(name, value) VALUES ($1, $2)
-    ON CONFLICT (name) DO UPDATE SET value = GREATEST(hdstar.counters.value, $2 - 1) + 1 RETURNING value`, [name, start]);
+  const r = await client.query(`INSERT INTO hdjunior.counters(name, value) VALUES ($1, $2)
+    ON CONFLICT (name) DO UPDATE SET value = GREATEST(hdjunior.counters.value, $2 - 1) + 1 RETURNING value`, [name, start]);
   return Number(r.rows[0].value);
 }
 
@@ -375,15 +375,15 @@ async function enrich(client, col, id, cur, d) {
     d[k] = normWa(d[k]);
     if (!waOk(d[k])) throw new SyncError(400, 'INVALID', `Nomor WhatsApp "${d[k]}" tidak valid. Contoh: 081234567890.`);
   }
-  const exists = async (c, rid) => !rid || (await client.query('SELECT 1 FROM hdstar.records WHERE collection=$1 AND id=$2 AND deleted_at IS NULL', [c, rid])).rowCount > 0;
+  const exists = async (c, rid) => !rid || (await client.query('SELECT 1 FROM hdjunior.records WHERE collection=$1 AND id=$2 AND deleted_at IS NULL', [c, rid])).rowCount > 0;
   if (col === 'siswa') {
-    await client.query("SELECT pg_advisory_xact_lock(hashtext('hdstar:nis'))");
+    await client.query("SELECT pg_advisory_xact_lock(hashtext('hdjunior:nis'))");
     if (!d.nis) {
-      const max = (await client.query(`SELECT coalesce(max((substring(upper(data->>'nis') from '^HDS-(\\d+)$'))::int), 2600) AS m FROM hdstar.records WHERE collection='siswa'`)).rows[0].m;
-      d.nis = 'HDS-' + await nextCounter(client, 'nis', Number(max) + 1);
+      const max = (await client.query(`SELECT coalesce(max((substring(upper(data->>'nis') from '^HDJ-(\\d+)$'))::int), 2600) AS m FROM hdjunior.records WHERE collection='siswa'`)).rows[0].m;
+      d.nis = 'HDJ-' + await nextCounter(client, 'nis', Number(max) + 1);
     }
     d.nis = String(d.nis).trim().toUpperCase();
-    const dup = (await client.query(`SELECT data->>'nama' AS nama FROM hdstar.records WHERE collection='siswa' AND deleted_at IS NULL AND id<>$1 AND upper(data->>'nis')=$2`, [id, d.nis])).rows[0];
+    const dup = (await client.query(`SELECT data->>'nama' AS nama FROM hdjunior.records WHERE collection='siswa' AND deleted_at IS NULL AND id<>$1 AND upper(data->>'nis')=$2`, [id, d.nis])).rows[0];
     if (dup) throw new SyncError(409, 'NIS_TAKEN', `NIS ${d.nis} sudah dipakai ${dup.nama}. Kosongkan kolom NIS agar dibuat otomatis.`);
     if (d.kelasId && !(await exists('kelas', d.kelasId))) throw new SyncError(400, 'INVALID', 'Kelas yang dipilih sudah tidak ada.');
   }
@@ -401,10 +401,10 @@ async function enrich(client, col, id, cur, d) {
 async function checkInUse(client, col, id, cur) {
   const count = async (sql, args) => Number((await client.query(sql, args)).rows[0].n);
   let msg = '';
-  if (col === 'tutor' && await count(`SELECT count(*) AS n FROM hdstar.records WHERE collection='kelas' AND deleted_at IS NULL AND data->>'tutorId'=$1`, [id])) msg = 'Tutor masih mengampu kelas. Pindahkan kelasnya ke tutor lain atau ubah status tutor menjadi Nonaktif.';
-  if (col === 'tutor' && !msg && await count(`SELECT count(*) AS n FROM hdstar.records WHERE collection='expenses' AND deleted_at IS NULL AND data->>'recipientId'=$1`, [id])) msg = 'Tutor sudah punya riwayat pembayaran fee. Ubah status menjadi Nonaktif saja.';
-  if (col === 'kelas' && await count(`SELECT count(*) AS n FROM hdstar.records WHERE collection='siswa' AND deleted_at IS NULL AND data->>'kelasId'=$1`, [id])) msg = 'Kelas masih punya siswa. Pindahkan siswanya terlebih dahulu.';
-  if (col === 'siswa' && await count(`SELECT count(*) AS n FROM hdstar.records WHERE collection='payments' AND deleted_at IS NULL AND data->>'studentId'=$1 AND NOT (data ? 'void')`, [id])) msg = 'Siswa sudah punya riwayat pembayaran. Ubah status menjadi Berhenti/Lulus (atau anonimkan di menu Privasi Data).';
+  if (col === 'tutor' && await count(`SELECT count(*) AS n FROM hdjunior.records WHERE collection='kelas' AND deleted_at IS NULL AND data->>'tutorId'=$1`, [id])) msg = 'Tutor masih mengampu kelas. Pindahkan kelasnya ke tutor lain atau ubah status tutor menjadi Nonaktif.';
+  if (col === 'tutor' && !msg && await count(`SELECT count(*) AS n FROM hdjunior.records WHERE collection='expenses' AND deleted_at IS NULL AND data->>'recipientId'=$1`, [id])) msg = 'Tutor sudah punya riwayat pembayaran fee. Ubah status menjadi Nonaktif saja.';
+  if (col === 'kelas' && await count(`SELECT count(*) AS n FROM hdjunior.records WHERE collection='siswa' AND deleted_at IS NULL AND data->>'kelasId'=$1`, [id])) msg = 'Kelas masih punya siswa. Pindahkan siswanya terlebih dahulu.';
+  if (col === 'siswa' && await count(`SELECT count(*) AS n FROM hdjunior.records WHERE collection='payments' AND deleted_at IS NULL AND data->>'studentId'=$1 AND NOT (data ? 'void')`, [id])) msg = 'Siswa sudah punya riwayat pembayaran. Ubah status menjadi Berhenti/Lulus (atau anonimkan di menu Privasi Data).';
   if (msg) throw new SyncError(409, 'IN_USE', msg);
 }
 
@@ -423,13 +423,13 @@ function summarize(col, d) {
 // ---------- Persetujuan & tutup buku ----------
 export async function decideApproval(me, id, approve, note, ip) {
   return tx(async client => {
-    const row = (await client.query(`SELECT data, version FROM hdstar.records WHERE collection='expenses' AND id=$1 AND deleted_at IS NULL FOR UPDATE`, [id])).rows[0];
+    const row = (await client.query(`SELECT data, version FROM hdjunior.records WHERE collection='expenses' AND id=$1 AND deleted_at IS NULL FOR UPDATE`, [id])).rows[0];
     if (!row || row.data.approval?.status !== 'pending') throw new SyncError(400, 'NOT_PENDING', 'Tidak ada permintaan persetujuan untuk transaksi ini.');
     if (row.data.approval.requestedBy === me.id) throw new SyncError(403, 'SELF_APPROVAL', 'Persetujuan harus oleh pimpinan lain (bukan yang mencatat).');
-    const locks = new Set((await client.query('SELECT month FROM hdstar.period_locks')).rows.map(r => r.month));
+    const locks = new Set((await client.query('SELECT month FROM hdjunior.period_locks')).rows.map(r => r.month));
     if (monthsOf('expenses', row.data).some(m => locks.has(m))) throw new SyncError(423, 'LOCKED', 'Buku bulan tersebut sudah ditutup.');
     const data = { ...row.data, approval: { ...row.data.approval, status: approve ? 'approved' : 'rejected', by: me.label, at: new Date().toISOString(), note: String(note || '').slice(0, 300) } };
-    const r = await client.query(`UPDATE hdstar.records SET data=$2, version=version+1, updated_at=now(), updated_by=$3 WHERE collection='expenses' AND id=$1 RETURNING version`, [id, data, me.label]);
+    const r = await client.query(`UPDATE hdjunior.records SET data=$2, version=version+1, updated_at=now(), updated_by=$3 WHERE collection='expenses' AND id=$1 RETURNING version`, [id, data, me.label]);
     await audit(me, approve ? 'approve' : 'reject', { collection: 'expenses', recordId: id, detail: { amount: data.amount, category: data.category, note: data.approval.note }, ip, client });
     return { version: r.rows[0].version, approval: data.approval };
   });
@@ -439,14 +439,14 @@ export async function closePeriod(me, month, note, ip) {
   if (!/^\d{4}-\d{2}$/.test(month || '')) throw new SyncError(400, 'INVALID', 'Bulan tidak valid.');
   const nowWib = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 7);
   if (month >= nowWib) throw new SyncError(400, 'TOO_EARLY', 'Buku hanya bisa ditutup untuk bulan yang sudah berakhir.');
-  const pending = (await query(`SELECT count(*)::int AS n FROM hdstar.records WHERE collection='expenses' AND deleted_at IS NULL AND data->'approval'->>'status'='pending' AND (data->>'period'=$1 OR left(data->>'date',7)=$1)`, [month])).rows[0].n;
+  const pending = (await query(`SELECT count(*)::int AS n FROM hdjunior.records WHERE collection='expenses' AND deleted_at IS NULL AND data->'approval'->>'status'='pending' AND (data->>'period'=$1 OR left(data->>'date',7)=$1)`, [month])).rows[0].n;
   if (pending) throw new SyncError(400, 'PENDING', `Masih ada ${pending} pembayaran menunggu persetujuan di bulan ${month}.`);
-  await query('INSERT INTO hdstar.period_locks(month, locked_by, note) VALUES ($1,$2,$3) ON CONFLICT (month) DO NOTHING', [month, me.label, String(note || '').slice(0, 300)]);
+  await query('INSERT INTO hdjunior.period_locks(month, locked_by, note) VALUES ($1,$2,$3) ON CONFLICT (month) DO NOTHING', [month, me.label, String(note || '').slice(0, 300)]);
   await audit(me, 'close_books', { detail: { month, note }, ip });
 }
 export async function reopenPeriod(me, month, reason, ip) {
   if (String(reason || '').trim().length < 5) throw new SyncError(400, 'INVALID', 'Tulis alasan membuka kembali buku (min. 5 karakter).');
-  const r = await query('DELETE FROM hdstar.period_locks WHERE month=$1', [month]);
+  const r = await query('DELETE FROM hdjunior.period_locks WHERE month=$1', [month]);
   if (!r.rowCount) throw new SyncError(404, 'NOT_LOCKED', 'Bulan tersebut belum ditutup.');
   await audit(me, 'reopen_books', { detail: { month, alasan: reason }, ip });
 }

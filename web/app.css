@@ -174,7 +174,7 @@ tr:hover td{background:#F8FBFD}
   body:not(.print-modal) .modal-bg{display:none!important}
 }
 
-/* ============ MODUL KEUANGAN (dari HD Star Finance, di-scope ke #finRoot) ============ */
+/* ============ MODUL KEUANGAN (dari HD Junior Finance, di-scope ke #finRoot) ============ */
 #finRoot{display:none}
 #finRoot .section{display:none}
 #finRoot .section.active{display:block}
@@ -247,15 +247,15 @@ button[disabled]{opacity:.6;cursor:wait}
 .sesi-miss{background:var(--bad-soft)!important}
 
 /* =====================================================================
-   TEMA v2.2 "HD Star Ceria" — hangat, lembut, ramah dibaca semua usia.
+   TEMA v2.2 "HD Junior Ceria" — hangat, lembut, ramah dibaca semua usia.
    Mengikuti desain Stitch: kanvas gading, kartu putih membulat, aksen
-   coral/kuning, kartu statistik pastel. Fitur & logo tidak berubah.
+   navy/kuning brand HD Junior (#0B2D6B / #FFC700), kartu statistik pastel. Fitur & logo tidak berubah.
    ===================================================================== */
 @font-face{font-family:"Plus Jakarta Sans";src:url("/fonts/PlusJakartaSans.woff") format("woff");font-weight:200 800;font-style:normal;font-display:swap}
 :root{
-  --navy:#1E293B; --navy2:#334155; --blue:#3B82F6; --sky:#EFF6FF;
-  --gold:#FFB800; --gold-soft:#FFF8E7;
-  --coral:#FF6B4A; --coral-dark:#E05335; --coral-soft:#FFF0EC;
+  --navy:#0B2D6B; --navy2:#143C85; --blue:#3B82F6; --sky:#EFF6FF;
+  --gold:#FFC700; --gold-soft:#FFF8DB;
+  --coral:#0B2D6B; --coral-dark:#061B45; --coral-soft:#E8EEF9;
   --ink:#1E293B; --muted:#64748B; --line:#E7E5E4; --line2:#F5F5F4;
   --bg:#FCFAF6; --card:#FFFFFF;
   --ok:#059669; --ok-soft:#D1FAE5;
@@ -271,7 +271,7 @@ h1,h2,h3{font-weight:800;letter-spacing:-.01em;color:var(--ink)}
 a{color:var(--coral-dark);font-weight:700}
 input,select,textarea{border:2px solid var(--line);border-radius:16px;padding:11px 14px;font-size:15px;font-weight:500;min-height:46px}
 textarea{min-height:90px}
-input:focus,select:focus,textarea:focus{border-color:var(--coral);box-shadow:0 0 0 4px rgba(255,107,74,.15)}
+input:focus,select:focus,textarea:focus{border-color:var(--coral);box-shadow:0 0 0 4px rgba(11,45,107,.15)}
 input[type=checkbox],input[type=radio]{min-height:0;width:auto;accent-color:var(--coral)}
 label{font-size:13.5px;font-weight:700;color:#475569}
 
@@ -279,8 +279,8 @@ label{font-size:13.5px;font-weight:700;color:#475569}
 .btn{border-radius:16px;padding:11px 18px;font-size:14px;font-weight:800;transition:transform .08s,filter .15s,background .15s}
 .btn:active{transform:translateY(2px)}
 .btn-primary{background:var(--coral);color:#fff;box-shadow:0 4px 0 0 var(--coral-dark)}
-.btn-primary:hover{background:#F35C3A}
-.btn-gold{background:var(--gold);color:#3B2A00;box-shadow:0 4px 0 0 #D99B00}
+.btn-primary:hover{background:#143C85}
+.btn-gold{background:var(--gold);color:#0B2D6B;box-shadow:0 4px 0 0 #D9A800}
 .btn-gold:hover{filter:brightness(1.04)}
 .btn-light{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 1px 2px rgba(0,0,0,.04)}
 .btn-light:hover{background:#FAFAF9}
@@ -289,11 +289,11 @@ label{font-size:13.5px;font-weight:700;color:#475569}
 .btn-sm.btn-primary,.btn-sm.btn-gold{box-shadow:0 3px 0 0 rgba(0,0,0,.12)}
 
 /* login */
-#loginScreen{background:radial-gradient(800px 500px at 90% -10%,#FFE7DE 0%,transparent 60%),radial-gradient(700px 500px at -10% 110%,#E3F0FF 0%,transparent 55%),var(--bg)}
+#loginScreen{background:radial-gradient(800px 500px at 90% -10%,#FFF1B8 0%,transparent 60%),radial-gradient(700px 500px at -10% 110%,#E3F0FF 0%,transparent 55%),var(--bg)}
 .login-card{max-width:960px;border-radius:36px;border:2px solid var(--line);box-shadow:0 8px 0 0 rgba(0,0,0,.05),0 30px 60px -20px rgba(120,100,70,.25)}
-.login-brand{background:linear-gradient(135deg,#FFF6E9 0%,#FFF1ED 55%,#F1F8FF 100%);color:var(--ink);border-right:2px solid var(--line)}
+.login-brand{background:linear-gradient(135deg,#FFFBEA 0%,#FFF7D6 55%,#EEF3FC 100%);color:var(--ink);border-right:2px solid var(--line)}
 .login-brand::after{content:"✨";font-size:120px;right:20px;bottom:10px;color:inherit;opacity:.25}
-.login-brand .logo-img{filter:drop-shadow(0 6px 12px rgba(255,107,74,.18))}
+.login-brand .logo-img{filter:drop-shadow(0 6px 12px rgba(11,45,107,.16))}
 .login-hello{margin-top:22px;text-align:center}
 .login-hello b{display:block;font-size:22px;font-weight:800;color:var(--ink)}
 .login-hello span{display:block;color:var(--muted);font-size:14.5px;margin-top:4px}
@@ -316,7 +316,8 @@ label{font-size:13.5px;font-weight:700;color:#475569}
 .shell{background:linear-gradient(90deg,#fff 0,#fff 268px,transparent 268px)}
 .sb-brand{border-bottom:2px solid var(--line2);align-items:center!important}
 .sb-brand small{color:var(--muted);font-weight:700;background:var(--coral-soft);color:var(--coral-dark);padding:3px 10px;border-radius:99px;letter-spacing:.3px}
-.sb-brand .logo-img{filter:none}
+.sb-brand .logo-img{filter:none;height:auto!important;width:100%;max-width:200px}
+.sb-brand .logo-chip{align-self:stretch;justify-content:center}
 .nav-sep{color:#94A3B8;padding:16px 14px 6px}
 .nav-item{color:#475569;font-size:14.5px;font-weight:700;padding:11px 14px;border-radius:16px;margin-bottom:3px;transition:background .12s,transform .08s}
 .nav-item .ic{font-size:17px;width:24px}
@@ -355,12 +356,12 @@ tr:hover td{background:#FFFBF0}
 .pill{padding:4px 11px;font-size:12px;font-weight:800}
 .pill.ok{background:#D1FAE5;color:#065F46}.pill.bad{background:#FFE4E6;color:#BE123C}
 .pill.warn{background:#FEF3C7;color:#92400E}.pill.info{background:#DBEAFE;color:#1E40AF}
-.pill.gold{background:#FFF0EC;color:#C2410C}.pill.gray{background:#F5F5F4;color:#57534E}
+.pill.gold{background:#E8EEF9;color:#C2410C}.pill.gray{background:#F5F5F4;color:#57534E}
 .chip{border:2px solid var(--line);font-weight:700;padding:7px 14px}
 .chip.active{background:var(--coral);border-color:var(--coral);color:#fff}
 .progress{height:12px;background:#E7E5E4;padding:2px}
-.progress i{background:linear-gradient(90deg,#FB923C,var(--coral))}
-.avatar{border-radius:12px;background:#FFF0EC;color:var(--coral-dark)}
+.progress i{background:linear-gradient(90deg,#FFC700,var(--coral))}
+.avatar{border-radius:12px;background:#E8EEF9;color:var(--coral-dark)}
 .list-item{border-bottom:1.5px solid var(--line2)}
 .ann{border:2px solid #FDE68A;border-left-width:2px;background:#FFFBEB;border-radius:18px;padding:14px 16px}
 .lock-banner{border-radius:18px;border:2px solid var(--line);border-left-width:2px;background:#FAFAF9}
@@ -387,12 +388,12 @@ tr:hover td{background:#FFFBF0}
 #finRoot button{border:2px solid var(--line);border-radius:14px;padding:10px 15px;font-weight:800}
 #finRoot button:hover{background:#FAFAF9}
 #finRoot button.primary{background:var(--coral);border-color:var(--coral);box-shadow:0 4px 0 0 var(--coral-dark)}
-#finRoot button.primary:hover{background:#F35C3A}
+#finRoot button.primary:hover{background:#143C85}
 #finRoot button.danger{border-color:#FECDD3;color:var(--bad)}
 #finRoot .table-wrap{border:2px solid var(--line);border-radius:18px}
 #finRoot .badge.paid{background:#D1FAE5;color:#065F46}
 #finRoot .badge.unpaid{background:#FFE4E6;color:#BE123C}
-#finRoot .progress>div{background:linear-gradient(90deg,#FB923C,var(--coral))}
+#finRoot .progress>div{background:linear-gradient(90deg,#FFC700,var(--coral))}
 #finRoot .report-options label{border:2px solid var(--line);border-radius:14px}
 
 @media(max-width:860px){
