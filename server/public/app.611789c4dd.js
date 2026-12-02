@@ -2230,10 +2230,11 @@ PAGES.manajemen_psb = (filter="") => {
       ${list.map(p=>{
         const waTxt = `Assalamualaikum ${p.ortu&&p.ortu!=="—"?p.ortu:("Kak "+p.nama)}, terima kasih sudah mendaftar di ${DB.settings.nama} untuk program ${p.level}. Kami ingin menginformasikan jadwal trial class gratis. Kapan waktu yang nyaman untuk kami hubungi? 🙏`;
         return `<tr><td>${fmtDate(p.tanggal)}</td>
-        <td><b>${esc(p.nama)}</b><br><small style="color:var(--muted)">${esc(p.ortu&&p.ortu!=="—"?"Wali: "+p.ortu:"")}</small>${p.catatan?`<br><small style="color:var(--muted)">📝 ${esc(p.catatan)}</small>`:""}</td>
+        <td><b>${esc(p.nama)}</b>${p.kodeDaftar?` <span class="pill info" title="Masuk dari formulir pendaftaran online">🌐 ${esc(p.kodeDaftar)}</span>`:""}<br><small style="color:var(--muted)">${esc([p.ortu&&p.ortu!=="—"?"Wali: "+p.ortu:"", p.usia?p.usia+" th":"", p.waktuBelajar||"", p.ukuranBaju?"Baju "+p.ukuranBaju:""].filter(Boolean).join(" · "))}</small>${p.kelayakan&&!/^sesuai/i.test(p.kelayakan)?`<br><span class="pill warn">⚠️ ${esc(p.kelayakan)}</span>`:""}${p.catatan?`<br><small style="color:var(--muted)">📝 ${esc(p.catatan)}</small>`:""}</td>
         <td><span class="pill info">${esc(p.level)}</span></td><td>${esc(p.sumber||"—")}</td>
         <td><select style="width:135px;padding:5px 8px;font-size:12px" data-on-change="ubahStatusPsb('${p.id}',this.value)">${PSB_STATUS.map(st=>`<option ${st===p.status?"selected":""}>${st}</option>`).join("")}</select><br><span class="pill ${psbPill(p.status)}" style="margin-top:4px">${esc(p.status)}</span></td>
         <td style="white-space:nowrap">
+          <button class="btn btn-sm btn-light" data-on-click="detailPendaftar('${p.id}')">Detail</button>
           <a class="btn btn-sm btn-light" target="_blank" rel="noopener" href="${waUrl(p.hp,waTxt)}">💬 Follow-up</a>${aiOn()?` <button class="btn btn-sm btn-light" data-on-click="aiPsbFollowup('${p.id}')">✨</button>`:""}
           ${p.status!=="Diterima"?`<button class="btn btn-sm btn-primary" data-on-click="terimaPendaftar('${p.id}')">✓ Terima</button>`:""}
           <button class="btn btn-sm btn-danger" data-on-click="delItem('pendaftar','${p.id}')">✕</button>
@@ -2246,6 +2247,19 @@ function ubahStatusPsb(id, st){
   const p=DB.pendaftar.find(x=>x.id===id); if(!p) return;
   if(st==="Diterima"){ go("psb"); terimaPendaftar(id); return; }
   p.status=st; toast("Status diperbarui → "+st); go("psb");
+}
+// Rincian pendaftar (terutama yang masuk dari formulir online: data anak, seragam, harapan orang tua).
+function detailPendaftar(id){
+  const p=DB.pendaftar.find(x=>x.id===id); if(!p) return;
+  const jk = {L:"Laki-laki",P:"Perempuan"}[p.jk]||"";
+  const rows=[["Kode pendaftaran",p.kodeDaftar],["Tanggal masuk",fmtDate(p.tanggal)],["Nama anak",p.nama],["Nama panggilan",p.panggilan],["Jenis kelamin",jk],
+    ["Tanggal lahir",p.tglLahir?fmtDate(p.tglLahir)+(p.usia?` (${p.usia} th)`:""):(p.usia?p.usia+" th":"")],["Kelayakan usia",p.kelayakan],["Sekolah/PAUD/TK",p.sekolah],
+    ["Program",p.level],["Waktu belajar",p.waktuBelajar],["Sudah bisa",p.kemampuan],["Harapan orang tua",p.tujuan],["Ukuran kaos & rompi",p.ukuranBaju],
+    ["Orang tua/wali",p.ortu&&p.ortu!=="—"?p.ortu:""],["WhatsApp",p.hp],["Domisili",p.alamat],["Tahu dari",p.tahuDari||p.sumber],["Catatan",p.catatan],["Status",p.status]]
+    .filter(r=>r[1]!==undefined&&r[1]!==null&&String(r[1]).trim()!=="");
+  openModal(`<h3>🪪 ${esc(p.nama)}</h3>
+    <table style="min-width:0;font-size:13.5px"><tbody>${rows.map(([k,v])=>`<tr><td style="color:var(--muted);width:42%">${esc(k)}</td><td><b>${esc(String(v))}</b></td></tr>`).join("")}</tbody></table>
+    <div class="modal-actions"><button class="btn btn-light" data-on-click="closeModal()">Tutup</button>${p.status!=="Diterima"?`<button class="btn btn-primary" data-on-click="closeModal();terimaPendaftar('${p.id}')">✓ Terima</button>`:""}</div>`);
 }
 function formPendaftar(){
   if(!DB.levels.length){ toast("Buat level dulu: menu Kelas & Jadwal → Kelola Level."); return; }
@@ -2287,7 +2301,7 @@ function terimaPendaftar(id){
 function confirmTerima(id){
   const p=DB.pendaftar.find(x=>x.id===id); if(!p) return;
   p.status="Diterima";
-  DB.siswa.push({id:uid("S"), nis:"", nama:p.nama, level:p.level, kelasId:$("f_kelas").value, ortu:p.ortu==="—"?"":p.ortu, hp:p.hp, status:"Aktif", tglDaftar:iso(today), mulaiSpp:bulanIni, berhentiSpp:"", spp:Number($("f_spp").value)||0, ...($("f_setuju").checked?{persetujuan:{tanggal:iso(today), versi:(DB.privacy||{}).versiPersetujuan||"1.0", dicatat:ME?.email||""}}:{})});
+  DB.siswa.push({id:uid("S"), nis:"", nama:p.nama, level:p.level, kelasId:$("f_kelas").value, ortu:p.ortu==="—"?"":p.ortu, hp:p.hp, status:"Aktif", tglDaftar:iso(today), tglMasuk:iso(today), jk:p.jk||"", tglLahir:p.tglLahir||"", sekolah:p.sekolah||"", alamat:p.alamat||"", ...(p.kodeDaftar?{kodeDaftar:p.kodeDaftar}:{}), mulaiSpp:bulanIni, berhentiSpp:"", spp:Number($("f_spp").value)||0, ...($("f_setuju").checked?{persetujuan:{tanggal:iso(today), versi:(DB.privacy||{}).versiPersetujuan||"1.0", dicatat:ME?.email||""}}:{})});
   const baru = DB.siswa[DB.siswa.length-1];
   const biaya = Number($("f_daftar").value)||0;
   if(biaya>0) DB.fin.payments.push({id:fuid(), type:"Pendaftaran", studentId:baru.id, month:"", title:"Biaya Pendaftaran", amount:biaya, date:iso(today), method:$("f_metode").value, note:"Dari PSB", fulfilled:false, fulfilledDate:""});

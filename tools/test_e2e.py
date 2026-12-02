@@ -593,6 +593,19 @@ def run():
         check(lead["hp"] == "6285711112222" and lead["sumber"] == "Konektor" and lead["status"] == "Baru", "lead tersimpan di PSB (WA 62…, sumber Konektor)")
         st, b2, _ = http("POST", "/api/integrasi/lead", {"nama": "Calon Uji WA", "wa": "+62 857-1111-2222", "catatan": "follow up"}, headers=K)
         check(st == 200 and b2.get("duplikat") is True and b2["id"] == b["id"], "nomor yang sama tidak membuat lead ganda")
+        # Formulir pendaftaran online HD Junior (n8n) → PSB dengan data lengkap
+        FORM = {"kode": "HDJ-261202-2222-1830", "nama": "Raka Mahendra", "panggilan": "Raka", "jk": "Laki-laki", "tglLahir": "2021-05-17", "usia": 5,
+                "sekolah": "TK MELATI", "waktuBelajar": "Pagi", "kemampuan": "Mengenal huruf, Mewarnai", "tujuan": "Siap masuk SD", "ukuranBaju": "M",
+                "ortu": "Ibu Wulan", "wa": "0857 1111 2222", "alamat": "Baros", "tahuDari": "Iklan media sosial", "kelayakan": "sesuai usia (4–6 th)",
+                "program": "BIMBA HD Junior (4–6 Tahun)", "sumber": "Form online · Iklan media sosial", "catatan": "kelas pagi"}
+        st, bf, _ = http("POST", "/api/integrasi/lead", FORM, headers=K)
+        check(st == 200 and bf.get("duplikat") is False and bf["id"] != b["id"], "pendaftar formulir online masuk sebagai data baru walau nomor WA sama dengan lead chat")
+        fd = json.loads(psql(f"SELECT data FROM hdjunior.records WHERE collection='pendaftar' AND id='{bf['id']}'").stdout.strip())
+        check(fd["kodeDaftar"] == "HDJ-261202-2222-1830" and fd["jk"] == "L" and fd["tglLahir"] == "2021-05-17" and fd["ukuranBaju"] == "M" and fd["alamat"] == "Baros" and fd["usia"] == 5, "data anak, seragam & domisili dari formulir tersimpan di PSB")
+        st, bf2, _ = http("POST", "/api/integrasi/lead", FORM, headers=K)
+        check(st == 200 and bf2.get("duplikat") is True and bf2["id"] == bf["id"], "formulir yang terkirim ulang (kode sama) tidak membuat data ganda")
+        st, bf3, _ = http("POST", "/api/integrasi/lead", {**FORM, "kode": "HDJ-261202-2222-1831", "nama": "Kirana Mahendra", "jk": "Perempuan"}, headers=K)
+        check(st == 200 and bf3.get("duplikat") is False and bf3["id"] != bf["id"], "kakak-adik (WA sama, kode beda) tercatat terpisah")
         check(http("POST", "/api/integrasi/lead", {"nama": "", "wa": "1"}, headers=K)[0] == 400, "lead tanpa nama/WA valid ditolak")
         check(http("POST", "/api/integrasi/lead", {"nama": "x", "wa": "081234567890"}, headers={"x-api-key": "hds_salah"})[0] == 401, "kunci API salah ditolak (401)")
         st, rk, _ = http("GET", "/api/integrasi/ringkasan?tanggal=" + tg, headers=K)
@@ -680,6 +693,15 @@ def run():
     check(s == 200 and len(d["data"]["siswa"]) == 1 and d["data"]["payments"], "orang tua melihat anaknya & riwayat pembayaran data contoh")
     s, b, _ = http("POST", "/api/auth/student-login", {"nis": "HDJ-2601", "pin": "111111", "as": "siswa"}, headers={"Origin": BASE})
     check(s == 401, "PIN salah tetap ditolak")
+
+    print("Perintah terminal: kunci-api & buat-admin")
+    r = subprocess.run(["node", "src/cli.js", "kunci-api", "Form Pendaftaran Online", "lead"], cwd=ROOT / "server", env=ENV, capture_output=True, text=True)
+    kk = (r.stdout.strip().splitlines() or [""])[-1]
+    check(r.returncode == 0 and kk.startswith("hds_"), "kunci API dibuat lewat terminal")
+    s, b, _ = http("POST", "/api/integrasi/lead", {"nama": "Uji Kunci Terminal", "wa": "081299990000", "kode": "HDJ-CLI-1"}, headers={"x-api-key": kk})
+    check(s == 200 and b.get("duplikat") is False, "kunci API dari terminal bisa dipakai n8n")
+    r = subprocess.run(["node", "src/cli.js", "buat-admin"], cwd=ROOT / "server", env=ENV, input="x\ny@z.id\nAbcdefghij1\nAbcdefghij1\n", capture_output=True, text=True)
+    check(r.returncode == 1 and "sudah ada" in r.stdout, "buat-admin lewat terminal ditolak bila pimpinan sudah ada")
 
 if __name__ == "__main__":
     main()

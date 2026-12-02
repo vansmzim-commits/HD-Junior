@@ -174,6 +174,11 @@ export async function setupAdmin(req, { token, email, name, password }) {
   limit(req.ip, 'setup');
   if (!config.setupToken) throw new AuthError(403, 'SETUP_DISABLED', 'SETUP_TOKEN belum diisi di file .env server.');
   if (!safeEqual(token, config.setupToken)) { failed(req.ip, 'setup'); throw new AuthError(403, 'BAD_TOKEN', 'Kode setup salah.'); }
+  return createFirstAdmin({ email, name, password }, req.ip);
+}
+// Dipakai halaman setup (dengan SETUP_TOKEN) dan perintah terminal `node src/cli.js buat-admin`
+// (akses root di server sudah setara kode setup). Hanya berhasil bila belum ada pimpinan.
+export async function createFirstAdmin({ email, name, password }, ip = null) {
   email = String(email || '').trim().toLowerCase();
   if (!validEmail(email)) throw new AuthError(400, 'INVALID', 'Email tidak valid.');
   const p = passwordProblem(password, email); if (p) throw new AuthError(400, 'WEAK_PASSWORD', p);
@@ -184,7 +189,7 @@ export async function setupAdmin(req, { token, email, name, password }) {
     const id = newId('U');
     await client.query('INSERT INTO hdjunior.users(id,email,name,role,password_hash) VALUES ($1,$2,$3,$4,$5)', [id, email, String(name || 'Pimpinan').slice(0, 120), 'pimpinan', hash]);
     await seedDefaults(client);
-    await audit({ kind: 'staff', id, label: email }, 'setup_admin', { ip: req.ip, client });
+    await audit({ kind: 'staff', id, label: email }, 'setup_admin', { ip, client });
     return id;
   });
 }

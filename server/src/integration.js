@@ -55,7 +55,26 @@ export async function authKey(req, scope) {
   return { kind: 'integration', role: 'integrasi', id: 'apikey:' + row.id, label: 'integrasi:' + row.name, scopes: row.scopes };
 }
 
-// ---------- Lead dari chat WA ----------
+// ---------- Lead dari chat WA & formulir pendaftaran online ----------
+// Data tambahan dari formulir pendaftaran online (semua opsional). Disimpan di record pendaftar,
+// ditampilkan di menu PSB, dan ikut terbawa ke Data Siswa saat pendaftar diterima.
+const clip = (v, n) => String(v ?? '').trim().slice(0, n);
+function formFields(b = {}) {
+  const jkRaw = clip(b.jk || b.jenisKelamin, 20).toLowerCase();
+  const jk = /^(l|laki|pria|cowok|putra)/.test(jkRaw) ? 'L' : /^(p|perempuan|wanita|cewek|putri)/.test(jkRaw) ? 'P' : '';
+  const tgl = clip(b.tglLahir || b.tanggalLahir, 10);
+  const usia = Number(b.usia);
+  const f = {
+    kodeDaftar: clip(b.kode || b.kodeDaftar, 40).toUpperCase(),
+    panggilan: clip(b.panggilan || b.namaPanggilan, 60),
+    jk, tglLahir: /^\d{4}-\d{2}-\d{2}$/.test(tgl) ? tgl : '',
+    usia: Number.isFinite(usia) && usia > 0 && usia < 20 ? Math.floor(usia) : null,
+    sekolah: clip(b.sekolah, 120), alamat: clip(b.alamat || b.domisili, 200),
+    waktuBelajar: clip(b.waktuBelajar, 60), kemampuan: clip(b.kemampuan, 300), tujuan: clip(b.tujuan, 300),
+    ukuranBaju: clip(b.ukuranBaju, 20), kelayakan: clip(b.kelayakan || b.syarat, 120), tahuDari: clip(b.tahuDari, 60)
+  };
+  return Object.fromEntries(Object.entries(f).filter(([, v]) => v !== '' && v !== null));
+}
 export async function receiveLead(me, body, ip) {
   const nama = String(body?.nama || '').trim().slice(0, 120);
   const wa = normWa(body?.wa || body?.hp || '');
@@ -65,8 +84,20 @@ export async function receiveLead(me, body, ip) {
   const sumber = String(body?.sumber || 'Konektor').trim().slice(0, 60) || 'Konektor';
   const catatan = String(body?.catatan || body?.pesan || '').trim().slice(0, 1000);
   const ortu = String(body?.ortu || '').trim().slice(0, 120);
+  const form = formFields(body);
   const out = await tx(async client => {
     await client.query("SELECT pg_advisory_xact_lock(hashtext('hdjunior:lead'))");
+    // Formulir pendaftaran online: satu kode = satu pendaftar (kirim ulang tidak membuat data ganda).
+    // Kakak-adik dengan nomor WA yang sama tetap tercatat terpisah karena kodenya berbeda.
+    if (form.kodeDaftar) {
+      const same = (await client.query(`SELECT id, data FROM hdjunior.records WHERE collection='pendaftar' AND deleted_at IS NULL AND data->>'kodeDaftar'=$1 LIMIT 1`, [form.kodeDaftar])).rows[0];
+      if (same) return { id: same.id, duplikat: true, data: same.data };
+      const id = 'D' + Date.now().toString(36) + crypto.randomBytes(2).toString('hex');
+      const data = { id, nama, level: program, ortu: ortu || '—', hp: wa, sumber, catatan, status: 'Baru', tanggal: wibToday(), ...form };
+      await client.query('INSERT INTO hdjunior.records(collection,id,data,updated_by) VALUES ($1,$2,$3,$4)', ['pendaftar', id, data, me.label]);
+      await audit(me, 'create', { collection: 'pendaftar', recordId: id, detail: { nama, sumber, via: 'form', kode: form.kodeDaftar }, ip, client });
+      return { id, duplikat: false, data };
+    }
     // Nomor yang sama dalam 30 hari terakhir (dan belum diterima/batal) dianggap lead yang sama.
     const dup = (await client.query(`SELECT id, data FROM hdjunior.records WHERE collection='pendaftar' AND deleted_at IS NULL AND data->>'hp'=$1
       AND coalesce(data->>'status','Baru') NOT IN ('Diterima','Batal') AND (data->>'tanggal') >= $2 ORDER BY data->>'tanggal' DESC LIMIT 1`,

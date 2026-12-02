@@ -2,10 +2,10 @@
 // - Berkas aplikasi (HTML/JS/CSS/logo) disimpan di cache per versi.
 // - /api/data: ambil dari jaringan dulu; bila offline, pakai salinan terakhir (hanya baca).
 // - API lain tidak pernah disimpan. Data cache dihapus saat logout.
-const VERSION = "f9d7b1ae60708a78f970";
+const VERSION = "611789c4dd708a78f970";
 const SHELL = "hdjunior-shell-" + VERSION;
 const DATA = "hdjunior-data";
-const ASSETS = ["/", "/app.f9d7b1ae60.js", "/app.708a78f970.css", "/logo.png", "/fonts/PlusJakartaSans.woff", "/manifest.webmanifest", "/icon-192.png"];
+const ASSETS = ["/", "/app.611789c4dd.js", "/app.708a78f970.css", "/logo.png", "/fonts/PlusJakartaSans.woff", "/manifest.webmanifest", "/icon-192.png"];
 
 self.addEventListener("install", e => { e.waitUntil(caches.open(SHELL).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => {

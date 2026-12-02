@@ -1,12 +1,15 @@
 # Integrasi HD Junior ↔ n8n
 
-Semua alamat integrasi ada di `https://hdjunior.pilarmas.online/api/integrasi/…` dan memakai **kunci API** di header `x-api-key` (tanpa login/cookie).
+Semua alamat integrasi ada di `https://hdjunior.online/api/integrasi/…` dan memakai **kunci API** di header `x-api-key` (tanpa login/cookie).
 
 ## 1. Buat kunci API
 1. Login sebagai **Pimpinan** → menu **Integrasi n8n** → **+ Buat Kunci**.
 2. Centang hak yang perlu: `lead`, `ringkasan`, `tunggakan`. Sebaiknya satu kunci per workflow/keperluan.
 3. Salin kunci (`hds_…`) — **hanya ditampilkan sekali**. Di server yang disimpan hanya hash-nya.
 4. Di n8n: *Credentials → New → Header Auth*, Name = `x-api-key`, Value = kunci tadi.
+
+Bisa juga dibuat lewat terminal VPS (mis. sebelum ada yang login):
+`cd /opt/hdjunior && docker compose exec app node src/cli.js kunci-api "Form Pendaftaran Online" lead`
 
 Kunci bisa dicabut kapan saja dari halaman yang sama (langsung tidak berlaku). Batas: 120 permintaan/menit per kunci. Kunci API **tidak** bisa dipakai untuk alamat lain di aplikasi.
 
@@ -18,6 +21,18 @@ Kunci bisa dicabut kapan saja dari halaman yang sama (langsung tidak berlaku). B
 ```
 Wajib: `nama`, `wa`. Nomor dirapikan ke format 62. Nomor yang sama dalam 30 hari (dan belum Diterima/Batal) **tidak dibuat ganda** — catatannya ditambahkan ke lead lama.
 Balasan: `{ "ok": true, "id": "D…", "duplikat": false }`. Lead muncul di menu **Pendaftaran (PSB)** dengan status *Baru*.
+
+### Formulir pendaftaran online (n8n.pilarmas.online/webhook/form/hdjunior)
+Workflow n8n **HDJ · Form Pendaftaran Online** mengirim setiap pendaftar ke alamat yang sama dengan field tambahan (semua opsional):
+
+| field | isi |
+|---|---|
+| `kode` | kode pendaftaran dari formulir (mis. `HDJ-261202-2222-1830`) — satu kode = satu pendaftar; kirim ulang tidak membuat data ganda, kakak-adik dengan WA sama tetap terpisah |
+| `panggilan`, `jk` (`L`/`P`/`Laki-laki`/`Perempuan`), `tglLahir` (`YYYY-MM-DD`), `usia`, `sekolah` | data anak |
+| `waktuBelajar`, `kemampuan`, `tujuan`, `ukuranBaju` | pilihan belajar & ukuran kaos/rompi |
+| `alamat` (domisili), `tahuDari`, `kelayakan` (hasil cek usia 4–6 th) | data orang tua & catatan admin |
+
+Di menu **Pendaftaran (PSB)** pendaftar formulir bertanda 🌐 kode, tombol **Detail** menampilkan semua isian, dan saat **Terima** data jenis kelamin, tanggal lahir, sekolah, dan domisili ikut masuk ke Data Siswa.
 
 ## 3. Ringkasan harian (laporan jam 21.00 & KPI)
 `GET /api/integrasi/ringkasan?tanggal=YYYY-MM-DD` (hak `ringkasan`, tanggal opsional = hari ini WIB)
