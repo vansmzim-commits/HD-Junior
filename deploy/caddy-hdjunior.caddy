@@ -1,7 +1,7 @@
 # Untuk server yang memakai Caddy (bukan Nginx). Tambahkan ke /etc/caddy/Caddyfile,
 # lalu: caddy validate --config /etc/caddy/Caddyfile && systemctl reload caddy
 # Caddy otomatis mengurus sertifikat HTTPS. Ganti port bila APP_PORT di .env bukan 3300.
-hdjunior.pilarmas.online {
+hdjunior.online {
 	encode gzip
 	request_body {
 		max_size 10MB
@@ -9,4 +9,8 @@ hdjunior.pilarmas.online {
 	reverse_proxy 127.0.0.1:3300 {
 		header_up X-Real-IP {remote_host}
 	}
+}
+
+www.hdjunior.online {
+	redir https://hdjunior.online{uri} permanent
 }
