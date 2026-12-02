@@ -18,12 +18,13 @@ function defaultDB(){
   return {
     version: 1,
     settings: {
-      nama: "HD Junior English Course",
-      alamat: "Sukabumi, Jawa Barat",
-      telepon: "6281234567890",
+      nama: "HD Junior",
+      tagline: "Teman Belajar, Bertumbuh dan Berkarakter",
+      alamat: "Area Kolam Renang Pilar Mas",
+      telepon: "6285721122647",
       pins: { manajemen:"Junior2025" }
     },
-    levels: [],
+    levels: ["BIMBA HD Junior (4–6 Tahun)"],
     jenisKelas: [],
     // Dua founder bawaan (ID tetap dipakai modul Management Fee & Profit Sharing).
     tutor: [
@@ -160,7 +161,7 @@ function mergeLegacyFinance(db, f){
 function getTutorIn(db,id){ return db.tutor.find(t=>t.id===id); }
 function nextNISIn(db){
   const nums = db.siswa.map(s=>parseInt((s.nis||"").split("-")[1]||0)).filter(n=>!isNaN(n));
-  return "HDS-" + ((nums.length?Math.max(...nums):2600)+1);
+  return "HDJ-" + ((nums.length?Math.max(...nums):2600)+1);
 }
 
 // ---------- STATE & HELPERS ----------
@@ -1096,7 +1097,7 @@ function mergeCourseBackup(db, src){
       idMap[s.id]=ex.id;
       // Lengkapi data akademik yang kosong (siswa hasil migrasi Finance belum punya NIS asli, ortu, dll.)
       ["ortu","hp","level","pinSiswa","pinOrtu","tglDaftar"].forEach(k=>{ if(!ex[k] && s[k]) ex[k]=s[k]; });
-      if(s.nis && !db.siswa.some(x=>x!==ex && x.nis===s.nis) && /^HDS-/.test(s.nis)) ex.nis = ex.nis||s.nis;
+      if(s.nis && !db.siswa.some(x=>x!==ex && x.nis===s.nis) && /^HD[SJ]-/.test(s.nis)) ex.nis = ex.nis||s.nis;
     } else {
       if(db.siswa.some(x=>x.nis===s.nis)) s.nis = nextNISIn(db);
       db.siswa.push(s); res.siswa++;
@@ -1470,7 +1471,7 @@ function terimaPendaftar(id){
       <div class="field"><label>SPP per Bulan (Rp)</label><input id="f_spp" type="number" min="0" value="${DB.fin.settings.spp}"></div>
     </div>
     <div class="row">
-      <div class="field"><label>Biaya pendaftaran diterima (Rp, opsional)</label><input id="f_daftar" type="number" min="0" value="0"></div>
+      <div class="field"><label>Biaya administrasi diterima (Rp, sekali di awal; isi 0 jika belum bayar)</label><input id="f_daftar" type="number" min="0" value="350000"></div>
       <div class="field"><label>Metode</label><select id="f_metode"><option>Transfer</option><option>Tunai</option><option>QRIS</option></select></div>
     </div>
     <p style="font-size:12px;color:var(--muted);margin:-4px 0 6px">Jika diisi, otomatis tercatat di Pemasukan sebagai <b>Pendaftaran</b> (status paket kaos + modul: belum selesai).</p>

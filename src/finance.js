@@ -203,7 +203,7 @@ const setOpeningBalance = document.getElementById('setOpeningBalance');
 // disimpan di DB.fin. Jadi data siswa/tutor cukup diinput sekali.
 // ================================================================
 const FIN_DEFAULT_SETTINGS = {
-  spp:185000, founderFee:65000, regularFee:60000,
+  spp:250000, founderFee:65000, regularFee:60000,
   hannyShare:50, opex:15, growth:10, mgmt:5, mgmtHannyShare:50, openingBalance:0
 };
 let state = {teachers:[],students:[],payments:[],expenses:[],settings:{...FIN_DEFAULT_SETTINGS}};
@@ -773,7 +773,7 @@ function deletePayment(id){if(confirm('Hapus transaksi pembayaran ini?')){state.
 
 function receiptNumber(studentId, month){
   const clean=(studentId||'').replace(/[^a-z0-9]/gi,'').slice(-5).toUpperCase();
-  return `HDS-${(month||'').replace('-','')}-${clean||'00000'}`;
+  return `HDJ-${(month||'').replace('-','')}-${clean||'00000'}`;
 }
 
 function generateReceipt(studentId, month){
@@ -793,21 +793,21 @@ function generateReceipt(studentId, month){
   if(!win)return alert('Browser memblokir jendela bukti pembayaran. Izinkan pop-up untuk aplikasi ini.');
   win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${receipt}</title>
   <style>
-  *{box-sizing:border-box} body{font-family:Arial,Helvetica,sans-serif;margin:0;background:#eef3f8;color:#10233f}
+  *{box-sizing:border-box} body{font-family:Arial,Helvetica,sans-serif;margin:0;background:#eef3f8;color:#0B2D6B}
   .wrap{max-width:700px;margin:28px auto;background:#fff;padding:34px 40px;border:1px solid #cfdae6;border-radius:14px}
-  .head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;border-bottom:2px solid #163a63;padding-bottom:18px}
-  .logo{width:126px;height:auto} h1{font-size:20px;margin:0 0 5px;color:#0d2745} .muted{font-size:12px;color:#66758a}
+  .head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;border-bottom:2px solid #143C85;padding-bottom:18px}
+  .logo{width:126px;height:auto} h1{font-size:20px;margin:0 0 5px;color:#0B2D6B} .muted{font-size:12px;color:#66758a}
   .receipt-no{text-align:right;font-size:12px;line-height:1.6} .title{text-align:center;font-weight:700;font-size:18px;margin:26px 0 20px}
   table{width:100%;border-collapse:collapse} td{padding:9px 5px;border-bottom:1px solid #dde5ee;font-size:14px} td:first-child{width:38%;color:#52657b}
-  .amount{font-size:19px;font-weight:700;color:#0d2745} .status{display:inline-block;border:1px solid #276749;color:#276749;border-radius:999px;padding:4px 10px;font-size:12px}
+  .amount{font-size:19px;font-weight:700;color:#0B2D6B} .status{display:inline-block;border:1px solid #276749;color:#276749;border-radius:999px;padding:4px 10px;font-size:12px}
   .foot{margin-top:28px;padding-top:16px;border-top:1px solid #dde5ee;font-size:11px;color:#66758a;line-height:1.6}
   .actions{max-width:700px;margin:0 auto 24px;display:flex;gap:8px;justify-content:flex-end}
-  button{border:0;background:#163a63;color:#fff;padding:10px 15px;border-radius:8px;cursor:pointer}
+  button{border:0;background:#143C85;color:#fff;padding:10px 15px;border-radius:8px;cursor:pointer}
   @media print{body{background:#fff} .wrap{margin:0;border:0;border-radius:0;max-width:none} .actions{display:none}}
   </style></head><body>
   <div class="wrap">
     <div class="head">
-      <div><img class="logo" src="${HDJUNIOR_LOGO}" alt="HD Junior Course"></div>
+      <div><img class="logo" src="${HDJUNIOR_LOGO}" alt="HD Junior"></div>
       <div class="receipt-no"><b>No. Bukti</b><br>${receipt}<br><span class="status">LUNAS</span></div>
     </div>
     <div class="title">BUKTI PEMBAYARAN SPP</div>
@@ -822,7 +822,7 @@ function generateReceipt(studentId, month){
       <tr><td>Catatan</td><td>${esc(notes||'-')}</td></tr>
     </table>
     <div class="foot">
-      Bukti pembayaran ini dibuat melalui HD Junior Finance dan merupakan catatan pembayaran SPP HD Junior Course.
+      Bukti pembayaran ini dibuat melalui HD Junior Finance dan merupakan catatan pembayaran SPP HD Junior.
       Simpan bukti ini untuk arsip pembayaran.
     </div>
   </div>
@@ -835,12 +835,12 @@ function generateGeneralReceipt(paymentId){
   const p=state.payments.find(x=>x.id===paymentId);if(!p)return alert('Data pemasukan tidak ditemukan.');
   const st=state.students.find(x=>x.id===p.studentId);
   const type=paymentType(p);
-  const receipt='HDS-'+p.date.replaceAll('-','')+'-'+p.id.slice(-5).toUpperCase();
+  const receipt='HDJ-'+p.date.replaceAll('-','')+'-'+p.id.slice(-5).toUpperCase();
   const win=window.open('','_blank','width=760,height=900');
   if(!win)return alert('Browser memblokir jendela bukti pembayaran. Izinkan pop-up untuk aplikasi ini.');
   win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${receipt}</title><style>
-  *{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;margin:0;background:#eef3f8;color:#10233f}.wrap{max-width:700px;margin:28px auto;background:#fff;padding:34px 40px;border:1px solid #cfdae6;border-radius:14px}.head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;border-bottom:2px solid #163a63;padding-bottom:18px}.logo{width:126px;height:auto}.receipt-no{text-align:right;font-size:12px;line-height:1.6}.title{text-align:center;font-weight:700;font-size:18px;margin:26px 0 20px}table{width:100%;border-collapse:collapse}td{padding:9px 5px;border-bottom:1px solid #dde5ee;font-size:14px}td:first-child{width:38%;color:#52657b}.amount{font-size:19px;font-weight:700;color:#0d2745}.status{display:inline-block;border:1px solid #276749;color:#276749;border-radius:999px;padding:4px 10px;font-size:12px}.foot{margin-top:28px;padding-top:16px;border-top:1px solid #dde5ee;font-size:11px;color:#66758a;line-height:1.6}.actions{max-width:700px;margin:0 auto 24px;display:flex;gap:8px;justify-content:flex-end}button{border:0;background:#163a63;color:#fff;padding:10px 15px;border-radius:8px;cursor:pointer}@media print{body{background:#fff}.wrap{margin:0;border:0;border-radius:0;max-width:none}.actions{display:none}}
-  </style></head><body><div class="wrap"><div class="head"><img class="logo" src="${HDJUNIOR_LOGO}" alt="HD Junior Course"><div class="receipt-no"><b>No. Bukti</b><br>${receipt}<br><span class="status">DITERIMA</span></div></div><div class="title">BUKTI PEMBAYARAN</div><table>
+  *{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;margin:0;background:#eef3f8;color:#0B2D6B}.wrap{max-width:700px;margin:28px auto;background:#fff;padding:34px 40px;border:1px solid #cfdae6;border-radius:14px}.head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;border-bottom:2px solid #143C85;padding-bottom:18px}.logo{width:126px;height:auto}.receipt-no{text-align:right;font-size:12px;line-height:1.6}.title{text-align:center;font-weight:700;font-size:18px;margin:26px 0 20px}table{width:100%;border-collapse:collapse}td{padding:9px 5px;border-bottom:1px solid #dde5ee;font-size:14px}td:first-child{width:38%;color:#52657b}.amount{font-size:19px;font-weight:700;color:#0B2D6B}.status{display:inline-block;border:1px solid #276749;color:#276749;border-radius:999px;padding:4px 10px;font-size:12px}.foot{margin-top:28px;padding-top:16px;border-top:1px solid #dde5ee;font-size:11px;color:#66758a;line-height:1.6}.actions{max-width:700px;margin:0 auto 24px;display:flex;gap:8px;justify-content:flex-end}button{border:0;background:#143C85;color:#fff;padding:10px 15px;border-radius:8px;cursor:pointer}@media print{body{background:#fff}.wrap{margin:0;border:0;border-radius:0;max-width:none}.actions{display:none}}
+  </style></head><body><div class="wrap"><div class="head"><img class="logo" src="${HDJUNIOR_LOGO}" alt="HD Junior"><div class="receipt-no"><b>No. Bukti</b><br>${receipt}<br><span class="status">DITERIMA</span></div></div><div class="title">BUKTI PEMBAYARAN</div><table>
   <tr><td>Jenis Pembayaran</td><td><b>${esc(paymentTypeLabel(type))}</b></td></tr>
   <tr><td>Nama Siswa / Sumber</td><td>${esc(st?.name||p.title||'-')}</td></tr>
   <tr><td>Kelas / Grup</td><td>${esc(st?.className||'-')}</td></tr>
@@ -849,7 +849,7 @@ function generateGeneralReceipt(paymentId){
   <tr><td>Metode Pembayaran</td><td>${esc(p.method||'-')}</td></tr>
   <tr><td>Total Dibayar</td><td class="amount">${idr(p.amount)}</td></tr>
   <tr><td>Catatan</td><td>${esc(p.note||'-')}</td></tr>
-  </table><div class="foot">Bukti pembayaran ini dibuat melalui HD Junior Finance dan merupakan catatan penerimaan HD Junior Course.</div></div><div class="actions"><button onclick="window.print()">Cetak / Simpan PDF</button></div></body></html>`);
+  </table><div class="foot">Bukti pembayaran ini dibuat melalui HD Junior Finance dan merupakan catatan penerimaan HD Junior.</div></div><div class="actions"><button onclick="window.print()">Cetak / Simpan PDF</button></div></body></html>`);
   win.document.close();
 }
 // Filter bulan transaksi, diisi dari tombol "lihat" Kas Masuk di dashboard.
@@ -1496,29 +1496,29 @@ function generateMonthlyReport(){
     html,body{margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;color:#111;background:#eef3f8}
     body{font-size:10.5pt;line-height:1.35}
     .report{width:190mm;max-width:calc(100% - 20px);margin:18px auto;background:#fff;padding:12mm;border:1px solid #d9e1ea}
-    .header{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;border-bottom:2px solid #163a63;padding-bottom:10px;margin-bottom:14px}
+    .header{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;border-bottom:2px solid #143C85;padding-bottom:10px;margin-bottom:14px}
     .logo{width:30mm;height:auto;object-fit:contain}
-    h1{font-size:17pt;margin:0 0 4px;color:#0d2745}
+    h1{font-size:17pt;margin:0 0 4px;color:#0B2D6B}
     .period{font-size:11pt;font-weight:700}
     .meta{text-align:right;font-size:9pt;color:#64748b;max-width:72mm}
-    h2{font-size:12pt;color:#0d2745;margin:0 0 7px}
+    h2{font-size:12pt;color:#0B2D6B;margin:0 0 7px}
     .rsection{margin:0 0 13px;break-inside:auto;page-break-inside:auto}
     .keep{break-inside:avoid;page-break-inside:avoid}
     .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:9px}
     .kpis>div{border:1px solid #d9e1ea;padding:8px;border-radius:5px;min-width:0}
     .kpis span{display:block;font-size:8.5pt;color:#64748b;margin-bottom:4px}
-    .kpis b{font-size:11pt;color:#0d2745;overflow-wrap:anywhere}
+    .kpis b{font-size:11pt;color:#0B2D6B;overflow-wrap:anywhere}
     .rtable{width:100%;border-collapse:collapse;table-layout:fixed;margin:0 0 4px}
     .rtable thead{display:table-header-group}
     .rtable tr{break-inside:avoid;page-break-inside:avoid}
     .rtable th,.rtable td{border:1px solid #bfc9d5;padding:5px 5.5px;text-align:left;vertical-align:top;overflow-wrap:anywhere;word-break:normal;white-space:normal}
-    .rtable th{background:#eef3f8;color:#0d2745;font-size:8.8pt}
+    .rtable th{background:#eef3f8;color:#0B2D6B;font-size:8.8pt}
     .rtable td{font-size:8.8pt}
     .muted{color:#64748b;text-align:center}
     .smallnote{font-size:8.5pt;color:#64748b;margin:5px 0 0}
     .footer-note{margin-top:12px;padding-top:7px;border-top:1px solid #d9e1ea;font-size:8pt;color:#64748b}
     .actions{width:190mm;max-width:calc(100% - 20px);margin:0 auto 25px;display:flex;justify-content:flex-end;gap:8px}
-    button{border:0;background:#163a63;color:#fff;padding:10px 15px;border-radius:7px;cursor:pointer}
+    button{border:0;background:#143C85;color:#fff;padding:10px 15px;border-radius:7px;cursor:pointer}
     @media print{
       html,body{background:#fff}
       .report{width:auto;max-width:none;margin:0;padding:0;border:0}
@@ -1530,7 +1530,7 @@ function generateMonthlyReport(){
   </style></head><body>
     <div class="report">
       <div class="header">
-        <div><img class="logo" src="${HDJUNIOR_LOGO}" alt="HD Junior Course"></div>
+        <div><img class="logo" src="${HDJUNIOR_LOGO}" alt="HD Junior"></div>
         <div class="meta">
           <h1>Laporan Keuangan Bulanan</h1>
           <div class="period">${esc(monthLabelID(m))}</div>

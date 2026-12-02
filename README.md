@@ -1,9 +1,24 @@
 # HD Junior — Sistem Kursus & Keuangan
 
-Aplikasi satu file untuk lembaga kursus bahasa Inggris **HD Junior**. Ini adalah gabungan dari dua aplikasi lama:
+Aplikasi satu file untuk **Kelas BIMBA HD Junior** (Pilar Mas Group), program belajar anak usia dini 4–6 tahun. Tagline: *Teman Belajar, Bertumbuh dan Berkarakter*. Aplikasi ini disalin dari sistem HD Star, lalu diganti brandingnya. Isinya:
 
-- **HD Junior Course**: login per peran, data siswa, tutor, kelas & jadwal, presensi, nilai & rapor, sertifikat, tugas, materi, PSB, dan pengumuman.
-- **HD Junior Finance**: pemasukan, pengeluaran, waterfall dana, fee mengajar, management fee, profit sharing, dan laporan bulanan.
+- **Akademik**: login per peran, data siswa, tutor, kelas & jadwal, presensi, nilai & rapor, sertifikat, tugas, materi, PSB, dan pengumuman.
+- **Keuangan**: pemasukan, pengeluaran, waterfall dana, fee mengajar, management fee, profit sharing, dan laporan bulanan.
+
+## Identitas & pengaturan bawaan
+
+| Hal | Nilai |
+|---|---|
+| Logo | Logo resmi HD Junior (`src/logo.datauri`), ditaruh di bidang putih tanpa diubah bentuk/warnanya |
+| Warna | Navy `#0B2D6B`, Kuning `#FFC700`, Putih `#FFFFFF` |
+| Font | Baloo 2 (judul), Nunito (isi) |
+| Program/level awal | BIMBA HD Junior (4–6 Tahun) |
+| SPP bawaan | Rp250.000/bulan (harga promo) |
+| Biaya administrasi di form PSB | Rp350.000 (sekali di awal) |
+| Kontak & lokasi | Fiska 0857-2112-2647 · Area Kolam Renang Pilar Mas |
+| Awalan NIS & kwitansi | `HDJ-` |
+
+Semua nilai di atas bisa diubah lewat aplikasi (Pengaturan, Kelas & Jadwal, Pengaturan Keuangan).
 
 ## Cara pakai
 

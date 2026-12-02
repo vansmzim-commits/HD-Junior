@@ -10,7 +10,7 @@ Sumber ada di folder src/:
   finance_sections.html tampilan halaman-halaman keuangan
   course.js             logika akademik, login, navigasi, penyimpanan, migrasi
   finance.js            logika keuangan (waterfall, fee, profit sharing, laporan)
-  logo.datauri          logo HD Junior (base64)
+  logo.datauri          logo resmi HD Junior (base64, JPEG)
 """
 from pathlib import Path
 
@@ -32,7 +32,7 @@ def build() -> Path:
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HD Junior — Sistem Kursus &amp; Keuangan</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 {read("app.css")}
 </style>
