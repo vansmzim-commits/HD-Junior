@@ -1,6 +1,56 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#FCFAF6">
+<title>HD Star — Sistem Kursus &amp; Keuangan</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="preload" href="/fonts/PlusJakartaSans.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="/app.fc968924c4.css">
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-brand" style="display:flex;flex-direction:column;align-items:center;justify-content:center">
+      <div class="logo-chip"><img class="logo-img" alt="HD Star Course" style="height:150px"></div>
+      <div class="login-hello"><b>Selamat datang kembali! 👋</b><span>Ruang belajar &amp; kas HD Star English Course</span></div>
+      <div class="login-badges"><span>📚 Akademik</span><span>💰 Keuangan</span><span>✨ Asisten AI</span></div>
+    </div>
+    <div class="login-form" id="authBox"><p>Memuat…</p></div>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="app">
+  <div class="mob-top">
+    <div class="brand"><span class="logo-chip"><img class="logo-img" alt="HD Star Course"></span></div>
+    <button class="btn btn-sm" style="background:rgba(255,255,255,.14);color:#fff" data-on-click="logout()">Keluar</button>
+  </div>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="sb-brand" style="flex-direction:column;align-items:flex-start;gap:8px;display:flex"><span class="logo-chip"><img class="logo-img" alt="HD Star Course"></span><small>Kursus &amp; Keuangan</small></div>
+      <nav id="navMenu"></nav>
+      <div class="sb-user">
+        <b id="userName">—</b><small id="userRole">—</small>
+        <button class="btn btn-sm btn-block" style="background:rgba(255,255,255,.14);color:#fff" data-on-click="logout()">Keluar</button>
+      </div>
+    </aside>
+    <main class="main">
+      <div class="topbar">
+        <div><h2 id="pageTitle">Dashboard</h2><p id="pageDesc"></p></div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="top-chip no-print" id="todayChip"></span><span id="syncChip" class="pill ok no-print" style="font-size:11px">✓ Tersimpan</span><div class="top-actions" id="topActions"></div></div>
+      </div>
+      <div id="pageContent"></div>
+      <div id="finRoot">
+<div id="finLockBanner" class="lock-banner" style="display:none"></div>
 <div class="card fin-period no-print">
   <div><b>Periode keuangan</b><div class="note">Semua angka di halaman keuangan mengikuti bulan ini.</div></div>
-  <input type="month" id="reportMonth" onchange="renderAll()">
+  <input type="month" id="reportMonth" data-on-change="renderAll()">
 </div>
     <section id="dashboard" class="section">
       <div class="grid">
@@ -8,27 +58,28 @@
         <div class="card metric"><div class="label">Pendapatan Periode Bulan Ini</div><div class="value" id="mIncome">Rp0</div><div class="sub" id="mIncomeBreakdown">SPP tagihan Rp0 • Pendaftaran Rp0 • Modul Tambahan Rp0</div></div>
         <div class="card metric"><div class="label">Belum Bayar SPP</div><div class="value" id="mUnpaid">0</div><div class="sub" id="mReceivable">Piutang Rp0</div><div class="sub" id="mCollection">0% collection rate SPP</div></div>
         <div class="card metric"><div class="label">Pengeluaran Bulan Ini</div><div class="value" id="mExpense">Rp0</div><div class="sub">berdasarkan Periode terkait pada transaksi pengeluaran</div></div>
-        <div class="card metric"><div class="label">Saldo Kas HD Junior</div><div class="value" id="mCashBalance">Rp0</div><div class="sub" id="mCashStatus">Saldo setelah seluruh pengeluaran tercatat</div></div>
+        <div class="card metric"><div class="label">Saldo Kas HD Star</div><div class="value" id="mCashBalance">Rp0</div><div class="sub" id="mCashStatus">Saldo setelah seluruh pengeluaran tercatat</div></div>
         <div class="card metric"><div class="label">Total Hak Founder Bulan Ini</div><div class="value" id="mFounderDue">Rp0</div><div class="sub" id="mFounderSafe">Aman dibayar sekarang Rp0</div></div>
       </div>
 
       <div class="card" style="margin-top:16px">
-        <h2>Status Dana HD Junior</h2>
-        <p class="note">Alokasi di bawah adalah <b>saldo dana virtual</b>: uang tidak otomatis dipindahkan ke rekening terpisah. SPP memakai waterfall otomatis: <b>Teaching Fee → Operasional → Growth → Management Fee → Profit Sharing</b>. Jika SPP belum cukup membayar Teaching Fee, kekurangannya boleh ditopang dari akumulasi Dana Operasional; SPP tunggakan yang masuk kemudian otomatis memulihkan kebutuhan talangan tersebut terlebih dahulu. Pendaftaran dan Modul Tambahan memakai perhitungan transparan: <b>uang masuk awal − biaya langsung = sisa bersih/margin</b>. Margin baru masuk Profit Sharing setelah kewajiban barang selesai. <b>Profit Sharing tidak pernah mengambil Dana Operasional</b>. Saldo Operasional Bawaan bukan pendapatan dan masuk 100% ke Dana Operasional.</p>
+        <h2>Status Dana HD Star</h2>
+        <p class="note">Alokasi di bawah adalah <b>saldo pelacakan</b>, bukan rekening terpisah — semua uang tetap di satu kas utama. SPP mengalir: <b>Teaching Fee → Dana Usaha (acuan % SPP) → Management Fee → Profit Sharing</b>. <b>Dana Usaha</b> adalah satu kolam untuk Operasional, Growth, Aset/Investasi &amp; kebutuhan usaha lain yang disetujui; porsinya acuan, bukan kuota. Belanja di atas porsi ditutup dari kas utama dengan persetujuan dan <b>tidak memotong Profit Sharing</b> periode berjalan. Teaching Fee selalu dihitung <b>penuh</b>; kekurangan SPP ditalangi Dana Usaha lalu kas utama, dan SPP tunggakan yang masuk kemudian lebih dulu memulihkan talangan itu. Safety Floor hanya memberi peringatan. Saldo Operasional Bawaan masuk ke Dana Usaha.</p>
         <div class="summary-list">
           <div><b>Saldo kas tercatat</b></div><div id="cashBalance"><b>Rp0</b></div>
           <div>Kas pendapatan usaha masuk sepanjang periode</div><div id="cashIncomeAll">Rp0</div>
           <div>Saldo operasional bawaan masuk</div><div id="cashOperationalCarryoverAll">Rp0</div>
           <div>Total pengeluaran tercatat</div><div id="cashExpenseAll">Rp0</div>
           <div>Teaching Fee periode dipilih</div><div id="fundTeachingDue">Rp0</div>
-          <div>Talangan Operasional untuk Teaching Fee</div><div id="fundTeachingAdvance">Rp0</div>
-          <div>Teaching Fee belum terdanai</div><div id="fundTeachingUnfunded">Rp0</div>
-          <div>Saldo Operasional setelah talangan fee</div><div id="fundOpexBalance">Rp0</div>
-          <div>Saldo Growth tersisa</div><div id="fundGrowthBalance">Rp0</div>
+          <div>Talangan Teaching Fee dari Dana Usaha</div><div id="fundTeachingAdvance">Rp0</div>
+          <div>Talangan Teaching Fee dari kas utama</div><div id="fundTeachingUnfunded">Rp0</div>
+          <div><b>Saldo Dana Usaha</b> (Operasional · Growth · Aset)</div><div id="fundOpexBalance">Rp0</div>
+          <div>Safety Floor / Cadangan Sehat</div><div id="fundGrowthBalance">Rp0</div>
           <div>Saldo Management Fee</div><div id="fundMgmtBalance">Rp0</div>
           <div>Profit siap secara perhitungan</div><div id="fundProfitBalance">Rp0</div>
           <div><b>Profit Sharing aman dibayar mulai tanggal 28</b></div><div id="fundProfitSafe"><b>Rp0</b></div>
         </div>
+        <div class="form-actions"><button data-on-click="formRekonsiliasi()">🔍 Cocokkan dengan saldo riil (rekonsiliasi)</button></div>
       </div>
 
       <div class="two" style="margin-top:16px">
@@ -88,21 +139,21 @@
         <h2>Input Pemasukan</h2>
         <p class="note">Catat semua uang masuk di sini. <b>SPP mengikuti Bulan SPP</b>, bukan bulan tanggal pembayaran, sehingga pembayaran telat tetap melunasi periode asal. Pendaftaran dan Modul Tambahan menjadi pendapatan usaha. Aplikasi menampilkan uang masuk awal, biaya langsung, sisa bersih, dan laba yang masuk <b>Profit Siap Dibagikan</b>. Margin baru dibagikan setelah kewajiban barang dinyatakan Selesai. Saldo Operasional Bawaan masuk 100% ke Dana Operasional dan bukan pendapatan.</p>
         <div class="form-actions" id="incomeActions" style="margin:12px 0 16px">
-          <button class="primary" onclick="quickPayment()">+ Input Pemasukan</button>
-          <button onclick="printIncomeReport()">Cetak Pemasukan</button>
+          <button class="primary" data-on-click="quickPayment()">+ Input Pemasukan</button>
+          <button data-on-click="printIncomeReport()">Cetak Pemasukan</button>
         </div>
         <div class="form-grid">
-          <div><label>Jenis pemasukan</label><select id="pType" onchange="syncIncomeFormType()"><option value="SPP">SPP</option><option value="Pendaftaran">Pendaftaran</option><option value="Modul">Modul Tambahan</option><option value="Pemasukan Lainnya">Saldo Operasional Bawaan</option></select></div>
-          <div id="pStudentWrap"><label>Siswa / Terkait dengan</label><select id="pStudent" onchange="syncIncomeAmount()"></select></div>
+          <div><label class="req">Jenis pemasukan</label><select id="pType" data-on-change="syncIncomeFormType()"><option value="SPP">SPP</option><option value="Pendaftaran">Pendaftaran</option><option value="Modul">Modul Tambahan</option><option value="Pemasukan Lainnya">Saldo Operasional Bawaan</option></select></div>
+          <div id="pStudentWrap"><label>Siswa / Terkait dengan</label><select id="pStudent" data-on-change="syncIncomeAmount()"></select></div>
           <div id="pMonthWrap"><label>Bulan SPP</label><input type="month" id="pMonth"></div>
           <div id="pFulfilledWrap" style="display:none"><label>Status kewajiban barang</label><select id="pFulfilled"><option value="false">Belum selesai — profit ditahan</option><option value="true">Selesai — margin boleh dihitung</option></select></div>
-          <div><label>Nominal</label><input type="number" id="pAmount" value="250000"></div>
-          <div><label>Tanggal diterima</label><input type="date" id="pDate"></div>
+          <div><label class="req">Nominal</label><input type="number" id="pAmount" value="185000"></div>
+          <div><label class="req">Tanggal diterima</label><input type="date" id="pDate"></div>
           <div><label>Metode</label><select id="pMethod"><option>Transfer</option><option>Tunai</option><option>Lainnya</option></select></div>
           <div class="span2"><label>Keterangan / Nama pembayaran</label><input id="pTitle" placeholder="Contoh: Saldo operasional Agustus 2026"></div>
           <div class="span2"><label>Catatan</label><input id="pNote"></div>
         </div>
-        <div class="form-actions"><button class="primary" id="paymentSaveBtn" onclick="savePayment()">Simpan Pemasukan</button><button id="paymentCancelBtn" style="display:none" onclick="clearPaymentForm()">Batal Edit</button></div>
+        <div class="form-actions"><button class="primary" id="paymentSaveBtn" data-on-click="savePayment()">Simpan Pemasukan</button><button id="paymentCancelBtn" style="display:none" data-on-click="clearPaymentForm()">Batal Edit</button></div>
       </div>
 
       <div class="two" style="margin-top:16px">
@@ -130,8 +181,8 @@
       <div class="card">
         <h2>Input Pengeluaran</h2>
         <div class="form-grid">
-          <div><label>Tanggal</label><input type="date" id="eDate" onchange="syncExpensePeriodFromDate()"></div>
-          <div><label>Pos / Kategori</label><select id="eCategory" onchange="syncExpenseCategory()">
+          <div><label class="req">Tanggal</label><input type="date" id="eDate" data-on-change="syncExpensePeriodFromDate()"></div>
+          <div><label class="req">Pos / Kategori</label><select id="eCategory" data-on-change="syncExpenseCategory()">
             <option>Operasional</option>
             <option value="Paket Pendaftaran (Kaos & Modul)">Paket Pendaftaran (Kaos + Modul Awal)</option>
             <option value="Cetak Modul">Cetak Modul Tambahan</option>
@@ -139,17 +190,19 @@
             <option>Academic Development</option>
             <option>Student Activities</option>
             <option>System & Teacher Development</option>
+            <option value="Aset & Investasi">Aset & Investasi (barang tahan lama)</option>
             <option value="Teaching Fee">Teaching Fee (Pembayaran)</option>
             <option value="Management Fee">Management Fee (Pembayaran)</option>
             <option value="Profit Sharing">Profit Sharing Founder (Pembayaran)</option>
             <option>Lainnya</option>
           </select></div>
-          <div><label>Nominal</label><input type="number" id="eAmount"></div>
+          <div><label class="req">Nominal</label><input type="number" id="eAmount"></div>
           <div><label>Periode terkait</label><input type="month" id="ePeriod"><span class="note">Menentukan bulan yang menerima pengeluaran di Ringkasan & laporan. Otomatis mengikuti tanggal, tetapi boleh diubah untuk biaya yang terkait periode lain.</span></div>
           <div id="eRecipientWrap" style="display:none"><label>Penerima pembayaran</label><select id="eRecipient"></select><span class="note">Wajib dipilih untuk Teaching Fee, Management Fee, dan Profit Sharing.</span></div>
-          <div class="span2"><label>Keterangan</label><input id="eDesc" placeholder="Contoh: kaos + modul awal siswa baru / cetak Modul Tambahan"></div>
+          <div class="span2"><label class="req">Keterangan</label><input id="eDesc" placeholder="Contoh: kaos + modul awal siswa baru / cetak Modul Tambahan"></div>
+          <div class="span2"><div id="eCatHint" class="cat-hint"></div><div id="eCashImpact"></div></div>
         </div>
-        <div class="form-actions"><button class="primary" id="expenseSaveBtn" onclick="saveExpense()">Simpan Pengeluaran</button><button id="expenseCancelBtn" style="display:none" onclick="clearExpenseForm()">Batal Edit</button></div>
+        <div class="form-actions"><button class="primary" id="expenseSaveBtn" data-on-click="saveExpense()">Simpan Pengeluaran</button><button id="expenseCancelBtn" style="display:none" data-on-click="clearExpenseForm()">Batal Edit</button></div>
       </div>
       <div class="table-wrap" style="margin-top:16px"><table><thead><tr><th>Tanggal</th><th>Periode</th><th>Pos</th><th>Penerima</th><th>Keterangan</th><th>Nominal</th><th></th></tr></thead><tbody id="expenseRows"></tbody></table></div>
     </section>
@@ -192,7 +245,7 @@
             <h2 style="margin-bottom:4px">Management Fee Otomatis</h2>
             <div class="note">Dihitung hanya dari SPP yang menjadi hak periode. Saldo Operasional Bawaan, Pendaftaran, dan Modul Tambahan tidak menjadi dasar management fee. Pembagian Ms Hanny dan Ms Dhea mengikuti pengaturan, terpisah dari profit sharing.</div>
           </div>
-          <div style="min-width:190px"><label>Bulan perhitungan</label><input type="month" id="managementMonth" onchange="renderManagementFee()"></div>
+          <div style="min-width:190px"><label>Bulan perhitungan</label><input type="month" id="managementMonth" data-on-change="renderManagementFee()"></div>
         </div>
         <div class="table-wrap"><table><thead><tr><th>Penerima</th><th>Porsi</th><th>Hak Management Fee</th><th>Sudah Dibayar</th><th>Sisa</th></tr></thead><tbody id="managementFeeRows"></tbody></table></div>
         <div class="summary-list" style="margin-top:14px">
@@ -229,15 +282,12 @@
           <div>Dana Operasional diperhitungkan</div><div id="psOpex">Rp0</div>
           <div>Growth diperhitungkan</div><div id="psGrowth">Rp0</div>
           <div>Management fee potensial</div><div id="psMgmt">Rp0</div>
-          <div>Management fee Ms Hanny</div><div id="psMgmtHanny">Rp0</div>
-          <div>Management fee Ms Dhea</div><div id="psMgmtDhea">Rp0</div>
           <div>Pengeluaran lain</div><div id="psOther">Rp0</div>
           <div><b>Laba potensial</b></div><div id="psProfit"><b>Rp0</b></div>
           <div>Profit siap secara perhitungan</div><div id="psProfitReady">Rp0</div>
           <div>Profit tertahan</div><div id="psProfitHeld">Rp0</div>
-          <div>Profit siap Ms Hanny</div><div id="psHanny">Rp0</div>
-          <div>Profit siap Ms Dhea</div><div id="psDhea">Rp0</div>
         </div>
+        <div class="summary-list" id="psFounderSplit" style="margin-top:4px"></div>
       </div>
       <div class="card" style="margin-top:16px">
         <h2>Hak Founder Bulan Ini</h2>
@@ -271,14 +321,18 @@
           <div>Total profit eligible pada batch bulan ini</div><div id="closingEligibleProfit">Rp0</div>
           <div>Profit Sharing sudah dibayar pada batch ini</div><div id="closingPaidProfit">Rp0</div>
           <div><b>Profit Sharing aman dibayar mulai tanggal 28</b></div><div id="closingSafeProfit"><b>Rp0</b></div>
-          <div>Bagian Ms Hanny yang aman dibayar</div><div id="closingHannyProfit">Rp0</div>
-          <div>Bagian Ms Dhea yang aman dibayar</div><div id="closingDheaProfit">Rp0</div>
         </div>
+        <div class="summary-list" id="closingFounderSplit" style="margin-top:4px"></div>
         <div id="closingArrearsNote" class="note" style="margin-top:12px"></div>
       </div>
       <div class="card" style="margin-top:16px">
         <h2>Interpretasi</h2>
         <div id="profitAdvice" class="note"></div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h2>Jejak Talangan & Pemulihan Teaching Fee</h2>
+        <p class="note">Teaching Fee dibayar penuh. Bila SPP periode belum tertagih penuh saat closing, selisihnya ditalangi (Dana Usaha dulu, lalu kas utama). SPP tunggakan yang masuk kemudian <b>memulihkan talangan lebih dulu</b>; Profit Sharing periode yang sudah ditutup <b>tidak dibuka ulang</b> — tambahan profitnya tercatat sebagai tunggakan pada closing berikutnya.</p>
+        <div class="table-wrap"><table><thead><tr><th>Periode</th><th>Teaching Fee</th><th>SPP tertagih saat closing</th><th>Talangan saat closing</th><th>Tunggakan masuk kemudian</th><th>Sudah pulih</th><th>Talangan terbuka</th></tr></thead><tbody id="advanceLedgerRows"></tbody></table></div>
       </div>
     </section>
 
@@ -295,7 +349,7 @@
           </div>
           <div>
             <label>Template</label>
-            <select id="reportPreset" onchange="applyReportPreset()">
+            <select id="reportPreset" data-on-change="applyReportPreset()">
               <option value="standard">Template Standar Bulanan</option>
               <option value="detail">Template Lengkap + Transaksi</option>
               <option value="collection">Fokus SPP & Piutang</option>
@@ -324,13 +378,18 @@
         </div>
 
         <div class="form-actions">
-          <button class="primary" onclick="generateMonthlyReport()">Buat & Cetak Laporan</button>
-          <button onclick="selectAllReport(true)">Pilih Semua</button>
-          <button onclick="selectAllReport(false)">Kosongkan</button>
-          <button onclick="resetReportTemplate()">Kembali ke Default</button>
+          <button class="primary" data-on-click="generateMonthlyReport()">Buat & Cetak Laporan</button>
+          <button data-on-click="aiFinanceAnalysis()" class="ai-only">✨ Analisis AI</button>
+          <button data-on-click="selectAllReport(true)">Pilih Semua</button>
+          <button data-on-click="selectAllReport(false)">Kosongkan</button>
+          <button data-on-click="resetReportTemplate()">Kembali ke Default</button>
         </div>
       </div>
 
+      <div class="card ai-only" id="aiFinanceCard" style="margin-top:16px;display:none">
+        <h2>✨ Analisis AI</h2>
+        <div id="aiFinanceOut" class="ai-out"></div>
+      </div>
       <div class="two" style="margin-top:16px">
         <div class="card">
           <h2>Template Bawaan</h2>
@@ -348,15 +407,49 @@
         <h2>Pengaturan Keuangan</h2>
         <div class="form-grid">
           <div><label>SPP default</label><input type="number" id="setSpp"></div>
+          <div><label>Awal pembukuan (bulan pertama data resmi)</label><input type="month" id="setBookStart"><small style="display:block;color:var(--muted);font-size:12px;margin-top:4px">Bulan sebelumnya tidak ditagih &amp; tidak dilaporkan. Transaksi bertanggal lebih awal (mis. sisa saldo lama) dihitung masuk di bulan ini.</small></div>
           <div><label>Saldo awal kas umum</label><input type="number" id="setOpeningBalance" min="0" placeholder="0"></div>
           <div><label>Fee founder / siswa</label><input type="number" id="setFounderFee"></div>
           <div><label>Fee guru reguler / siswa</label><input type="number" id="setRegularFee"></div>
-          <div><label>Profit sharing Ms Hanny (%)</label><input type="number" id="setHannyShare"></div>
-          <div><label>Operasional target (%)</label><input type="number" id="setOpex"></div>
-          <div><label>Growth target (%)</label><input type="number" id="setGrowth"></div>
-          <div><label>Management fee otomatis (%)</label><input type="number" id="setMgmt"></div>
-          <div><label>Porsi management fee Ms Hanny (%)</label><input type="number" id="setMgmtHannyShare"></div>
         </div>
-        <div class="form-actions"><button class="primary" onclick="saveSettings()">Simpan Pengaturan</button></div>
+        <h2 style="margin-top:18px">Porsi dari SPP (per periode)</h2>
+        <div class="form-grid">
+          <div><label>Dana Usaha — acuan (% SPP)</label><input type="number" id="setBusiness" min="0" max="100" step="0.5"><span class="note">Satu kolam kas usaha untuk Operasional, Growth, Aset/Investasi &amp; kebutuhan lain yang disetujui. Bukan kuota belanja wajib; sisa tetap di kas utama.</span></div>
+          <div><label>Management Fee (% SPP)</label><input type="number" id="setMgmt" min="0" max="100" step="0.5"><span class="note">Dasar: tagihan SPP periode. Dibayar dari SPP tertagih setelah Teaching Fee &amp; Dana Usaha. Terpisah dari Teaching Fee.</span></div>
+          <div><label>Berlaku mulai bulan</label><input type="month" id="setRateFrom"><span class="note">Bulan sebelumnya tetap memakai porsi lama, jadi laporan &amp; profit bulan lalu tidak berubah.</span></div>
+        </div>
+        <div id="rateHistoryInfo" class="note" style="margin-top:6px"></div>
+        <h2 style="margin-top:18px">Pengaman Kas (peringatan saja)</h2>
+        <div class="form-grid">
+          <div><label>Safety Floor (Rp)</label><input type="number" id="setSafetyFloor" min="0"><span class="note">Rekomendasi: 3 × biaya wajib bulanan. Hanya memberi peringatan, tidak mengunci pembayaran.</span></div>
+          <div><label>Healthy Reserve / Cadangan Sehat (Rp)</label><input type="number" id="setHealthyReserve" min="0"><span class="note">Rekomendasi: 6 × biaya wajib bulanan.</span></div>
+          <div><label>Ambang persetujuan bersama (Rp)</label><input type="number" id="setApprovalThreshold" min="0"><span class="note">Belanja usaha / aset ≥ nilai ini perlu disetujui pimpinan lain (usulan: Rp500.000).</span></div>
+        </div>
+        <div class="form-actions"><button class="primary" data-on-click="saveSettings()">Simpan Pengaturan</button><button data-on-click="auditSafetyFloor()">🔎 Audit biaya wajib dari data</button></div>
+        <div id="floorAudit" style="margin-top:12px"></div>
       </div>
-    </section>
+          <div class="card" style="margin-top:16px">
+        <h2>Founder &amp; Porsi Pembagian</h2>
+        <p class="note">Founder menerima Management Fee dan Profit Sharing sesuai porsi di bawah (masing-masing total harus 100%). Perubahan porsi berlaku mulai bulan yang dipilih — laporan bulan sebelumnya tetap memakai porsi lama.</p>
+        <div class="table-wrap"><table><thead><tr><th>Founder (tutor)</th><th>Porsi Profit Sharing (%)</th><th>Porsi Management Fee (%)</th><th></th></tr></thead><tbody id="founderRows"></tbody></table></div>
+        <div class="form-actions"><button data-on-click="addFounderRow()">+ Tambah Founder</button></div>
+        <div class="form-grid" style="margin-top:12px">
+          <div><label>Berlaku mulai bulan</label><input type="month" id="founderFrom"></div>
+        </div>
+        <div class="form-actions"><button class="primary" data-on-click="saveFounders()">Simpan Porsi Founder</button></div>
+        <div id="founderHistory" class="note" style="margin-top:10px"></div>
+      </div>
+</section>
+
+      </div>
+    </main>
+  </div>
+  <nav class="mob-nav" id="mobNav"></nav>
+</div>
+
+<div class="modal-bg" id="modalBg"><div class="modal" id="modalBox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="/app.fa78e9efca.js" defer></script>
+</body>
+</html>

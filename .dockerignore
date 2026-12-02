@@ -1,0 +1,8 @@
+.git
+.env
+*.env
+arsip
+tools
+docs
+node_modules
+backups

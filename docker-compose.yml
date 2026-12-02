@@ -1,0 +1,95 @@
+# HD Star — jalankan di VPS: docker compose up -d --build
+# Semua rahasia ada di file .env (dibuat oleh scripts/install.sh). Jangan commit .env.
+name: hdstar
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_SUPER_PASSWORD:?isi DB_SUPER_PASSWORD di .env}
+      DB_OWNER_PASSWORD: ${DB_OWNER_PASSWORD:?isi DB_OWNER_PASSWORD di .env}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:?isi DB_APP_PASSWORD di .env}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+      - ./deploy/initdb:/docker-entrypoint-initdb.d:ro
+    # Database TIDAK dibuka ke internet / host: hanya bisa diakses container di jaringan internal.
+    networks: [internal]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d hdstar"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    security_opt: ["no-new-privileges:true"]
+    shm_size: 128mb
+
+  migrate:
+    build: .
+    command: ["node", "src/migrate-cli.js"]
+    environment:
+      MIGRATION_DATABASE_URL: postgres://hdstar_owner:${DB_OWNER_PASSWORD}@db:5432/hdstar
+      DATABASE_URL: postgres://hdstar_app:${DB_APP_PASSWORD}@db:5432/hdstar
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [internal]
+    restart: "no"
+    security_opt: ["no-new-privileges:true"]
+
+  app:
+    build: .
+    restart: unless-stopped
+    # Hanya variabel yang dibutuhkan app yang diteruskan (password pemilik DB tidak ikut).
+    environment:
+      DATABASE_URL: postgres://hdstar_app:${DB_APP_PASSWORD}@db:5432/hdstar
+      PUBLIC_URL: ${PUBLIC_URL:?isi PUBLIC_URL di .env}
+      SETUP_TOKEN: ${SETUP_TOKEN:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      SMTP_FROM_NAME: ${SMTP_FROM_NAME:-HD Star English Course}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-claude-sonnet-5-5}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      N8N_WEBHOOK_URL: ${N8N_WEBHOOK_URL:-}
+      N8N_WEBHOOK_SECRET: ${N8N_WEBHOOK_SECRET:-}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-anthropic/claude-sonnet-5}
+      AI_DAILY_LIMIT: ${AI_DAILY_LIMIT:-60}
+      WA_PROVIDER: ${WA_PROVIDER:-}
+      WA_TOKEN: ${WA_TOKEN:-}
+      WA_BASE_URL: ${WA_BASE_URL:-https://api.fonnte.com}
+      REQUIRE_2FA: ${REQUIRE_2FA:-true}
+      UPLOAD_DIR: /data/uploads
+      SKIP_MIGRATIONS: "true"
+      HOST: 0.0.0.0
+      PORT: "3300"
+      COOKIE_SECURE: "true"
+      TRUST_PROXY: "true"
+    depends_on:
+      db: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+    # Hanya bisa diakses dari VPS itu sendiri (Nginx). Jangan ubah ke 0.0.0.0.
+    ports:
+      - "127.0.0.1:${APP_PORT:-3300}:3300"
+    networks: [internal, egress]
+    read_only: true
+    tmpfs: [/tmp]
+    volumes:
+      - uploads:/data/uploads
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    deploy:
+      resources:
+        limits: { memory: 512M }
+
+networks:
+  internal:
+    internal: true   # tanpa akses internet
+  egress: {}         # app perlu internet untuk Gmail SMTP & Claude API
+
+volumes:
+  dbdata:
+  uploads:

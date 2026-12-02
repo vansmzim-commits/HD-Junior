@@ -1,5 +1,5 @@
 /* =====================================================
-   HD JUNIOR COURSE — Sistem Informasi Kursus (single file)
+   HD STAR COURSE — Sistem Informasi Kursus (single file)
    ===================================================== */
 
 // ---------- TANGGAL (zona waktu lokal, bukan UTC) ----------
@@ -12,24 +12,20 @@ const daysAhead = n => { const d=new Date(); d.setDate(d.getDate()+n); return is
 const bulanIni = iso(today).slice(0,7);
 
 // ---------- DATA ----------
-const STORE_KEY = "hdjunior_app_v1";
-const LEGACY_FIN_KEY = "hdjunior_finance_v1";
 function defaultDB(){
   return {
     version: 1,
     settings: {
-      nama: "HD Junior",
-      tagline: "Teman Belajar, Bertumbuh dan Berkarakter",
-      alamat: "Area Kolam Renang Pilar Mas",
-      telepon: "6285721122647",
-      pins: { manajemen:"Junior2025" }
+      nama: "HD Star English Course",
+      alamat: "Sukabumi, Jawa Barat",
+      telepon: ""
     },
-    levels: ["BIMBA HD Junior (4–6 Tahun)"],
+    levels: [],
     jenisKelas: [],
     // Dua founder bawaan (ID tetap dipakai modul Management Fee & Profit Sharing).
     tutor: [
-      {id:"teacher_hanny", nama:"Ms Hanny", spesialisasi:"Founder", hp:"", status:"Aktif", pin:genPin(), jenis:"founder", feeSiswa:65000},
-      {id:"teacher_dhea",  nama:"Ms Dhea",  spesialisasi:"Founder", hp:"", status:"Aktif", pin:genPin(), jenis:"founder", feeSiswa:65000}
+      {id:"teacher_hanny", nama:"Ms Hanny", spesialisasi:"Founder", hp:"", status:"Aktif", jenis:"founder", feeSiswa:65000},
+      {id:"teacher_dhea",  nama:"Ms Dhea",  spesialisasi:"Founder", hp:"", status:"Aktif", jenis:"founder", feeSiswa:65000}
     ],
     kelas: [],
     siswa: [],
@@ -42,14 +38,14 @@ function defaultDB(){
     fin: { payments:[], expenses:[], settings:{} }
   };
 }
-const ARRAY_KEYS = ["levels","jenisKelas","tutor","kelas","siswa","presensi","nilai","tugas","pengumuman","materi","pendaftar"];
+const ARRAY_KEYS = ["levels","jenisKelas","tutor","kelas","siswa","presensi","nilai","tugas","pengumuman","materi","pendaftar","konfirmasi","pengumpulan"];
 // Lengkapi field yang hilang (backup lama / versi lama) agar aplikasi tidak error.
 function normalizeDB(d){
   const base = defaultDB();
   d = (d && typeof d==="object") ? d : {};
   const out = {...base, ...d};
   out.settings = {...base.settings, ...(d.settings||{})};
-  out.settings.pins = {...base.settings.pins, ...((d.settings||{}).pins||{})};
+  delete out.settings.pins;
   ARRAY_KEYS.forEach(k=>{ if(!Array.isArray(out[k])) out[k] = Array.isArray(d[k]) ? d[k] : []; });
   if(!Array.isArray(d.tutor)) out.tutor = base.tutor;
   out.tutor.forEach(t=>{
@@ -60,6 +56,8 @@ function normalizeDB(d){
   out.kelas.forEach(k=>{ if(!Array.isArray(k.hari)) k.hari=[]; });
   out.presensi.forEach(p=>{ if(!p.records || typeof p.records!=="object") p.records={}; });
   out.fin = normalizeFin(d.fin);
+  out.notif = {enabled:false, jatuhTempo:10, ingatSebelum:3, ingatSesudah:3, ringkasanMingguan:true, notifAlpa:true, kanal:["wa","email"], ...(d.notif||{})};
+  out.privacy = {retensiBulan:24, versiPersetujuan:"1.0", ...(d.privacy||{})};
   // Backup Course lama: tagihan SPP yang sudah Lunas dipindah ke buku kas keuangan.
   if(Array.isArray(d.pembayaran) && d.pembayaran.length){
     d.pembayaran.filter(b=>b.status==="Lunas").forEach(b=>{
@@ -73,29 +71,12 @@ function normalizeDB(d){
   return out;
 }
 
-// ---------- PENYIMPANAN OTOMATIS ----------
-// Perbaikan: versi Course lama hanya menyimpan data selama halaman terbuka.
-// Sekarang setiap perubahan otomatis tersimpan di browser (localStorage).
-let storageOk = true;
-function persist(){
-  try{ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); storageOk = true; }
-  catch(e){ if(storageOk){ storageOk=false; setTimeout(()=>toast("⚠️ Data gagal disimpan di browser. Segera unduh backup."),50); } }
-}
-function loadDB(){
-  try{
-    const raw = localStorage.getItem(STORE_KEY);
-    if(raw) return normalizeDB(JSON.parse(raw));
-  }catch(e){ console.error("Gagal membaca data tersimpan", e); }
-  const d = normalizeDB(null);
-  // Data dari aplikasi HD Junior Finance lama di browser yang sama → ikut dimigrasi otomatis.
-  try{
-    const fin = localStorage.getItem(LEGACY_FIN_KEY);
-    if(fin){ mergeLegacyFinance(d, JSON.parse(fin)); d._migratedFromFinance = iso(today); }
-  }catch(e){ console.error("Gagal migrasi data Finance lama", e); }
-  return d;
-}
+// ---------- PENYIMPANAN ----------
+// Data disimpan di server (PostgreSQL). persist() menjadwalkan sinkronisasi perubahan
+// ke server — lihat api.js (syncNow). Tidak ada lagi data yang disimpan di browser.
+function persist(){ if(typeof scheduleSync==="function") scheduleSync(); }
 
-// Gabungkan backup HD Junior Finance lama (teachers/students/payments/expenses/settings) ke DB.
+// Gabungkan backup HD Star Finance lama (teachers/students/payments/expenses/settings) ke DB.
 // Siswa & pengajar dicocokkan berdasarkan nama; yang belum ada dibuat baru.
 function mergeLegacyFinance(db, f){
   if(!f || typeof f!=="object") return {siswa:0,tutor:0,payments:0,expenses:0};
@@ -105,7 +86,7 @@ function mergeLegacyFinance(db, f){
   (f.teachers||[]).forEach(t=>{
     let found = db.tutor.find(x=>x.id===t.id) || db.tutor.find(x=>norm(x.nama)===norm(t.name));
     if(!found){
-      found = {id:t.id||uid("T"), nama:t.name||"Pengajar", spesialisasi:t.note||"", hp:"", status:t.active===false?"Nonaktif":"Aktif", pin:genPin(),
+      found = {id:t.id||uid("T"), nama:t.name||"Pengajar", spesialisasi:t.note||"", hp:"", status:t.active===false?"Nonaktif":"Aktif",
                jenis:t.type==="founder"?"founder":"regular", feeSiswa:Number(t.fee)||0};
       db.tutor.push(found); res.tutor++;
     } else {
@@ -116,12 +97,21 @@ function mergeLegacyFinance(db, f){
   });
   // Siswa finance punya "kelas/grup" teks + pengajar → dibuatkan kelas agar fee mengajar tetap terhubung.
   const findTutorByLegacyName = name => db.tutor.find(x=>norm(x.nama)===norm(name) || norm(x.nama)==="ms "+norm(name));
+  // Nama grup lama ditulis bebas ("Sabtu MInggu", "sabtu minggu"): dirapikan, diberi nama tutor
+  // agar tidak ada dua kelas bernama sama, dan hari pertemuan dibaca dari namanya.
+  const HARI = ["Senin","Selasa","Rabu","Kamis","Jumat","Sabtu","Minggu"];
+  const rapikan = t => String(t||"").trim().replace(/\s+/g," ").split(" ").map(w=>/^\(?[A-Z]{2,4}\)?$/.test(w)?w:w.charAt(0).toUpperCase()+w.slice(1).toLowerCase()).join(" ");
   const kelasFor = (className, tutorId) => {
-    const nama = (className||"").trim() || ("Grup " + (getTutorIn(db,tutorId)?.nama || "Umum"));
-    let k = db.kelas.find(x=>norm(x.nama)===norm(nama) && (x.tutorId||"")===(tutorId||""));
+    const dasar = rapikan(className) || "Grup";
+    const tNama = getTutorIn(db,tutorId)?.nama || "";
+    const nama = tNama ? `${dasar} · ${tNama}` : dasar;
+    let k = db.kelas.find(x=>norm(x.nama)===norm(nama) && (x.tutorId||"")===(tutorId||""))
+         || db.kelas.find(x=>norm(x.nama)===norm(dasar) && (x.tutorId||"")===(tutorId||""));
     if(!k){
       if(!db.levels.length) db.levels.push("Umum");
-      k = {id:uid("K"), nama, jenis:"", level:db.levels[0], tutorId:tutorId||"", hari:[], jam:"", lokasi:"", kapasitas:15};
+      const hari = HARI.filter(h=>new RegExp("\\b"+h+"\\b","i").test(dasar));
+      k = {id:uid("K"), nama, jenis:/\(HS\)/i.test(dasar)?"HS":"", level:db.levels[0], tutorId:tutorId||"", hari, jam:"", lokasi:"", kapasitas:15};
+      if(k.jenis && !db.jenisKelas.includes(k.jenis)) db.jenisKelas.push(k.jenis);
       db.kelas.push(k);
     }
     return k.id;
@@ -133,8 +123,8 @@ function mergeLegacyFinance(db, f){
     let found = db.siswa.find(x=>x.id===st.id) || db.siswa.find(x=>norm(x.nama)===norm(st.name));
     if(!found){
       found = {id:st.id||uid("S"), nis:nextNISIn(db), nama:st.name||"Siswa", level:"", kelasId:"", ortu:"", hp:"",
-               status:st.active===false?"Berhenti":"Aktif", spp:Number(st.fee)||0, tglDaftar:"", mulaiSpp:"", berhentiSpp:"",
-               pinSiswa:genPin(), pinOrtu:genPin(), catatan:st.note||""};
+               status:st.active===false?(/cuti/i.test(st.note||"")?"Cuti":"Berhenti"):"Aktif", spp:Number(st.fee)||0, tglDaftar:"", mulaiSpp:"", berhentiSpp:"",
+               catatan:st.note||""};
       found.kelasId = kelasFor(st.className, tid);
       found.level = (db.kelas.find(k=>k.id===found.kelasId)||{}).level || db.levels[0] || "";
       db.siswa.push(found); res.siswa++;
@@ -161,11 +151,11 @@ function mergeLegacyFinance(db, f){
 function getTutorIn(db,id){ return db.tutor.find(t=>t.id===id); }
 function nextNISIn(db){
   const nums = db.siswa.map(s=>parseInt((s.nis||"").split("-")[1]||0)).filter(n=>!isNaN(n));
-  return "HDJ-" + ((nums.length?Math.max(...nums):2600)+1);
+  return "HDS-" + ((nums.length?Math.max(...nums):2600)+1);
 }
 
 // ---------- STATE & HELPERS ----------
-let DB = null;      // diisi loadDB() saat aplikasi dibuka
+let DB = null;      // diisi dari server setelah login (lihat api.js)
 let SESSION = null; // {role, refId, nama}
 let currentPage = "dashboard";
 let editingId = null;
@@ -175,7 +165,6 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const rupiah = n => "Rp " + Number(n||0).toLocaleString("id-ID");
 const fmtDate = d => { if(!d) return "—"; const x=new Date(d+"T00:00:00"); return x.toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"}); };
 const uid = p => p + Date.now().toString(36).slice(-4).toUpperCase() + Math.random().toString(36).slice(2,6).toUpperCase();
-const genPin = () => String(Math.floor(1000 + Math.random()*9000));
 const getSiswa = id => DB.siswa.find(s=>s.id===id);
 const getKelas = id => DB.kelas.find(k=>k.id===id);
 const getTutor = id => DB.tutor.find(t=>t.id===id);
@@ -191,15 +180,25 @@ const safeLink = u => {
   return u;
 };
 const linkBtn = (u,label) => { u = safeLink(u); return u ? `<a class="btn btn-sm" style="background:var(--info-soft);color:var(--info);margin-top:6px" href="${esc(u)}" target="_blank" rel="noopener">📂 ${label}</a>` : ""; };
-const waUrl = (hp,txt) => "https://wa.me/"+String(hp||"").replace(/\D/g,"")+"?text="+encodeURIComponent(txt||"");
+// Nomor WA → format 62 (0812… / +62812… / 812… menjadi 62812…).
+function normWa(v){ let d=String(v||"").replace(/\D/g,""); if(!d) return ""; if(d.startsWith("0")) d="62"+d.slice(1); else if(d.startsWith("8")) d="62"+d; return d; }
+const waValid = v => !v || /^62\d{8,13}$/.test(normWa(v));
+const waUrl = (hp,txt) => "https://wa.me/"+normWa(hp)+"?text="+encodeURIComponent(txt||"");
+// Tandai kolom yang salah, fokuskan, dan tampilkan pesannya.
+function fieldError(id, msg){
+  const el=$(id);
+  if(el){ el.classList.add("err"); el.focus(); el.addEventListener("input",()=>el.classList.remove("err"),{once:true});
+    const f=el.closest(".field"); if(f){ f.querySelector(".err-msg")?.remove(); f.insertAdjacentHTML("beforeend",`<small class="err-msg">${esc(msg)}</small>`); } }
+  toast(msg); return false;
+}
 
-function toast(msg){ persist(); const t=$("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2200); }
+function toast(msg){ persist(); const t=$("toast"); clearTimeout(toast._t); t.textContent=msg; t.classList.add("show"); toast._t=setTimeout(()=>t.classList.remove("show"),Math.min(9000,2600+String(msg).length*45)); }
 function openModal(html){ $("modalBox").innerHTML=html; $("modalBg").classList.add("open"); }
 function closeModal(){ $("modalBg").classList.remove("open"); document.body.classList.remove("print-modal"); editingId=null; }
 // Cetak hanya isi modal (rapor, kwitansi, sertifikat, slip), bukan seluruh halaman.
 function printModal(){ document.body.classList.add("print-modal"); window.print(); }
 window.addEventListener("afterprint",()=>document.body.classList.remove("print-modal"));
-window.addEventListener("beforeunload",()=>persist());
+window.addEventListener("beforeunload",e=>{ if(typeof hasUnsyncedChanges==="function" && hasUnsyncedChanges()){ syncNow(); e.preventDefault(); e.returnValue=""; } });
 $("modalBg").addEventListener("click",e=>{ if(e.target.id==="modalBg") closeModal(); });
 
 function attendPct(siswaId){
@@ -208,96 +207,62 @@ function attendPct(siswaId){
   return tot ? Math.round(hadir/tot*100) : null;
 }
 
-// ---------- LOGIN ----------
+// ---------- PERAN ----------
+// Login, setup admin, reset password: lihat api.js.
 const ROLES = [
   {key:"manajemen", nm:"Manajemen", ic:"🏛️", ds:"Admin & pimpinan"},
   {key:"tutor", nm:"Tutor", ic:"👨‍🏫", ds:"Pengajar"},
   {key:"siswa", nm:"Siswa", ic:"🎒", ds:"Peserta kursus"},
   {key:"ortu", nm:"Orang Tua", ic:"👪", ds:"Wali siswa"}
 ];
-let pickedRole = "manajemen";
-
-function renderRoleGrid(){
-  $("roleGrid").innerHTML = ROLES.map(r=>`
-    <button class="role-btn ${r.key===pickedRole?'active':''}" onclick="pickRole('${r.key}')">
-      <span class="ic">${r.ic}</span><span class="nm">${r.nm}</span><br><span class="ds">${r.ds}</span>
-    </button>`).join("");
-  const f=$("identityField"), sel=$("identitySelect"), nis=$("identityNis");
-  if(pickedRole==="tutor"){
-    f.style.display="block"; sel.style.display="block"; nis.style.display="none";
-    $("identityLabel").textContent="Pilih Nama Tutor";
-    sel.innerHTML = DB.tutor.filter(t=>t.status==="Aktif").map(t=>`<option value="${t.id}">${esc(t.nama)}</option>`).join("");
-  } else if(pickedRole==="siswa" || pickedRole==="ortu"){
-    f.style.display="block"; sel.style.display="none"; nis.style.display="block";
-    $("identityLabel").textContent = pickedRole==="siswa" ? "NIS Siswa" : "NIS Anak";
-  } else f.style.display="none";
-}
-function pickRole(k){ pickedRole=k; renderRoleGrid(); }
-
-function doLogin(){
-  const pin = $("pinInput").value.trim();
-  let nama="Administrator", refId=null;
-  if(pickedRole==="manajemen"){
-    if(pin !== DB.settings.pins.manajemen){ toast("PIN salah. Coba lagi."); return; }
-  } else if(pickedRole==="tutor"){
-    const tid=$("identitySelect").value;
-    if(!tid){ toast("Belum ada data tutor. Tambahkan lewat akun Manajemen."); return; }
-    const t=getTutor(tid);
-    if(!t || !t.pin){ toast("PIN akun tutor ini belum dibuat. Silakan hubungi admin."); return; }
-    if(pin !== t.pin){ toast("PIN salah. Coba lagi."); return; }
-    refId=tid; nama=t.nama;
-  } else {
-    const nisIn = $("identityNis").value.trim().toUpperCase();
-    if(!nisIn){ toast("Masukkan NIS terlebih dahulu."); return; }
-    const s = DB.siswa.find(x=>(x.nis||"").toUpperCase()===nisIn);
-    if(!s){ toast("NIS tidak ditemukan. Periksa kembali."); return; }
-    const target = pickedRole==="siswa" ? s.pinSiswa : s.pinOrtu;
-    if(!target){ toast("PIN akun ini belum dibuat. Silakan hubungi admin lembaga."); return; }
-    if(pin !== target){ toast("PIN salah. Coba lagi."); return; }
-    refId = s.id; nama = pickedRole==="siswa" ? s.nama : (s.ortu||"Orang Tua");
-  }
-  SESSION = {role:pickedRole, refId, nama};
-  $("loginScreen").style.display="none"; $("app").style.display="block";
-  $("userName").textContent = nama;
-  $("userRole").textContent = ROLES.find(r=>r.key===pickedRole).nm + (pickedRole==="ortu" ? " · "+getSiswa(refId).nama : "");
-  buildNav(); go("dashboard");
-}
-function logout(){ SESSION=null; $("app").style.display="none"; $("loginScreen").style.display="flex"; $("pinInput").value=""; }
-$("pinInput").addEventListener("keydown",e=>{ if(e.key==="Enter") doLogin(); });
 
 // ---------- NAVIGATION ----------
 // Menu Manajemen: akademik (Course) + keuangan (Finance) dalam satu aplikasi.
 const MENUS = {
+  // perm: hak akses yang dibutuhkan (lihat server/src/perms.js). Tanpa perm = semua staf manajemen.
   manajemen: [
     {id:"dashboard", nm:"Dashboard", ic:"📊"},
-    {id:"siswa", nm:"Data Siswa", ic:"🎒"},
-    {id:"tutor", nm:"Data Tutor", ic:"👨‍🏫"},
-    {id:"kelas", nm:"Kelas & Jadwal", ic:"🗓️"},
-    {id:"presensi", nm:"Presensi", ic:"✅"},
-    {id:"nilai", nm:"Buku Nilai", ic:"📝"},
-    {id:"psb", nm:"Pendaftaran (PSB)", ic:"🪪"},
-    {id:"pengumuman", nm:"Pengumuman", ic:"📣"},
-    {id:"laporan", nm:"Laporan Akademik", ic:"📈"},
-    {sep:"Keuangan"},
-    {id:"tagihan", nm:"Tagihan SPP", ic:"💳"},
-    {id:"fin_dashboard", nm:"Dashboard Keuangan", ic:"💰", fin:"dashboard"},
-    {id:"pemasukan", nm:"Pemasukan", ic:"⬇️", fin:"payments"},
-    {id:"pengeluaran", nm:"Pengeluaran", ic:"⬆️", fin:"expenses"},
-    {id:"fee", nm:"Fee Mengajar", ic:"🧾", fin:"teaching"},
-    {id:"profit", nm:"Profit Sharing", ic:"🤝", fin:"profit"},
-    {id:"lapkeu", nm:"Laporan Keuangan", ic:"🗂️", fin:"reports"},
-    {id:"setkeu", nm:"Pengaturan Keuangan", ic:"🧮", fin:"settings"},
+    {id:"asisten", nm:"Asisten AI", ic:"✨", perm:"aiAssistant"},
+    {id:"siswa", nm:"Data Siswa", ic:"🎒", perm:"academic"},
+    {id:"tutor", nm:"Data Tutor", ic:"👨‍🏫", perm:"academic"},
+    {id:"kelas", nm:"Kelas & Jadwal", ic:"🗓️", perm:"academic"},
+    {id:"sesi", nm:"Jadwal Sesi", ic:"📅", perm:"academic"},
+    {id:"presensi", nm:"Presensi", ic:"✅", perm:"academic"},
+    {id:"nilai", nm:"Buku Nilai", ic:"📝", perm:"academic"},
+    {id:"psb", nm:"Pendaftaran (PSB)", ic:"🪪", perm:"academic"},
+    {id:"pengumuman", nm:"Pengumuman", ic:"📣", perm:"academic"},
+    {id:"laporan", nm:"Laporan Akademik", ic:"📈", perm:"academic"},
+    {sep:"Keuangan", perm:"billing"},
+    {id:"tagihan", nm:"Tagihan SPP", ic:"💳", perm:"billing"},
+    {id:"konfirmasi", nm:"Konfirmasi Bayar", ic:"📤", perm:"confirmPay"},
+    {id:"fin_dashboard", nm:"Dashboard Keuangan", ic:"💰", fin:"dashboard", perm:"finance"},
+    {id:"pemasukan", nm:"Pemasukan", ic:"⬇️", fin:"payments", perm:"finance"},
+    {id:"pengeluaran", nm:"Pengeluaran", ic:"⬆️", fin:"expenses", perm:"finance"},
+    {id:"fee", nm:"Fee Mengajar", ic:"🧾", fin:"teaching", perm:"finance"},
+    {id:"profit", nm:"Profit Sharing", ic:"🤝", fin:"profit", perm:"finance"},
+    {id:"lapkeu", nm:"Laporan Keuangan", ic:"🗂️", fin:"reports", perm:"finance"},
+    {id:"tutupbuku", nm:"Tutup Buku & Persetujuan", ic:"🔒", perm:"finance"},
+    {id:"setkeu", nm:"Pengaturan Keuangan", ic:"🧮", fin:"settings", perm:"finance"},
     {sep:"Sistem"},
-    {id:"pengaturan", nm:"Pengaturan & Backup", ic:"⚙️"}
+    {id:"notifikasi", nm:"Notifikasi Otomatis", ic:"🔔", perm:"notify"},
+    {id:"akun", nm:"Akun Pengguna", ic:"👥", perm:"accounts"},
+    {id:"audit", nm:"Jejak Aktivitas", ic:"📜", perm:"audit"},
+    {id:"sistem", nm:"Kesehatan Sistem", ic:"🩺", perm:"system"},
+    {id:"integrasi", nm:"Integrasi n8n", ic:"🔗", perm:"system"},
+    {id:"privasi", nm:"Privasi Data", ic:"🔐", perm:"privacy"},
+    {id:"pengaturan", nm:"Pengaturan & Backup", ic:"⚙️", perm:"academic"},
+    {id:"akunsaya", nm:"Akun Saya", ic:"🔑"}
   ],
   tutor: [
     {id:"dashboard", nm:"Dashboard", ic:"📊"},
+    {id:"sesi", nm:"Jadwal Sesi", ic:"📅"},
     {id:"presensi", nm:"Presensi", ic:"✅"},
     {id:"nilai", nm:"Buku Nilai", ic:"📝"},
     {id:"tugas", nm:"Tugas", ic:"📋"},
     {id:"materi", nm:"Materi / LMS", ic:"📚"},
     {id:"honor", nm:"Fee Saya", ic:"🧾"},
-    {id:"pengumuman", nm:"Pengumuman", ic:"📣"}
+    {id:"pengumuman", nm:"Pengumuman", ic:"📣"},
+    {id:"akunsaya", nm:"Akun Saya", ic:"🔑"}
   ],
   siswa: [
     {id:"dashboard", nm:"Dashboard", ic:"📊"},
@@ -311,21 +276,28 @@ const MENUS = {
     {id:"dashboard", nm:"Dashboard", ic:"📊"},
     {id:"progres", nm:"Progres Anak", ic:"⭐"},
     {id:"keuangan", nm:"Pembayaran", ic:"💰"},
-    {id:"pengumuman", nm:"Pengumuman", ic:"📣"}
+    {id:"konfirmasi", nm:"Kirim Bukti Bayar", ic:"📤"},
+    {id:"pengumuman", nm:"Pengumuman", ic:"📣"},
+    {id:"privasi", nm:"Data Pribadi", ic:"🔐"}
   ]
 };
-const menuItems = () => MENUS[SESSION.role].filter(m=>!m.sep);
+// Menu yang boleh dilihat pengguna ini (pemisah ikut tampil bila ada menu di bawahnya).
+function visibleMenu(){
+  const all = MENUS[SESSION.role].filter(m=>!m.perm || canDo(m.perm));
+  return all.filter((m,i)=>!m.sep || (all[i+1] && !all[i+1].sep));
+}
+const menuItems = () => visibleMenu().filter(m=>!m.sep);
 function buildNav(){
-  const items = MENUS[SESSION.role];
+  const items = visibleMenu();
   $("navMenu").innerHTML = items.map(m=> m.sep
     ? `<div class="nav-sep">${esc(m.sep)}</div>`
     : `<button class="nav-item" data-p="${m.id}" onclick="go('${m.id}')"><span class="ic">${m.ic}</span>${m.nm}</button>`).join("");
   const flat = menuItems();
-  $("mobNav").innerHTML = flat.slice(0,4).map(m=>`<button data-p="${m.id}" onclick="go('${m.id}')"><span class="ic">${m.ic}</span>${m.nm.split(" ")[0]}</button>`).join("")
+  $("mobNav").innerHTML = flat.slice(0,4).map(m=>`<button data-p="${m.id}" onclick="go('${m.id}')"><span class="ic">${m.ic}</span>${m.nm.replace(/^Data /,"").split(" ")[0]}</button>`).join("")
     + (flat.length>4 ? `<button onclick="mobMore()"><span class="ic">☰</span>Lainnya</button>` : (flat[4]?`<button data-p="${flat[4].id}" onclick="go('${flat[4].id}')"><span class="ic">${flat[4].ic}</span>${flat[4].nm.split(" ")[0]}</button>`:""));
 }
 function mobMore(){
-  const items = MENUS[SESSION.role];
+  const items = visibleMenu();
   const firstIds = menuItems().slice(0,4).map(m=>m.id);
   openModal(`<h3>Menu Lainnya</h3>` + items.filter(m=>m.sep || !firstIds.includes(m.id)).map(m=> m.sep
     ? `<div class="nav-sep" style="color:var(--muted);padding:8px 2px 6px">${esc(m.sep)}</div>`
@@ -336,7 +308,8 @@ function go(page){
   currentPage = page;
   payDateFilter = "";
   document.querySelectorAll("[data-p]").forEach(b=>b.classList.toggle("active", b.dataset.p===page));
-  const meta = menuItems().find(m=>m.id===page);
+  let meta = menuItems().find(m=>m.id===page);
+  if(!meta && page!=="dashboard"){ page="dashboard"; currentPage=page; meta=menuItems().find(m=>m.id===page); }
   $("pageTitle").textContent = meta ? meta.nm : page;
   $("pageDesc").textContent = "";
   $("topActions").innerHTML = "";
@@ -347,12 +320,14 @@ function go(page){
     finRoot.style.display = "block";
     finRoot.querySelectorAll(".section").forEach(x=>x.classList.toggle("active", x.id===meta.fin));
     setDesc(FIN_DESC[meta.fin]||"");
+    if(["payments","expenses","reports","dashboard"].includes(meta.fin)) setActions(`<button class="btn btn-light" onclick="eksporKas()">📥 Ekspor Buku Kas (Excel)</button>`);
     renderAll();
   } else {
     finRoot.style.display = "none";
     $("pageContent").style.display = "";
     const fn = PAGES[SESSION.role + "_" + page];
     if (fn) fn(); else $("pageContent").innerHTML = '<div class="empty">Halaman tidak ditemukan.</div>';
+    if (page==="dashboard" && fn) $("pageContent").insertAdjacentHTML("afterbegin", welcomeHero());
   }
   persist();
   window.scrollTo({top:0});
@@ -367,6 +342,21 @@ const FIN_DESC = {
   settings:"Persentase alokasi, fee default, dan saldo awal kas"
 };
 function setDesc(t){ $("pageDesc").textContent = t; }
+// Sambutan hangat di atas dashboard (desain v2.2).
+function welcomeHero(){
+  const now = new Date(Date.now() + (7*60 + new Date().getTimezoneOffset())*60000);
+  const h = now.getHours();
+  const salam = h<11?"Selamat pagi":h<15?"Selamat siang":h<18?"Selamat sore":"Selamat malam";
+  const nama = (typeof ME!=="undefined" && ME && ME.name) ? ME.name.split(" ")[0] : "";
+  const pesan = {
+    manajemen:"Mari periksa capaian belajar, sapa para tutor, dan pastikan pencatatan kas tetap rapi hari ini.",
+    tutor:"Semua kelas siap berjalan. Jangan lupa isi presensi dan nilai setelah sesi selesai ya!",
+    siswa:"Ayo lihat jadwal, tugas, dan nilai terbarumu. Terus semangat belajar bahasa Inggris!",
+    ortu:"Pantau kehadiran, nilai, dan pembayaran SPP putra-putri Anda di sini."
+  }[SESSION.role] || "";
+  return `<section class="hero"><span class="tag">🌻 ${esc(DB.settings?.nama||"HD Star English Course")}</span>
+    <h1>${salam}${nama?", "+esc(nama):""}! ☀️</h1><p>${pesan}</p></section>`;
+}
 function setActions(html){ $("topActions").innerHTML = html; }
 
 // ---------- SHARED RENDER ----------
@@ -384,16 +374,17 @@ function jadwalTable(list){
     list.map(k=>`<tr><td><b>${esc(k.nama)}</b> ${jenisPill(k)}</td><td><span class="pill info">${esc(k.level)}</span></td><td>${esc(getTutor(k.tutorId)?.nama||"—")}</td><td>${k.hari.join(", ")}</td><td>${esc(k.jam)}</td><td>${esc(k.lokasi)}</td></tr>`).join("")+`</tbody></table></div>`;
 }
 
-// Tautan "lihat" di kartu ringkasan dashboard → langsung ke rincian datanya.
-function lihatLink(js){ return ` <a href="#" class="stat-link" onclick="${js};return false">lihat</a>`; }
-function lihatSiswaAktif(){ go('siswa'); if($("stSiswa")){ $("stSiswa").value="Aktif"; filterSiswa(); } }
-function lihatKasMasuk(){ go('pemasukan'); payDateFilter = bulanIni; renderPayments(); }
-function lihatSppBelum(){ tagihanBulan = bulanIni; tagihanFilter = "Belum"; go('tagihan'); }
-
 // ---------- PAGES ----------
 const PAGES = {};
 
 /* ========== MANAJEMEN ========== */
+// Tautan "lihat" di kartu ringkasan dashboard → langsung ke rincian datanya.
+// Hanya tampil bila pengguna punya akses ke halaman tujuan.
+function lihatLink(page, js){ return menuItems().some(m=>m.id===page) ? ` · <a href="#" class="stat-link" onclick="${js||"go('"+page+"')"};return false">lihat</a>` : ""; }
+function lihatSiswaAktif(){ go('siswa'); if($("stSiswa")){ $("stSiswa").value="Aktif"; filterSiswa(); } }
+function lihatKasMasuk(){ go('pemasukan'); payDateFilter = bulanIni; renderPayments(); }
+function lihatSppBelum(){ tagihanBulan = bulanIni; tagihanFilter = "Belum"; go('tagihan'); }
+
 PAGES.manajemen_dashboard = () => {
   setDesc("Ringkasan operasional " + DB.settings.nama);
   syncFinance();
@@ -402,17 +393,23 @@ PAGES.manajemen_dashboard = () => {
   const ditagih = activeStudents(bulanIni);
   const belumList = ditagih.filter(st=>!statusForStudent(st,bulanIni).isPaid);
   const kasMasuk = monthCashIn(bulanIni);
-  const nTrx = state.payments.filter(p=>monthOf(p.date)===bulanIni).length;
+  const nTrx = state.payments.filter(p=>!p.void && txMonth(p.date)===bulanIni).length;
   const tanpaKelas = DB.siswa.filter(s=>s.status==="Aktif" && !getKelas(s.kelasId)?.tutorId).length;
   const kToday = kelasHariIni();
   $("pageContent").innerHTML = `
-    ${DB._migratedFromFinance ? `<div class="card" style="border-left:4px solid var(--ok)"><b>✓ Data HD Junior Finance lama ditemukan di browser ini dan sudah digabungkan.</b><p style="font-size:13px;color:var(--muted);margin-top:4px">Periksa Data Siswa (NIS, level, orang tua) dan Kelas & Jadwal untuk melengkapi data yang dulu tidak ada di aplikasi Finance. <button class="btn btn-sm btn-light" onclick="delete DB._migratedFromFinance;go('dashboard')">Tutup pesan</button></p></div>` : ""}
+    ${!DB.siswa.length ? `<div class="card" style="border-left:4px solid var(--blue)"><b>👋 Selamat datang! Langkah awal:</b>
+      <ol style="font-size:13px;color:var(--muted);margin:6px 0 0 18px;line-height:1.8">
+        <li>Punya data dari aplikasi lama (HD Star Finance / Course)? Buka <a href="#" onclick="go('pengaturan');return false">Pengaturan & Backup</a> → <b>Gabungkan Data dari Aplikasi Lama</b>.</li>
+        <li>Buat level & kelas di <a href="#" onclick="go('kelas');return false">Kelas & Jadwal</a>, lalu tambah siswa.</li>
+        <li>Buat akun login tutor (email) di <a href="#" onclick="go('akun');return false">Akun Pengguna</a>.</li>
+      </ol></div>` : ""}
+    ${tugasMenunggu()}
     ${tanpaKelas ? `<div class="card" style="border-left:4px solid var(--warn)"><b>⚠️ ${tanpaKelas} siswa aktif belum punya kelas/tutor.</b><p style="font-size:13px;color:var(--muted);margin-top:4px">Fee mengajar dihitung dari tutor kelas siswa. Tempatkan siswa ke kelas yang punya tutor agar fee mengajar akurat. <button class="btn btn-sm btn-light" onclick="go('siswa')">Buka Data Siswa</button></p></div>` : ""}
     <div class="stat-grid">
-      <div class="stat gold"><div class="lb">Siswa Aktif</div><div class="vl">${aktif}</div><div class="sub">dari ${DB.siswa.length} total terdaftar ·${lihatLink("lihatSiswaAktif()")}</div></div>
-      <div class="stat blue"><div class="lb">Kelas Berjalan</div><div class="vl">${DB.kelas.length}</div><div class="sub">${DB.tutor.filter(t=>t.status==="Aktif").length} tutor aktif ·${lihatLink("go('kelas')")}</div></div>
-      <div class="stat green"><div class="lb">Kas Masuk Bulan Ini</div><div class="vl" style="font-size:20px">${rupiah(kasMasuk)}</div><div class="sub">${nTrx} transaksi pemasukan ·${lihatLink("lihatKasMasuk()")}</div></div>
-      <div class="stat red"><div class="lb">SPP Belum Lunas</div><div class="vl">${belumList.length}</div><div class="sub">dari ${ditagih.length} siswa · ${bulanIni} ·${lihatLink("lihatSppBelum()")}</div></div>
+      <div class="stat gold"><div class="lb">Siswa Aktif</div><div class="vl">${aktif}</div><div class="sub">dari ${DB.siswa.length} total terdaftar${lihatLink("siswa","lihatSiswaAktif()")}</div></div>
+      <div class="stat blue"><div class="lb">Kelas Berjalan</div><div class="vl">${DB.kelas.length}</div><div class="sub">${DB.tutor.filter(t=>t.status==="Aktif").length} tutor aktif${lihatLink("kelas")}</div></div>
+      <div class="stat green"><div class="lb">Kas Masuk Bulan Ini</div><div class="vl" style="font-size:20px">${rupiah(kasMasuk)}</div><div class="sub">${nTrx} transaksi pemasukan${lihatLink("pemasukan","rincianKasMasuk(bulanIni)")}</div></div>
+      <div class="stat red"><div class="lb">SPP Belum Lunas</div><div class="vl">${belumList.length}</div><div class="sub">dari ${ditagih.length} siswa · ${bulanIni}${lihatLink("tagihan","lihatSppBelum()")}</div></div>
     </div>
     <div class="grid2">
       <div class="card"><h3>🗓️ Kelas Hari Ini (${namaHari})</h3>${jadwalTable(kToday)}</div>
@@ -436,7 +433,7 @@ function progressTable(){
 // hilang setiap mengetik satu huruf).
 PAGES.manajemen_siswa = () => {
   setDesc("Kelola database peserta kursus — data ini juga dipakai modul Keuangan");
-  setActions(`<button class="btn btn-light" onclick="go('kelas')">🎓 Kelola Level</button> <button class="btn btn-gold" onclick="formSiswa()">+ Tambah Siswa</button>`);
+  setActions(`<button class="btn btn-light" onclick="eksporSiswa()">📥 Ekspor Excel</button> <button class="btn btn-light" onclick="go('kelas')">🎓 Kelola Level</button> <button class="btn btn-gold" onclick="formSiswa()">+ Tambah Siswa</button>`);
   $("pageContent").innerHTML = `
     <div class="card">
       <div class="search-row">
@@ -462,56 +459,115 @@ function filterSiswa(){
         <td>${esc(s.nama)}<br><small style="color:var(--muted)">${esc(s.level)}</small></td>
         <td>${esc(k?.nama||"—")}<br><small style="color:${t?"var(--muted)":"var(--bad)"}">${t?esc(t.nama):(s.status==="Aktif"?"⚠️ belum ada tutor":"")}</small></td>
         <td>${esc(s.ortu)}<br><a class="wa-link" href="${waUrl(s.hp,"Assalamualaikum, kami dari "+DB.settings.nama)}" target="_blank" rel="noopener">💬 WhatsApp</a></td>
-        <td style="font-size:12px">🔑 Siswa: <b>${esc(s.pinSiswa||"—")}</b> · Ortu: <b>${esc(s.pinOrtu||"—")}</b><br>
-          <a class="wa-link" target="_blank" rel="noopener" href="${waUrl(s.hp, "Assalamualaikum "+(s.ortu||"Bapak/Ibu")+", berikut akses login aplikasi "+DB.settings.nama+" untuk ananda "+s.nama+":\n\n• NIS: "+s.nis+"\n• PIN Siswa: "+(s.pinSiswa||"-")+"\n• PIN Orang Tua: "+(s.pinOrtu||"-")+"\n\nMohon PIN tidak dibagikan ke pihak lain. Terima kasih 🙏")}">📤 Kirim Akses</a></td>
+        <td style="font-size:12px;white-space:nowrap">${pinBadge(s)}<br><button class="btn btn-sm btn-light" style="margin-top:4px" onclick="resetPinSiswa('${s.id}')">🔑 Buat/Reset PIN</button></td>
         <td>${rupiah(s.spp)}${s.mulaiSpp?`<br><small style="color:var(--muted)">mulai ${esc(s.mulaiSpp)}</small>`:""}</td>
         <td><span class="pill ${s.status==="Aktif"?"ok":"warn"}">${esc(s.status)}</span>${s.status!=="Aktif"&&s.berhentiSpp?`<br><small style="color:var(--muted)">stop ${esc(s.berhentiSpp)}</small>`:""}</td>
-        <td style="white-space:nowrap"><button class="btn btn-sm btn-light" onclick="formSiswa('${s.id}')">Edit</button> <button class="btn btn-sm btn-danger" onclick="delItem('siswa','${s.id}')">Hapus</button></td>
+        <td style="white-space:nowrap"><button class="btn btn-sm btn-light" onclick="formSiswa('${s.id}')">Edit</button> <button class="btn btn-sm btn-light" title="Riwayat perubahan" onclick="riwayat('siswa','${s.id}','${esc(s.nama).replace(/'/g,"")}')">🕘</button> <button class="btn btn-sm btn-danger" onclick="delItem('siswa','${s.id}')">Hapus</button></td>
       </tr>`;}).join("") || '<tr><td colspan="8"><div class="empty">Tidak ada data cocok.</div></td></tr>';
   $("siswaCount").textContent = `${list.length} dari ${DB.siswa.length} siswa · ${DB.siswa.filter(s=>s.status==="Aktif").length} aktif`;
 }
 function formSiswa(id){
   if(!DB.levels.length){ toast("Buat level dulu: menu Kelas & Jadwal → Kelola Level."); return; }
   editingId = id||null;
-  const s = id ? getSiswa(id) : {nis:nextNIS(), nama:"", level:DB.levels[0], kelasId:"", ortu:"", hp:"", status:"Aktif", spp:DB.fin.settings.spp, tglDaftar:iso(today), mulaiSpp:bulanIni, berhentiSpp:"", pinSiswa:genPin(), pinOrtu:genPin()};
+  const s = id ? getSiswa(id) : {nis:"", nama:"", level:DB.levels[0], kelasId:"", ortu:"", hp:"", status:"Aktif", spp:DB.fin.settings.spp, diskon:0, tglDaftar:iso(today), tglMasuk:iso(today), mulaiSpp:bulanIni, berhentiSpp:"", emailOrtu:""};
   openModal(`<h3>${id?"Edit":"Tambah"} Siswa</h3>
     <div class="row">
-      <div class="field"><label>NIS (otomatis)</label><input id="f_nis" value="${esc(s.nis)}"></div>
-      <div class="field"><label>Status</label><select id="f_status" onchange="$('f_stopWrap').style.display=this.value==='Aktif'?'none':'block'">${["Aktif","Cuti","Lulus","Berhenti"].map(x=>`<option ${x===s.status?"selected":""}>${x}</option>`).join("")}</select></div>
+      <div class="field"><label>NIS</label><input id="f_nis" value="${esc(s.nis)}" placeholder="Kosongkan = dibuat otomatis" autocapitalize="characters"></div>
+      <div class="field"><label>Status</label><select id="f_status" onchange="statusSiswaBerubah(this.value)">${["Aktif","Cuti","Lulus","Berhenti"].map(x=>`<option ${x===s.status?"selected":""}>${x}</option>`).join("")}</select></div>
     </div>
-    <div class="field"><label>Nama Lengkap</label><input id="f_nama" value="${esc(s.nama)}"></div>
+    <div class="field"><label class="req">Nama Lengkap</label><input id="f_nama" value="${esc(s.nama)}"></div>
+    <div class="row">
+      <div class="field"><label>Jenis Kelamin</label><select id="f_jk"><option value="">—</option><option value="L" ${s.jk==="L"?"selected":""}>Laki-laki</option><option value="P" ${s.jk==="P"?"selected":""}>Perempuan</option></select></div>
+      <div class="field"><label>Tanggal Lahir</label><input id="f_lahir" type="date" value="${esc(s.tglLahir||"")}"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Sekolah Asal</label><input id="f_sekolah" value="${esc(s.sekolah||"")}" placeholder="mis. SDN 1 Sukabumi"></div>
+      <div class="field"><label>Tanggal Masuk</label><input id="f_masuk" type="date" value="${esc(s.tglMasuk||s.tglDaftar||"")}"></div>
+    </div>
+    <div class="field"><label>Alamat</label><input id="f_alamat" value="${esc(s.alamat||"")}"></div>
     <div class="row">
       <div class="field"><label>Level</label><select id="f_level">${DB.levels.map(l=>`<option ${l===s.level?"selected":""}>${esc(l)}</option>`).join("")}</select></div>
       <div class="field"><label>Kelas (menentukan tutor & fee mengajar)</label><select id="f_kelas"><option value="">— belum ditempatkan —</option>${DB.kelas.map(k=>`<option value="${k.id}" ${k.id===s.kelasId?"selected":""}>${esc(k.nama)}${getTutor(k.tutorId)?" · "+esc(getTutor(k.tutorId).nama):""}</option>`).join("")}</select></div>
     </div>
     <div class="row">
       <div class="field"><label>Nama Orang Tua/Wali</label><input id="f_ortu" value="${esc(s.ortu)}"></div>
-      <div class="field"><label>No. WhatsApp (62...)</label><input id="f_hp" value="${esc(s.hp)}"></div>
+      <div class="field"><label>No. WhatsApp Orang Tua</label><input id="f_hp" type="tel" inputmode="tel" value="${esc(s.hp)}" placeholder="0812xxxxxxxx"></div>
     </div>
     <div class="row">
-      <div class="field"><label>SPP per Bulan (Rp)</label><input id="f_spp" type="number" min="0" value="${Number(s.spp)||0}"></div>
+      <div class="field"><label class="req">SPP per Bulan (Rp)</label><input id="f_spp" type="number" min="0" value="${Number(s.spp)||0}"></div>
+      <div class="field"><label>Diskon SPP per Bulan (Rp)</label><input id="f_diskon" type="number" min="0" value="${Number(s.diskon)||0}"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Keterangan Diskon</label><input id="f_ketdiskon" value="${esc(s.ketDiskon||"")}" placeholder="mis. saudara kandung, beasiswa"></div>
       <div class="field"><label>Mulai ditagih SPP (bulan)</label><input id="f_mulai" type="month" value="${esc(s.mulaiSpp||"")}"></div>
     </div>
-    <div class="field" id="f_stopWrap" style="display:${s.status==="Aktif"?"none":"block"}"><label>Tidak ditagih lagi mulai bulan</label><input id="f_stop" type="month" value="${esc(s.berhentiSpp||bulanIni)}">
+    <div class="field" id="f_stopWrap" style="display:${["Lulus","Berhenti"].includes(s.status)?"block":"none"}"><label>Tidak ditagih lagi mulai bulan</label><input id="f_stop" type="month" value="${esc(s.berhentiSpp||bulanIni)}">
       <small style="color:var(--muted)">Bulan sebelum ini tetap dihitung di laporan keuangan, jadi laporan bulan lalu tidak berubah.</small></div>
-    <div class="row">
-      <div class="field"><label>PIN Login Siswa</label><input id="f_pinsiswa" value="${esc(s.pinSiswa||genPin())}" maxlength="6"></div>
-      <div class="field"><label>PIN Login Orang Tua</label><input id="f_pinortu" value="${esc(s.pinOrtu||genPin())}" maxlength="6"></div>
+    <div id="f_cutiWrap" style="display:${s.status==="Cuti"?"block":"none"};background:#F6F2FF;border:2px solid #DDD6FE;border-radius:16px;padding:12px 14px;margin-bottom:14px">
+      <div class="row">
+        <div class="field"><label class="req">Cuti mulai bulan</label><input id="f_cutiDari" type="month" value="${esc(((s.cuti||[]).find(c=>!c.sampai)||{}).dari||bulanIni)}"></div>
+        <div class="field"><label>Cuti sampai bulan (opsional)</label><input id="f_cutiSampai" type="month" value="${esc(((s.cuti||[]).find(c=>!c.sampai)||{}).sampai||((s.cuti||[]).find(c=>!c.sampai)||{}).rencanaSampai||"")}"></div>
+      </div>
+      <small style="color:#5B21B6">Selama bulan cuti <b>tidak ada tagihan SPP</b> dan siswa tidak dihitung di fee mengajar. Kosongkan "sampai" bila belum tahu; saat status dikembalikan ke Aktif, cuti otomatis ditutup.</small>
+      ${(s.cuti||[]).filter(c=>c.sampai).length?`<div style="font-size:12px;color:var(--muted);margin-top:6px">Riwayat cuti: ${(s.cuti||[]).filter(c=>c.sampai).map(c=>`${esc(monthLabelID(c.dari))} – ${esc(monthLabelID(c.sampai))}`).join(" · ")}</div>`:""}
     </div>
-    <p style="font-size:12px;color:var(--muted);margin:-6px 0 12px">Kosongkan "Mulai ditagih" bila siswa sudah ditagih sejak lama. PIN dibuat otomatis dan boleh diganti.</p>
+    <div class="field"><label>Email Orang Tua (opsional, untuk pengingat & info)</label><input id="f_emailortu" type="email" value="${esc(s.emailOrtu||"")}" placeholder="nama@gmail.com"></div>
+    <div class="field" style="background:var(--sky);border-radius:10px;padding:10px"><label style="display:flex;gap:8px;align-items:flex-start;color:var(--ink);font-weight:500"><input type="checkbox" id="f_setuju" style="width:auto;margin-top:3px" ${s.persetujuan?"checked":""}> <span>Orang tua/wali sudah menyetujui <a href="#" onclick="bukaKebijakanPrivasi();return false">Kebijakan Privasi</a> (UU PDP)${s.persetujuan?` — tercatat ${fmtDate(s.persetujuan.tanggal)}`:""}</span></label></div>
+    <p style="font-size:12px;color:var(--muted);margin:-6px 0 12px">Kosongkan "Mulai ditagih" bila siswa sudah ditagih sejak lama. PIN login siswa & orang tua dibuat lewat tombol <b>🔑 Buat/Reset PIN</b> di tabel siswa.</p>
     <div class="modal-actions"><button class="btn btn-light" onclick="closeModal()">Batal</button><button class="btn btn-primary" onclick="saveSiswa()">Simpan</button></div>`);
 }
 function nextNIS(){ return nextNISIn(DB); }
+function statusSiswaBerubah(v){
+  $("f_stopWrap").style.display = ["Lulus","Berhenti"].includes(v) ? "block" : "none";
+  $("f_cutiWrap").style.display = v==="Cuti" ? "block" : "none";
+}
 function saveSiswa(){
-  const d = {nis:$("f_nis").value.trim().toUpperCase(), nama:$("f_nama").value.trim(), level:$("f_level").value, kelasId:$("f_kelas").value, ortu:$("f_ortu").value.trim(), hp:$("f_hp").value.trim(), status:$("f_status").value, spp:Number($("f_spp").value)||0, mulaiSpp:$("f_mulai").value, pinSiswa:$("f_pinsiswa").value.trim(), pinOrtu:$("f_pinortu").value.trim()};
-  if(!d.nama){ toast("Nama wajib diisi."); return; }
-  if(!d.nis){ toast("NIS wajib diisi."); return; }
-  if(DB.siswa.some(x=>x.id!==editingId && (x.nis||"").toUpperCase()===d.nis)){ toast("NIS "+d.nis+" sudah dipakai siswa lain."); return; }
-  if(d.spp<0){ toast("SPP tidak boleh negatif."); return; }
-  d.berhentiSpp = d.status==="Aktif" ? "" : ($("f_stop").value || bulanIni);
-  if(d.mulaiSpp && d.berhentiSpp && d.berhentiSpp<=d.mulaiSpp && d.status!=="Aktif"){ /* tidak pernah ditagih: diperbolehkan */ }
-  if(editingId){ Object.assign(getSiswa(editingId), d); toast("Data siswa diperbarui ✓"); }
-  else { DB.siswa.push({id:uid("S"), tglDaftar:iso(today), ...d}); toast("Siswa baru ditambahkan ✓"); }
+  const d = {nis:$("f_nis").value.trim().toUpperCase(), nama:$("f_nama").value.trim(), level:$("f_level").value, kelasId:$("f_kelas").value, ortu:$("f_ortu").value.trim(), hp:normWa($("f_hp").value), status:$("f_status").value, spp:Number($("f_spp").value)||0, diskon:Number($("f_diskon").value)||0, ketDiskon:$("f_ketdiskon").value.trim(), mulaiSpp:$("f_mulai").value, emailOrtu:$("f_emailortu").value.trim(),
+    jk:$("f_jk").value, tglLahir:$("f_lahir").value, sekolah:$("f_sekolah").value.trim(), tglMasuk:$("f_masuk").value, alamat:$("f_alamat").value.trim()};
+  if(!d.nama) return fieldError("f_nama","Nama wajib diisi.");
+  if(d.emailOrtu && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.emailOrtu)) return fieldError("f_emailortu","Email orang tua tidak valid.");
+  if(d.hp && !waValid(d.hp)) return fieldError("f_hp","Nomor WhatsApp tidak valid. Contoh: 081234567890.");
+  if(d.nis && DB.siswa.some(x=>x.id!==editingId && (x.nis||"").toUpperCase()===d.nis)) return fieldError("f_nis","NIS "+d.nis+" sudah dipakai siswa lain. Kosongkan agar dibuat otomatis.");
+  if(d.spp<0) return fieldError("f_spp","SPP tidak boleh negatif.");
+  if(d.diskon<0 || d.diskon>d.spp) return fieldError("f_diskon","Diskon harus antara 0 dan nominal SPP.");
+  if(d.tglLahir && d.tglLahir>iso(today)) return fieldError("f_lahir","Tanggal lahir tidak boleh di masa depan.");
+  // Kapasitas kelas: peringatkan sekali bila kelas sudah penuh.
+  const k = getKelas(d.kelasId), lama = editingId ? getSiswa(editingId) : null;
+  if(k && (!lama || lama.kelasId!==d.kelasId)){
+    const isi = DB.siswa.filter(x=>x.kelasId===k.id && x.status==="Aktif").length;
+    if(k.kapasitas && isi>=k.kapasitas && saveSiswa._warned!==k.id){ saveSiswa._warned=k.id; return fieldError("f_kelas",`Kelas ${k.nama} sudah penuh (${isi}/${k.kapasitas}). Tekan Simpan sekali lagi untuk tetap memasukkan.`); }
+  }
+  saveSiswa._warned = null;
+  ["jk","tglLahir","sekolah","alamat","ketDiskon"].forEach(x=>{ if(!d[x]) delete d[x]; });
+  if(!d.diskon) delete d.diskon;
+  d.berhentiSpp = ["Lulus","Berhenti"].includes(d.status) ? ($("f_stop").value || bulanIni) : "";
+  // Periode cuti: disimpan sebagai riwayat {dari, sampai} agar bulan cuti lama tetap tanpa tagihan.
+  const cuti = JSON.parse(JSON.stringify((lama && lama.cuti) || []));
+  const buka = cuti.find(c=>!c.sampai);
+  if(d.status==="Cuti"){
+    const dari=$("f_cutiDari").value, sampai=$("f_cutiSampai").value;
+    if(!dari) return fieldError("f_cutiDari","Isi bulan mulai cuti.");
+    if(sampai && sampai<dari) return fieldError("f_cutiSampai","Bulan akhir cuti tidak boleh sebelum bulan mulai.");
+    if(buka){ buka.dari=dari; if(sampai) buka.rencanaSampai=sampai; else delete buka.rencanaSampai; }
+    else cuti.push({dari, ...(sampai?{rencanaSampai:sampai}:{}), dicatat:iso(today)});
+  } else if(buka){
+    // Keluar dari cuti: tutup periode di bulan sebelum hari ini (atau rencana akhirnya bila lebih awal).
+    const akhir = previousMonths(bulanIni,1);
+    buka.sampai = buka.rencanaSampai && buka.rencanaSampai<akhir ? buka.rencanaSampai : (akhir<buka.dari ? buka.dari : akhir);
+    delete buka.rencanaSampai;
+  }
+  if(cuti.length) d.cuti = cuti;
+  const setuju = lama ? lama.persetujuan : null;
+  d.persetujuan = $("f_setuju").checked ? (setuju || {tanggal:iso(today), versi:(DB.privacy||{}).versiPersetujuan||"1.0", dicatat:ME?.email||""}) : null;
+  if(!d.persetujuan) delete d.persetujuan;
+  if(editingId){ const o=getSiswa(editingId); ["jk","tglLahir","sekolah","alamat","ketDiskon","diskon","cuti"].forEach(x=>delete o[x]); Object.assign(o, d); toast("Data siswa diperbarui ✓"); }
+  else {
+    const nid=uid("S"); DB.siswa.push({id:nid, tglDaftar:iso(today), ...d}); toast("Siswa baru ditambahkan ✓");
+    closeModal(); go("siswa");
+    // Langsung tawarkan pembuatan PIN login setelah data (dan NIS dari server) tersimpan.
+    syncNow().then(ok=>{ if(ok && getSiswa(nid)) resetPinSiswa(nid,true); });
+    return;
+  }
   closeModal(); go("siswa");
 }
 // Cegah penghapusan data yang masih dipakai (agar laporan keuangan & relasi tidak rusak).
@@ -556,7 +612,7 @@ PAGES.manajemen_tutor = () => {
   setActions(`<button class="btn btn-gold" onclick="formTutor()">+ Tambah Tutor</button>`);
   syncFinance();
   $("pageContent").innerHTML = `<div class="card"><div class="tbl-wrap"><table>
-    <thead><tr><th>Nama</th><th>Jenis & Fee</th><th>Kelas Diampu</th><th>Kontak</th><th>Akses Login</th><th>Status</th><th></th></tr></thead><tbody>
+    <thead><tr><th>Nama</th><th>Jenis & Fee</th><th>Kelas Diampu</th><th>Kontak</th><th>Akun Login</th><th>Status</th><th></th></tr></thead><tbody>
     ${DB.tutor.map(t=>{
       const kls = DB.kelas.filter(k=>k.tutorId===t.id).map(k=>esc(k.nama)).join(", ")||"—";
       const nS = teacherStudentCount(t.id, bulanIni);
@@ -564,8 +620,7 @@ PAGES.manajemen_tutor = () => {
       <td><span class="pill ${t.jenis==="founder"?"gold":"info"}">${t.jenis==="founder"?"Founder":"Guru Reguler"}</span><br><small>${rupiah(t.feeSiswa)}/siswa · ${nS} siswa</small></td>
       <td>${kls}</td>
       <td>${t.hp?`<a class="wa-link" href="${waUrl(t.hp,"")}" target="_blank" rel="noopener">💬 WhatsApp</a>`:'<small style="color:var(--muted)">—</small>'}</td>
-      <td style="font-size:12px">🔑 PIN: <b>${esc(t.pin||"—")}</b><br>
-        <a class="wa-link" target="_blank" rel="noopener" href="${waUrl(t.hp, "Assalamualaikum "+t.nama+", berikut akses login aplikasi "+DB.settings.nama+":\n\n• Peran: Tutor\n• Pilih nama: "+t.nama+"\n• PIN: "+(t.pin||"-")+"\n\nMohon PIN tidak dibagikan ke pihak lain. Terima kasih 🙏")}">📤 Kirim Akses</a></td>
+      <td style="font-size:12px">${akunBadge(t)}</td>
       <td><span class="pill ${t.status==="Aktif"?"ok":"gray"}">${esc(t.status)}</span></td>
       <td style="white-space:nowrap"><button class="btn btn-sm btn-light" onclick="formTutor('${t.id}')">Edit</button> <button class="btn btn-sm btn-danger" onclick="delItem('tutor','${t.id}')">Hapus</button></td></tr>`;
     }).join("") || '<tr><td colspan="7"><div class="empty">Belum ada tutor.</div></td></tr>'}
@@ -573,32 +628,37 @@ PAGES.manajemen_tutor = () => {
 };
 function formTutor(id){
   editingId=id||null;
-  const t = id ? getTutor(id) : {nama:"", hp:"", spesialisasi:"", status:"Aktif", pin:genPin(), jenis:"regular", feeSiswa:DB.fin.settings.regularFee};
+  const t = id ? getTutor(id) : {nama:"", hp:"", spesialisasi:"", status:"Aktif", jenis:"regular", feeSiswa:DB.fin.settings.regularFee};
   openModal(`<h3>${id?"Edit":"Tambah"} Tutor</h3>
-    <div class="field"><label>Nama Lengkap</label><input id="f_nama" value="${esc(t.nama)}" placeholder="Mr./Ms. ..."></div>
+    <div class="field"><label class="req">Nama Lengkap</label><input id="f_nama" value="${esc(t.nama)}" placeholder="Mr./Ms. ..."></div>
     <div class="row">
       <div class="field"><label>Spesialisasi / Catatan</label><input id="f_spes" value="${esc(t.spesialisasi)}"></div>
-      <div class="field"><label>No. WhatsApp</label><input id="f_hp" value="${esc(t.hp)}"></div>
+      <div class="field"><label>No. WhatsApp</label><input id="f_hp" type="tel" inputmode="tel" value="${esc(t.hp)}" placeholder="0812xxxxxxxx"></div>
     </div>
     <div class="row">
       <div class="field"><label>Jenis Pengajar</label><select id="f_jenis" onchange="$('f_fee').value=this.value==='founder'?DB.fin.settings.founderFee:DB.fin.settings.regularFee"><option value="regular" ${t.jenis!=="founder"?"selected":""}>Guru Reguler</option><option value="founder" ${t.jenis==="founder"?"selected":""}>Founder</option></select></div>
-      <div class="field"><label>Fee per Siswa / Bulan (Rp)</label><input id="f_fee" type="number" min="0" value="${Number(t.feeSiswa)||0}"></div>
+      <div class="field"><label class="req">Fee per Siswa / Bulan (Rp)</label><input id="f_fee" type="number" min="0" value="${Number(t.feeSiswa)||0}"></div>
     </div>
     <div class="row">
       <div class="field"><label>Status</label><select id="f_status">${["Aktif","Nonaktif"].map(x=>`<option ${x===t.status?"selected":""}>${x}</option>`).join("")}</select></div>
-      <div class="field"><label>PIN Login Tutor</label><input id="f_pin" value="${esc(t.pin||genPin())}" maxlength="6"></div>
+      ${t._akun ? `<div class="field"><label>Email Login</label><input value="${esc(t._akun.email)}" disabled style="opacity:.7"></div>`
+        : `<div class="field"><label>Email Login (opsional — kirim undangan)</label><input id="f_email" type="email" placeholder="tutor@gmail.com"></div>`}
     </div>
-    <p style="font-size:12px;color:var(--muted);margin:-6px 0 12px">Fee mengajar bulanan = fee per siswa × jumlah siswa aktif di kelas yang diampu.</p>
+    <p style="font-size:12px;color:var(--muted);margin:-6px 0 12px">Fee mengajar bulanan = fee per siswa × jumlah siswa aktif di kelas yang diampu. Akun login tutor (email) dibuat di kolom <b>Akun Login</b> atau menu Akun Pengguna.</p>
     <div class="modal-actions"><button class="btn btn-light" onclick="closeModal()">Batal</button><button class="btn btn-primary" onclick="saveTutor()">Simpan</button></div>`);
 }
 function saveTutor(){
-  const d={nama:$("f_nama").value.trim(), spesialisasi:$("f_spes").value.trim(), hp:$("f_hp").value.trim(), status:$("f_status").value, pin:$("f_pin").value.trim(), jenis:$("f_jenis").value, feeSiswa:Number($("f_fee").value)||0};
+  const d={nama:$("f_nama").value.trim(), spesialisasi:$("f_spes").value.trim(), hp:normWa($("f_hp").value), status:$("f_status").value, jenis:$("f_jenis").value, feeSiswa:Number($("f_fee").value)||0};
+  if(d.hp && !waValid(d.hp)) return fieldError("f_hp","Nomor WhatsApp tidak valid. Contoh: 081234567890.");
   if(!d.nama){ toast("Nama wajib diisi."); return; }
-  if(!d.pin){ toast("PIN wajib diisi."); return; }
   if(DB.tutor.some(t=>t.id!==editingId && t.nama.trim().toLowerCase()===d.nama.toLowerCase())){ toast("Nama tutor tersebut sudah terdaftar."); return; }
   if(d.feeSiswa<=0){ toast("Fee per siswa harus lebih dari 0."); return; }
-  if(editingId) Object.assign(getTutor(editingId), d); else DB.tutor.push({id:uid("T"), ...d});
+  const email = $("f_email") ? $("f_email").value.trim() : "";
+  if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ toast("Email tidak valid."); return; }
+  let tid = editingId;
+  if(editingId) Object.assign(getTutor(editingId), d); else { tid=uid("T"); DB.tutor.push({id:tid, ...d}); }
   closeModal(); toast("Data tutor disimpan ✓"); go("tutor");
+  if(email) syncNow().then(()=>createAccount({email, name:d.nama, role:"tutor", tutorId:tid}));
 }
 
 // --- Kelas & Jadwal ---
@@ -658,7 +718,7 @@ function delJenis(i){
   const pakai = DB.kelas.filter(k=>k.jenis===j).length;
   if(pakai){ toast("Tidak bisa dihapus: jenis masih dipakai "+pakai+" kelas."); return; }
   openModal(`<h3>Hapus Jenis "${esc(j)}"?</h3><p style="color:var(--muted);font-size:13.5px">Jenis ini belum dipakai kelas mana pun, aman dihapus.</p>
-  <div class="modal-actions"><button class="btn btn-light" onclick="closeModal()">Batal</button><button class="btn btn-danger" onclick="(function(){DB.jenisKelas.splice(${i},1);closeModal();toast('Jenis dihapus.');go('kelas');})()">Ya, Hapus</button></div>`);
+  <div class="modal-actions"><button class="btn btn-light" onclick="closeModal()">Batal</button><button class="btn btn-danger" onclick="hapusJenis(${i})">Ya, Hapus</button></div>`);
 }
 function formLevel(i){
   const isEdit = i!==undefined;
@@ -685,7 +745,7 @@ function delLevel(i){
   const pakai = DB.kelas.filter(k=>k.level===l).length + DB.siswa.filter(s=>s.level===l).length + DB.pendaftar.filter(p=>p.level===l).length;
   if(pakai){ toast("Tidak bisa dihapus: level masih dipakai "+pakai+" data. Pindahkan dulu kelas/siswanya."); return; }
   openModal(`<h3>Hapus Level "${esc(l)}"?</h3><p style="color:var(--muted);font-size:13.5px">Level ini belum dipakai data mana pun, aman dihapus.</p>
-  <div class="modal-actions"><button class="btn btn-light" onclick="closeModal()">Batal</button><button class="btn btn-danger" onclick="(function(){DB.levels.splice(${i},1);closeModal();toast('Level dihapus.');go('kelas');})()">Ya, Hapus</button></div>`);
+  <div class="modal-actions"><button class="btn btn-light" onclick="closeModal()">Batal</button><button class="btn btn-danger" onclick="hapusLevel(${i})">Ya, Hapus</button></div>`);
 }
 function weekGrid(){
   const days=["Senin","Selasa","Rabu","Kamis","Jumat","Sabtu","Minggu"];
@@ -699,8 +759,8 @@ function weekGrid(){
 function editJam(id){
   const k=getKelas(id); if(!k) return;
   openModal(`<h3>Ubah Jam — ${esc(k.nama)}</h3>
-    <div class="field"><label>Jam Pertemuan (mis. 15.30–17.00)</label><input id="f_jam2" value="${esc(k.jam)}"></div>
-    <div class="modal-actions"><button class="btn btn-light" onclick="closeModal()">Batal</button><button class="btn btn-primary" onclick="(function(){getKelas('${id}').jam=$('f_jam2').value.trim();closeModal();toast('Jam diperbarui ✓');go('kelas');})()">Simpan</button></div>`);
+    <div class="row">${jamFields(k)}</div>
+    <div class="modal-actions"><button class="btn btn-light" onclick="closeModal()">Batal</button><button class="btn btn-primary" onclick="simpanJam('${id}')">Simpan</button></div>`);
 }
 function formKelas(id){
   if(!DB.levels.length){ toast("Buat level dulu di kartu Kelola Level di bawah."); return; }
@@ -709,7 +769,7 @@ function formKelas(id){
   const days=["Senin","Selasa","Rabu","Kamis","Jumat","Sabtu","Minggu"];
   openModal(`<h3>${id?"Edit":"Tambah"} Kelas</h3>
     <div class="row">
-      <div class="field"><label>Nama Kelas</label><input id="f_nama" value="${esc(k.nama)}"></div>
+      <div class="field"><label class="req">Nama Kelas</label><input id="f_nama" value="${esc(k.nama)}"></div>
       <div class="field"><label>Jenis Kelas</label><select id="f_jenis"><option value="">—</option>${DB.jenisKelas.map(j=>`<option ${j===k.jenis?"selected":""}>${j}</option>`).join("")}</select></div>
     </div>
     <div class="row">
@@ -717,33 +777,71 @@ function formKelas(id){
       <div class="field"><label>Tutor</label><select id="f_tutor"><option value="">—</option>${DB.tutor.map(t=>`<option value="${t.id}" ${t.id===k.tutorId?"selected":""}>${esc(t.nama)}</option>`).join("")}</select></div>
     </div>
     <div class="field"><label>Hari Pertemuan</label><div class="chip-row" id="dayChips">${days.map(d=>`<button class="chip ${k.hari.includes(d)?'active':''}" data-day="${d}" onclick="this.classList.toggle('active')">${d}</button>`).join("")}</div></div>
+    <div class="row">${jamFields(k)}</div>
     <div class="row">
-      <div class="field"><label>Jam (mis. 15.30–17.00)</label><input id="f_jam" value="${esc(k.jam)}"></div>
-      <div class="field"><label>Kapasitas</label><input id="f_kap" type="number" value="${k.kapasitas}"></div>
+      <div class="field"><label>Kapasitas (siswa)</label><input id="f_kap" type="number" min="1" value="${k.kapasitas}"></div>
+      <div class="field"><label>Lokasi / Ruang</label><input id="f_lok" value="${esc(k.lokasi)}"></div>
     </div>
-    <div class="field"><label>Lokasi</label><input id="f_lok" value="${esc(k.lokasi)}"></div>
+    <div id="f_bentrok" style="font-size:13px"></div>
     <div class="modal-actions"><button class="btn btn-light" onclick="closeModal()">Batal</button><button class="btn btn-primary" onclick="saveKelas()">Simpan</button></div>`);
 }
 function saveKelas(){
   const hari=[...document.querySelectorAll("#dayChips .chip.active")].map(c=>c.dataset.day);
-  const d={nama:$("f_nama").value.trim(), jenis:$("f_jenis").value, level:$("f_level").value, tutorId:$("f_tutor").value, hari, jam:$("f_jam").value.trim(), lokasi:$("f_lok").value.trim(), kapasitas:Number($("f_kap").value)||15};
-  if(!d.nama){ toast("Nama kelas wajib diisi."); return; }
+  const jm=readJam(); if(!jm) return;
+  const d={nama:$("f_nama").value.trim(), jenis:$("f_jenis").value, level:$("f_level").value, tutorId:$("f_tutor").value, hari, ...jm, lokasi:$("f_lok").value.trim(), kapasitas:Number($("f_kap").value)||15};
+  if(!d.nama) return fieldError("f_nama","Nama kelas wajib diisi.");
+  if(d.kapasitas<1) return fieldError("f_kap","Kapasitas minimal 1 siswa.");
+  // Cek bentrok: tutor atau ruang yang sama di hari & jam yang beririsan.
+  const b = bentrokJadwal({...d, id:editingId});
+  const key = JSON.stringify([d.hari,d.jamMulai,d.jamSelesai,d.tutorId,d.lokasi]);
+  if(b.length && saveKelas._warned!==key){
+    saveKelas._warned=key;
+    $("f_bentrok").innerHTML = `<div class="err-msg">⚠️ Bentrok jadwal:<br>${b.map(esc).join("<br>")}<br>Tekan Simpan sekali lagi untuk tetap menyimpan.</div>`;
+    return toast("Jadwal bentrok dengan kelas lain — periksa rinciannya.");
+  }
+  saveKelas._warned=null;
   if(editingId) Object.assign(getKelas(editingId), d); else DB.kelas.push({id:uid("K"), ...d});
   closeModal(); toast("Kelas disimpan ✓"); go("kelas");
 }
-
-// --- PRESENSI (dipakai manajemen & tutor) ---
+// Jam kelas: dua pemilih jam (mulai & selesai). Data lama "15.30–17.00" dibaca otomatis.
+function parseJam(k){
+  if(k.jamMulai) return [k.jamMulai, k.jamSelesai||""];
+  const m = String(k.jam||"").match(/(\d{1,2})[.:](\d{2})\s*[-–sd.]+\s*(\d{1,2})[.:](\d{2})/);
+  return m ? [m[1].padStart(2,"0")+":"+m[2], m[3].padStart(2,"0")+":"+m[4]] : ["",""];
+}
+function jamFields(k){
+  const [a,b]=parseJam(k);
+  return `<div class="field"><label>Jam Mulai</label><input id="f_jm" type="time" value="${a}"></div><div class="field"><label>Jam Selesai</label><input id="f_js" type="time" value="${b}"></div>`;
+}
+function readJam(){
+  const a=$("f_jm").value, b=$("f_js").value;
+  if((a&&!b)||(!a&&b)){ fieldError(a?"f_js":"f_jm","Isi jam mulai dan jam selesai."); return null; }
+  if(a&&b&&b<=a){ fieldError("f_js","Jam selesai harus setelah jam mulai."); return null; }
+  return a ? {jamMulai:a, jamSelesai:b, jam:`${a.replace(":",".")}–${b.replace(":",".")}`} : {jamMulai:"", jamSelesai:"", jam:""};
+}
+function bentrokJadwal(k){
+  const [a,b]=parseJam(k); if(!a||!k.hari?.length) return [];
+  const out=[];
+  DB.kelas.forEach(o=>{
+    if(o.id===k.id) return;
+    const [c,d]=parseJam(o); if(!c) return;
+    const hari=(o.hari||[]).filter(h=>k.hari.includes(h)); if(!hari.length || !(a<d && c<b)) return;
+    if(k.tutorId && o.tutorId===k.tutorId) out.push(`${getTutor(o.tutorId)?.nama||"Tutor"} juga mengajar ${o.nama} (${hari.join(", ")} ${c}–${d})`);
+    else if(k.lokasi && o.lokasi && o.lokasi.trim().toLowerCase()===k.lokasi.trim().toLowerCase()) out.push(`Ruang ${o.lokasi} dipakai ${o.nama} (${hari.join(", ")} ${c}–${d})`);
+  });
+  return out;
+}
 function presensiPage(tutorId){
   setDesc("Rekap dan input kehadiran per pertemuan");
   const kls = DB.kelas.filter(k=>!tutorId || k.tutorId===tutorId);
-  setActions(`<button class="btn btn-gold" onclick="formPresensi(${tutorId?`'${tutorId}'`:"null"})">+ Input Presensi</button>`);
+  setActions(`<button class="btn btn-light" onclick="eksporPresensi()">📥 Ekspor Excel</button> <button class="btn btn-gold" onclick="formPresensi(${tutorId?`'${tutorId}'`:"null"})">+ Input Presensi</button>`);
   const rows = DB.presensi.filter(p=>kls.some(k=>k.id===p.kelasId)).sort((a,b)=>b.tanggal.localeCompare(a.tanggal));
   $("pageContent").innerHTML = `<div class="card"><div class="tbl-wrap"><table>
     <thead><tr><th>Tanggal</th><th>Kelas</th><th>Materi Pertemuan</th><th>Hadir</th><th>Izin/Sakit</th><th>Alpa</th><th></th></tr></thead><tbody>
     ${rows.map(p=>{
       const v=Object.values(p.records);
       const h=v.filter(x=>x==="H").length, is=v.filter(x=>x==="I"||x==="S").length, a=v.filter(x=>x==="A").length;
-      return `<tr><td>${fmtDate(p.tanggal)}</td><td><b>${esc(getKelas(p.kelasId)?.nama||"—")}</b></td><td>${esc(p.materi)}</td>
+      return `<tr><td>${fmtDate(p.tanggal)}${p.jenis==="Pengganti"?' <span class="pill warn" style="font-size:10px">Pengganti</span>':""}</td><td><b>${esc(getKelas(p.kelasId)?.nama||"—")}</b></td><td>${esc(p.materi)}</td>
       <td><span class="pill ok">${h}</span></td><td><span class="pill warn">${is}</span></td><td><span class="pill bad">${a}</span></td>
       <td><button class="btn btn-sm btn-danger" onclick="delItem('presensi','${p.id}')">Hapus</button></td></tr>`;
     }).join("") || '<tr><td colspan="7"><div class="empty"><span class="ic">✅</span>Belum ada data presensi.</div></td></tr>'}
@@ -751,14 +849,15 @@ function presensiPage(tutorId){
 }
 PAGES.manajemen_presensi = () => presensiPage(null);
 PAGES.tutor_presensi = () => presensiPage(SESSION.refId);
-function formPresensi(tutorId){
+function formPresensi(tutorId, kelasId, tanggal, jenis){
   const kls = DB.kelas.filter(k=>!tutorId || k.tutorId===tutorId);
   if(!kls.length){ toast("Belum ada kelas."); return; }
   openModal(`<h3>Input Presensi</h3>
     <div class="row">
-      <div class="field"><label>Kelas</label><select id="f_kelas" onchange="renderAbsenRows()">${kls.map(k=>`<option value="${k.id}">${esc(k.nama)}</option>`).join("")}</select></div>
-      <div class="field"><label>Tanggal</label><input id="f_tgl" type="date" value="${iso(today)}"></div>
+      <div class="field"><label>Kelas</label><select id="f_kelas" onchange="renderAbsenRows()">${kls.map(k=>`<option value="${k.id}" ${k.id===kelasId?"selected":""}>${esc(k.nama)}</option>`).join("")}</select></div>
+      <div class="field"><label class="req">Tanggal</label><input id="f_tgl" type="date" value="${tanggal||iso(today)}"></div>
     </div>
+    <div class="field"><label>Jenis Sesi</label><select id="f_jenisSesi"><option ${jenis!=="Pengganti"?"selected":""}>Reguler</option><option ${jenis==="Pengganti"?"selected":""}>Pengganti</option></select></div>
     <div class="field"><label>Materi Pertemuan</label><input id="f_materi" placeholder="Contoh: Speaking — Daily Activities"></div>
     <div id="absenRows"></div>
     <div class="modal-actions"><button class="btn btn-light" onclick="closeModal()">Batal</button><button class="btn btn-primary" onclick="savePresensi()">Simpan Presensi</button></div>`);
@@ -779,8 +878,11 @@ function savePresensi(){
   const records={};
   document.querySelectorAll(".absen-sel").forEach(s=>records[s.dataset.sid]=s.value);
   if(!Object.keys(records).length){ toast("Tidak ada siswa untuk dicatat."); return; }
-  DB.presensi.push({id:uid("P"), kelasId:$("f_kelas").value, tanggal:$("f_tgl").value, materi:$("f_materi").value.trim()||"—", records});
-  closeModal(); toast("Presensi tersimpan ✓"); go("presensi");
+  const kelasId=$("f_kelas").value, tanggal=$("f_tgl").value, jenis=$("f_jenisSesi").value;
+  if(!tanggal){ toast("Isi tanggal."); return; }
+  if(DB.presensi.some(p=>p.kelasId===kelasId && p.tanggal===tanggal && (p.jenis||"Reguler")===jenis)){ toast("Presensi kelas ini pada tanggal tersebut sudah ada."); return; }
+  DB.presensi.push({id:uid("P"), kelasId, tanggal, jenis, materi:$("f_materi").value.trim()||"—", records});
+  closeModal(); toast("Presensi tersimpan ✓"); go(currentPage==="sesi"?"sesi":"presensi");
 }
 
 // --- BUKU NILAI (manajemen & tutor) ---
@@ -802,19 +904,21 @@ function nilaiPage(tutorId){
 }
 PAGES.manajemen_nilai = () => nilaiPage(null);
 PAGES.tutor_nilai = () => nilaiPage(SESSION.refId);
+// Daftar periode penilaian (diatur di Pengaturan → Profil Lembaga) agar rapor tidak terpecah.
+function periodeList(){ const l=DB.settings.periodeNilai; return Array.isArray(l)&&l.length ? l : ["Term 1","Term 2","Term 3","Term 4"]; }
 function formNilai(tutorId, id){
   editingId=id||null;
   const kls = DB.kelas.filter(k=>!tutorId || k.tutorId===tutorId);
-  const n = id ? DB.nilai.find(x=>x.id===id) : {siswaId:"", kelasId:kls[0]?.id||"", periode:"Term 1", speaking:0,listening:0,reading:0,writing:0,grammar:0,vocab:0, catatan:""};
+  const n = id ? DB.nilai.find(x=>x.id===id) : {siswaId:"", kelasId:kls[0]?.id||"", periode:periodeList()[0], speaking:0,listening:0,reading:0,writing:0,grammar:0,vocab:0, catatan:""};
   const asp = [["speaking","Speaking"],["listening","Listening"],["reading","Reading"],["writing","Writing"],["grammar","Grammar"],["vocab","Vocabulary"]];
   openModal(`<h3>${id?"Edit":"Input"} Nilai</h3>
     <div class="row">
       <div class="field"><label>Kelas</label><select id="f_kelas" onchange="renderNilaiSiswa()">${kls.map(k=>`<option value="${k.id}" ${k.id===n.kelasId?"selected":""}>${esc(k.nama)}</option>`).join("")}</select></div>
-      <div class="field"><label>Periode</label><input id="f_periode" value="${esc(n.periode)}"></div>
+      <div class="field"><label>Periode</label><select id="f_periode">${[...new Set([...periodeList(), n.periode].filter(Boolean))].map(p=>`<option ${p===n.periode?"selected":""}>${esc(p)}</option>`).join("")}</select></div>
     </div>
     <div class="field"><label>Siswa</label><select id="f_siswa"></select></div>
     <div class="grid3" style="margin-bottom:6px">${asp.map(([k,l])=>`<div class="field"><label>${l}</label><input id="f_${k}" type="number" min="0" max="100" value="${n[k]}"></div>`).join("")}</div>
-    <div class="field"><label>Catatan Tutor</label><textarea id="f_cat" rows="2">${esc(n.catatan)}</textarea></div>
+    <div class="field"><label style="display:flex;justify-content:space-between;align-items:center">Catatan Tutor ${aiOn()?`<button type="button" class="btn btn-sm btn-light" onclick="aiRaporNote()">✨ Tulis dengan AI</button>`:""}</label><textarea id="f_cat" rows="4">${esc(n.catatan)}</textarea></div>
     <div class="modal-actions"><button class="btn btn-light" onclick="closeModal()">Batal</button><button class="btn btn-primary" onclick="saveNilai()">Simpan</button></div>`);
   renderNilaiSiswa(n.siswaId);
 }
@@ -845,6 +949,7 @@ function cetakRapor(nid){
     </table>
     <table style="min-width:0"><thead><tr><th>Aspek</th><th>Nilai</th><th>Predikat</th></tr></thead><tbody>
       ${asp.map(([l,v])=>`<tr><td>${l}</td><td><b>${v}</b></td><td>${v>=85?"A":v>=75?"B":v>=65?"C":"D"}</td></tr>`).join("")}
+      ${rataTugas(n.siswaId)!==null?`<tr><td>Rata-rata Tugas</td><td><b>${rataTugas(n.siswaId)}</b></td><td>${rataTugas(n.siswaId)>=85?"A":rataTugas(n.siswaId)>=75?"B":rataTugas(n.siswaId)>=65?"C":"D"}</td></tr>`:""}
       <tr><td><b>Rata-rata</b></td><td><b>${a}</b></td><td>${stars(a)}</td></tr>
     </tbody></table>
     <div style="margin-top:12px;background:var(--sky);border-radius:10px;padding:10px 13px;font-size:13px"><b>Catatan Tutor:</b> ${esc(n.catatan||"—")}</div>
@@ -890,7 +995,7 @@ PAGES.manajemen_tagihan = () => {
         <td><span class="pill ${stat.isPaid?"ok":stat.paid>0?"warn":"bad"}">${stat.isPaid?"Lunas":stat.paid>0?"Sebagian":"Belum"}</span></td>
         <td style="white-space:nowrap">
           ${stat.isPaid ? `<button class="btn btn-sm btn-light" onclick="generateReceipt('${st.id}','${m}')">🧾 Bukti</button>`
-            : `<button class="btn btn-sm btn-primary" onclick="formBayarSpp('${st.id}','${m}')">✓ Catat Bayar</button> ${s?.hp?`<a class="btn btn-sm btn-light" href="${waUrl(s.hp, waTxt)}" target="_blank" rel="noopener">💬 Ingatkan</a>`:""}`}
+            : `<button class="btn btn-sm btn-primary" onclick="formBayarSpp('${st.id}','${m}')">✓ Catat Bayar</button> <button class="btn btn-sm btn-light" onclick="formPengingat('${st.id}','${m}')">💬 Ingatkan</button>`}
         </td></tr>`;
       }).join("") || '<tr><td colspan="7"><div class="empty"><span class="ic">💳</span>Tidak ada siswa pada filter ini.</div></td></tr>'}
       </tbody></table></div>
@@ -901,23 +1006,43 @@ function formBayarSpp(studentId, m){
   const st = state.students.find(x=>x.id===studentId); if(!st) return;
   const stat = statusForStudent(st,m);
   openModal(`<h3>Catat Pembayaran SPP</h3>
-    <p style="font-size:13px;color:var(--muted);margin-bottom:12px"><b>${esc(st.name)}</b> · SPP ${esc(monthLabelID(m))} · tagihan ${rupiah(stat.due)}${stat.paid?` (sudah dibayar ${rupiah(stat.paid)})`:""}</p>
+    <p style="font-size:13.5px;color:var(--muted);margin-bottom:12px"><b>${esc(st.name)}</b> · SPP ${esc(monthLabelID(m))} · tagihan ${rupiah(stat.due)}${stat.paid?` (sudah dibayar ${rupiah(stat.paid)})`:""}</p>
     <div class="row">
-      <div class="field"><label>Nominal (Rp)</label><input id="f_jml" type="number" min="1" value="${Math.max(0,stat.due-stat.paid)}"></div>
-      <div class="field"><label>Tanggal Diterima</label><input id="f_tgl" type="date" value="${iso(today)}"></div>
+      <div class="field"><label>Bayar untuk</label><select id="f_nbulan" onchange="hitungBayarSpp('${studentId}','${m}')">${[1,2,3,4,5,6,12].map(n=>`<option value="${n}">${n} bulan${n>1?" (bayar di muka)":""}</option>`).join("")}</select></div>
+      <div class="field"><label class="req">Nominal (Rp)</label><input id="f_jml" type="number" min="1" value="${Math.max(0,stat.due-stat.paid)}"></div>
     </div>
     <div class="row">
+      <div class="field"><label class="req">Tanggal Diterima</label><input id="f_tgl" type="date" value="${iso(today)}"></div>
       <div class="field"><label>Metode</label><select id="f_metode"><option>Transfer</option><option>Tunai</option><option>QRIS</option><option>Lainnya</option></select></div>
-      <div class="field"><label>Catatan</label><input id="f_cat"></div>
     </div>
+    <div class="field"><label>Catatan</label><input id="f_cat"></div>
+    <div id="f_alok" style="font-size:13px;color:var(--muted);margin-top:-4px"></div>
     <div class="modal-actions"><button class="btn btn-light" onclick="closeModal()">Batal</button><button class="btn btn-primary" onclick="saveBayarSpp('${studentId}','${m}')">Simpan</button></div>`);
+}
+function hitungBayarSpp(studentId, m){
+  const st = state.students.find(x=>x.id===studentId); let mm=m, tot=0;
+  for(let i=0;i<Number($("f_nbulan").value);i++){ const s=statusForStudent(st,mm); tot+=Math.max(0,s.due-s.paid); mm=nextMonthOf(mm); }
+  $("f_jml").value = tot; $("f_jml").dispatchEvent(new Event("input",{bubbles:true}));
 }
 function saveBayarSpp(studentId, m){
   const amount = Number($("f_jml").value)||0, date = $("f_tgl").value;
-  if(amount<=0){ toast("Nominal harus lebih dari 0."); return; }
-  if(!date){ toast("Isi tanggal diterima."); return; }
-  DB.fin.payments.push({id:fuid(), type:"SPP", studentId, month:m, title:"SPP", amount, date, method:$("f_metode").value, note:$("f_cat").value.trim(), fulfilled:true, fulfilledDate:""});
-  closeModal(); toast("Pembayaran SPP dicatat ✓"); go("tagihan");
+  if(amount<=0) return fieldError("f_jml","Nominal harus lebih dari 0.");
+  if(!date) return fieldError("f_tgl","Isi tanggal diterima.");
+  syncFinance();
+  const al = sppAllocation(studentId, m, amount), n = Number($("f_nbulan").value)||1;
+  // Lebih dari tagihan bulan-bulan yang dipilih: tampilkan rincian dulu, simpan pada tekanan kedua.
+  const key = JSON.stringify([studentId,m,amount,n]);
+  let selTotal=0, mm=m; const st=state.students.find(x=>x.id===studentId);
+  for(let i=0;i<n;i++){ const t=statusForStudent(st,mm); selTotal+=Math.max(0,t.due-t.paid); mm=nextMonthOf(mm); }
+  if(amount>selTotal && saveBayarSpp._warned!==key){
+    saveBayarSpp._warned = key;
+    $("f_alok").innerHTML = `⚠️ <b>Melebihi tagihan.</b> Akan dicatat: ${al.parts.map(p=>`${esc(monthLabelID(p.month))} ${rupiah(p.amount)}`).join(" · ")}. Tekan <b>Simpan</b> lagi untuk lanjut.`;
+    return toast("Nominal melebihi tagihan bulan yang dipilih — periksa rinciannya.");
+  }
+  saveBayarSpp._warned = null;
+  const note = $("f_cat").value.trim(), metode = $("f_metode").value;
+  al.parts.forEach((p,i)=>DB.fin.payments.push({id:fuid(), type:"SPP", studentId, month:p.month, title:"SPP", amount:p.amount, date, method:metode, note:[note, i?"bayar di muka":""].filter(Boolean).join(" · "), fulfilled:true, fulfilledDate:""}));
+  closeModal(); toast(al.parts.length>1?`Pembayaran SPP dicatat untuk ${al.parts.length} bulan ✓`:"Pembayaran SPP dicatat ✓"); go("tagihan");
 }
 
 // --- PENGUMUMAN (manajemen kelola, lain hanya lihat) ---
@@ -933,8 +1058,9 @@ PAGES.manajemen_pengumuman = () => {
 };
 function formAnn(){
   openModal(`<h3>Buat Pengumuman</h3>
-    <div class="field"><label>Judul</label><input id="f_judul"></div>
-    <div class="field"><label>Isi Pengumuman</label><textarea id="f_isi" rows="4"></textarea></div>
+    ${aiOn()?`<div class="field" style="background:var(--sky);border-radius:10px;padding:10px"><label>✨ Minta AI membuat draf (tulis poin-poinnya)</label><div style="display:flex;gap:8px"><input id="f_aiAnn" placeholder="mis. libur 17 Agustus, kelas masuk lagi 19 Agustus"><button type="button" class="btn btn-sm btn-primary" onclick="aiDraftAnn()">Buat</button></div></div>`:""}
+    <div class="field"><label class="req">Judul</label><input id="f_judul"></div>
+    <div class="field"><label>Isi Pengumuman</label><textarea id="f_isi" rows="5"></textarea></div>
     <div class="field"><label>Target</label><select id="f_target"><option>Semua</option><option>Siswa</option><option>Orang Tua</option><option>Tutor</option></select></div>
     <div class="modal-actions"><button class="btn btn-light" onclick="closeModal()">Batal</button><button class="btn btn-primary" onclick="saveAnn()">Terbitkan</button></div>`);
 }
@@ -984,58 +1110,58 @@ PAGES.manajemen_laporan = () => {
 
 // --- PENGATURAN & BACKUP ---
 PAGES.manajemen_pengaturan = () => {
-  setDesc("Profil lembaga, PIN akses, dan backup seluruh data");
-  const p = DB.settings.pins;
-  let lastBackup = ""; try{ lastBackup = localStorage.getItem("hdjunior_last_backup")||""; }catch(e){}
+  setDesc("Profil lembaga, keamanan akun, dan backup data");
   $("pageContent").innerHTML = `
     <div class="grid2">
       <div class="card"><h3>🏛️ Profil Lembaga</h3>
         <div class="field"><label>Nama Lembaga</label><input id="set_nama" value="${esc(DB.settings.nama)}"></div>
         <div class="field"><label>Alamat</label><input id="set_alamat" value="${esc(DB.settings.alamat)}"></div>
-        <div class="field"><label>No. WhatsApp Admin (62...)</label><input id="set_hp" value="${esc(DB.settings.telepon)}"></div>
+        <div class="field"><label>Periode Penilaian (pisahkan dengan koma)</label><input id="set_periode" value="${esc(periodeList().join(", "))}" placeholder="Term 1, Term 2, Term 3, Term 4"></div>
+        <div class="field"><label>No. WhatsApp Admin</label><input id="set_hp" type="tel" inputmode="tel" value="${esc(DB.settings.telepon)}" placeholder="0812xxxxxxxx"></div>
         <button class="btn btn-primary" onclick="saveProfil()">Simpan Profil</button>
       </div>
-      <div class="card"><h3>🔐 PIN Akses</h3>
-        <div class="field"><label>PIN Manajemen</label><input id="pin_manajemen" value="${esc(p.manajemen)}" maxlength="20"></div>
-        <p style="font-size:12px;color:var(--muted);margin-bottom:10px">PIN tutor dibuat per akun di menu Data Tutor, dan PIN siswa & orang tua per akun di menu Data Siswa. Ganti PIN bawaan <b>Junior2025</b> agar aplikasi aman.</p>
-        <button class="btn btn-primary" onclick="savePins()">Simpan PIN</button>
+      <div class="card"><h3>🔐 Keamanan</h3>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:10px">Staf (manajemen & tutor) login dengan <b>email + password</b>. Siswa & orang tua login dengan <b>NIS + PIN 6 digit</b>; PIN disimpan terenkripsi (hash) di server sehingga admin pun tidak bisa melihatnya — gunakan tombol <b>Buat/Reset PIN</b> di Data Siswa.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="formGantiPassword()">🔑 Ganti Password Saya</button>
+          <button class="btn btn-light" onclick="go('akun')">👥 Akun Pengguna</button>
+          <button class="btn btn-light" onclick="go('audit')">📜 Jejak Aktivitas</button>
+        </div>
+        <p id="srvStatus" style="font-size:12px;color:var(--muted);margin-top:12px">Memeriksa status server…</p>
       </div>
     </div>
     <div class="card"><h3>💾 Backup & Restore</h3>
-      <p style="color:var(--muted);font-size:13px;margin-bottom:12px">Data tersimpan otomatis di browser perangkat ini. Data <b>tidak</b> ikut pindah ke HP/laptop lain dan bisa hilang bila riwayat browser dihapus — <b>unduh backup secara berkala</b>.${lastBackup?` Backup terakhir: <b>${esc(lastBackup)}</b>.`:" Belum pernah backup dari perangkat ini."}</p>
+      <p style="color:var(--muted);font-size:13px;margin-bottom:12px">Data tersimpan di database server dan dicadangkan otomatis setiap hari oleh server (lihat panduan deploy). Anda juga bisa mengunduh salinan JSON kapan saja untuk arsip.</p>
       <div style="display:flex;gap:9px;flex-wrap:wrap">
         <button class="btn btn-gold" onclick="exportData()">⬇️ Unduh Backup Lengkap (.json)</button>
-        <label class="btn btn-light" style="cursor:pointer">⬆️ Pulihkan dari Backup<input type="file" accept=".json,application/json" style="display:none" onchange="importData(this,'replace')"></label>
+        ${canDo("accounts")?`<label class="btn btn-light" style="cursor:pointer">⬆️ Pulihkan dari Backup<input type="file" accept=".json,application/json" style="display:none" onchange="importData(this,'replace')"></label>`:""}
         <button class="btn btn-light" onclick="exportPaymentsCSV()">📄 Export Pemasukan (.csv)</button>
         <button class="btn btn-light" onclick="exportStudentsCSV()">📄 Export Siswa (.csv)</button>
+        <button class="btn btn-light" onclick="muatArsip()">🗄️ Muat Arsip Lama</button>
       </div>
+      <p style="font-size:12px;color:var(--muted);margin-top:8px">Agar aplikasi tetap cepat, presensi, tugas, materi, dan pengumuman yang lebih lama dari 12 bulan tidak dimuat otomatis. Klik <b>Muat Arsip Lama</b> untuk melihat semuanya (mis. sebelum ekspor backup lengkap).</p>
     </div>
     <div class="card"><h3>🔗 Gabungkan Data dari Aplikasi Lama</h3>
-      <p style="color:var(--muted);font-size:13px;margin-bottom:12px">Punya backup dari <b>HD Junior Finance</b> (HD_Junior_Finance_Backup.json) atau <b>HD Junior Course</b> (hdjunior-backup-….json)? Muat di sini. Data akan <b>ditambahkan</b> ke data sekarang — siswa & pengajar dengan nama sama digabung, tidak diduplikasi. Unduh backup lengkap dulu sebelum menggabungkan.</p>
+      <p style="color:var(--muted);font-size:13px;margin-bottom:12px">Punya backup dari <b>HD Star Finance</b> (HD_Star_Finance_Backup.json) atau <b>HD Star Course</b> (hdstar-backup-….json)? Muat di sini. Data akan <b>ditambahkan</b> ke data sekarang — siswa & pengajar dengan nama sama digabung, tidak diduplikasi. Unduh backup lengkap dulu sebelum menggabungkan.</p>
       <label class="btn btn-primary" style="cursor:pointer">📥 Pilih File Backup Lama<input type="file" accept=".json,application/json" style="display:none" onchange="importData(this,'merge')"></label>
     </div>
-    <div class="card" style="border:1.5px solid var(--bad-soft)"><h3 style="color:var(--bad)">⚠️ Hapus Semua Data</h3>
-      <p style="color:var(--muted);font-size:13px;margin-bottom:12px">Menghapus seluruh data akademik dan keuangan di browser ini. Tidak bisa dibatalkan.</p>
+    ${canDo("accounts")?`<div class="card" style="border:1.5px solid var(--bad-soft)"><h3 style="color:var(--bad)">⚠️ Hapus Semua Data</h3>
+      <p style="color:var(--muted);font-size:13px;margin-bottom:12px">Menghapus seluruh data akademik dan keuangan di server. Akun pengguna tetap ada. Tidak bisa dibatalkan — unduh backup dulu.</p>
       <button class="btn btn-danger" onclick="resetAllData()">Hapus Semua Data</button>
-    </div>`;
+    </div>`:""}`;
+  api("GET","/api/health").then(h=>{ const el=$("srvStatus"); if(el) el.innerHTML=`Server v${esc(h.version)} · Database: <b>${h.db==="ok"?"terhubung":"bermasalah"}</b> · Email: <b>${h.email?"aktif":"belum dikonfigurasi"}</b> · AI: <b>${h.ai?"aktif":"belum dikonfigurasi"}</b>`; }).catch(()=>{});
 };
 function saveProfil(){
   const nama=$("set_nama").value.trim();
   if(!nama){ toast("Nama lembaga wajib diisi."); return; }
-  DB.settings.nama=nama; DB.settings.alamat=$("set_alamat").value.trim(); DB.settings.telepon=$("set_hp").value.trim(); toast("Profil disimpan ✓");
-}
-function savePins(){
-  const v=$("pin_manajemen").value.trim();
-  if(v.length<4){ toast("PIN manajemen minimal 4 karakter."); return; }
-  DB.settings.pins.manajemen=v; toast("PIN diperbarui ✓");
+  DB.settings.nama=nama; DB.settings.alamat=$("set_alamat").value.trim(); DB.settings.telepon=normWa($("set_hp").value); DB.settings.periodeNilai=[...new Set($("set_periode").value.split(",").map(x=>x.trim()).filter(Boolean))].slice(0,20); toast("Profil disimpan ✓");
 }
 function exportData(){
   persist();
-  const blob = new Blob([JSON.stringify({app:"HD Junior", ...DB},null,2)],{type:"application/json"});
+  const blob = new Blob([JSON.stringify({app:"HD Star", ...DB},null,2)],{type:"application/json"});
   const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
-  a.download="hdjunior-backup-"+iso(new Date())+".json"; document.body.appendChild(a); a.click(); a.remove();
+  a.download="hdstar-backup-"+iso(new Date())+".json"; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-  try{ localStorage.setItem("hdjunior_last_backup", new Date().toLocaleString("id-ID")); }catch(e){}
   toast("Backup diunduh ✓");
 }
 // Deteksi jenis file: backup aplikasi gabungan, backup Course lama, atau backup Finance lama.
@@ -1055,17 +1181,17 @@ function importData(inp, mode){
     const kind = detectBackup(d);
     if(!kind){ toast("Format file backup tidak dikenali."); return; }
     if(mode==="replace"){
-      if(kind==="finance"){ toast("Ini backup HD Junior Finance lama — pakai tombol 'Gabungkan Data dari Aplikasi Lama'."); return; }
+      if(kind==="finance"){ toast("Ini backup HD Star Finance lama — pakai tombol 'Gabungkan Data dari Aplikasi Lama'."); return; }
       openModal(`<h3>Pulihkan Backup?</h3><p style="color:var(--muted);font-size:13.5px">Seluruh data sekarang akan <b>diganti</b> dengan isi file <b>${esc(f.name)}</b> (${d.siswa.length} siswa).</p>
         <div class="modal-actions"><button class="btn btn-light" onclick="closeModal()">Batal</button><button class="btn btn-danger" id="btnRestore">Ya, Pulihkan</button></div>`);
-      $("btnRestore").onclick = ()=>{ DB = normalizeDB(d); delete DB.app; closeModal(); persist(); renderRoleGrid(); toast("Data berhasil dipulihkan ✓"); go("dashboard"); };
+      $("btnRestore").onclick = async ()=>{ DB = normalizeDB(d); delete DB.app; closeModal(); toast("Memulihkan data ke server…"); const ok = await syncNow(); if(ok){ toast("Data berhasil dipulihkan ✓"); go("dashboard"); } };
       return;
     }
     // mode merge
     let res;
     if(kind==="finance"){ res = mergeLegacyFinance(DB, d); }
     else { res = mergeCourseBackup(DB, normalizeDB(d)); }
-    persist(); renderRoleGrid();
+    persist();
     openModal(`<h3>Data digabungkan ✓</h3><p style="font-size:13.5px">Ditambahkan: <b>${res.siswa}</b> siswa baru, <b>${res.tutor}</b> tutor baru, <b>${res.payments}</b> pemasukan, <b>${res.expenses}</b> pengeluaran${res.lain?`, dan ${res.lain} data akademik lain`:""}.</p>
       <p style="font-size:12.5px;color:var(--muted);margin-top:8px">Periksa menu Data Siswa dan Kelas & Jadwal untuk melengkapi NIS, level, kelas, dan data orang tua.</p>
       <div class="modal-actions"><button class="btn btn-primary" onclick="closeModal();go('siswa')">Lihat Data Siswa</button></div>`);
@@ -1096,8 +1222,10 @@ function mergeCourseBackup(db, src){
     if(ex){
       idMap[s.id]=ex.id;
       // Lengkapi data akademik yang kosong (siswa hasil migrasi Finance belum punya NIS asli, ortu, dll.)
-      ["ortu","hp","level","pinSiswa","pinOrtu","tglDaftar"].forEach(k=>{ if(!ex[k] && s[k]) ex[k]=s[k]; });
-      if(s.nis && !db.siswa.some(x=>x!==ex && x.nis===s.nis) && /^HD[SJ]-/.test(s.nis)) ex.nis = ex.nis||s.nis;
+      ["ortu","hp","level","tglDaftar"].forEach(k=>{ if(!ex[k] && s[k]) ex[k]=s[k]; });
+      // PIN dari backup Course lama ikut dikirim sekali; server menyimpannya sebagai hash bila siswa belum punya PIN.
+      if(s.pinSiswa) ex.pinSiswa=s.pinSiswa; if(s.pinOrtu) ex.pinOrtu=s.pinOrtu;
+      if(s.nis && !db.siswa.some(x=>x!==ex && x.nis===s.nis) && /^HDS-/.test(s.nis)) ex.nis = ex.nis||s.nis;
     } else {
       if(db.siswa.some(x=>x.nis===s.nis)) s.nis = nextNISIn(db);
       db.siswa.push(s); res.siswa++;
@@ -1118,9 +1246,17 @@ function mergeCourseBackup(db, src){
   return res;
 }
 function resetAllData(){
-  openModal(`<h3>Hapus SEMUA data?</h3><p style="color:var(--muted);font-size:13.5px">Ketik <b>HAPUS</b> untuk konfirmasi. Unduh backup dulu bila masih diperlukan.</p>
+  openModal(`<h3>Hapus SEMUA data?</h3><p style="color:var(--muted);font-size:13.5px">Seluruh data siswa, kelas, nilai, presensi, dan keuangan di server akan dihapus. Akun login tetap ada. Ketik <b>HAPUS</b> untuk konfirmasi.</p>
     <div class="field"><input id="f_confirm" placeholder="HAPUS"></div>
-    <div class="modal-actions"><button class="btn btn-light" onclick="closeModal()">Batal</button><button class="btn btn-danger" onclick="if($('f_confirm').value.trim()==='HAPUS'){DB=normalizeDB(null);try{localStorage.removeItem(LEGACY_FIN_KEY)}catch(e){};closeModal();persist();logout();toast('Semua data dihapus.');}else{toast('Ketik HAPUS untuk konfirmasi.')}">Hapus Permanen</button></div>`);
+    <div class="modal-actions"><button class="btn btn-light" onclick="closeModal()">Batal</button><button class="btn btn-danger" onclick="doResetAll()">Hapus Permanen</button></div>`);
+}
+async function doResetAll(){
+  if($("f_confirm").value.trim()!=="HAPUS"){ toast("Ketik HAPUS untuk konfirmasi."); return; }
+  const keepTutor = DB.tutor.filter(t=>t._akun); // tutor yang punya akun login dipertahankan
+  DB = normalizeDB(null);
+  keepTutor.forEach(t=>{ if(!DB.tutor.some(x=>x.id===t.id)) DB.tutor.push(t); });
+  closeModal();
+  if(await syncNow()){ toast("Semua data dihapus."); go("dashboard"); }
 }
 
 /* ========== TUTOR ========== */
@@ -1132,10 +1268,10 @@ PAGES.tutor_dashboard = () => {
   const totSiswa = DB.siswa.filter(s=>myKelas.some(k=>k.id===s.kelasId) && s.status==="Aktif").length;
   $("pageContent").innerHTML = `
     <div class="stat-grid">
-      <div class="stat gold"><div class="lb">Kelas Diampu</div><div class="vl">${myKelas.length}</div><div class="sub">presensi kelas ·${lihatLink("go('presensi')")}</div></div>
-      <div class="stat blue"><div class="lb">Total Siswa</div><div class="vl">${totSiswa}</div><div class="sub">siswa aktif ·${lihatLink("go('nilai')")}</div></div>
-      <div class="stat green"><div class="lb">Kelas Hari Ini</div><div class="vl">${kToday.length}</div><div class="sub">${namaHari} ·${lihatLink("go('presensi')")}</div></div>
-      <div class="stat red"><div class="lb">Tugas Aktif</div><div class="vl">${myTugas.length}</div><div class="sub">belum lewat tenggat ·${lihatLink("go('tugas')")}</div></div>
+      <div class="stat gold"><div class="lb">Kelas Diampu</div><div class="vl">${myKelas.length}</div><div class="sub">presensi kelas${lihatLink("presensi")}</div></div>
+      <div class="stat blue"><div class="lb">Total Siswa</div><div class="vl">${totSiswa}</div><div class="sub">siswa aktif${lihatLink("nilai")}</div></div>
+      <div class="stat green"><div class="lb">Kelas Hari Ini</div><div class="vl">${kToday.length}</div><div class="sub">${namaHari}${lihatLink("sesi")}</div></div>
+      <div class="stat red"><div class="lb">Tugas Aktif</div><div class="vl">${myTugas.length}</div><div class="sub">belum lewat tenggat${lihatLink("tugas")}</div></div>
     </div>
     <div class="grid2">
       <div class="card"><h3>🗓️ Jadwal Hari Ini</h3>${jadwalTable(kToday)}</div>
@@ -1168,6 +1304,7 @@ function tugasItem(t, canDelete){
       <div style="font-size:12.5px;color:var(--muted);margin-top:2px">${esc(getKelas(t.kelasId)?.nama||"—")} · dibuat ${fmtDate(t.dibuat)}</div>
       <p style="font-size:13px;margin-top:4px">${esc(t.deskripsi)}</p>
       ${linkBtn(t.link, "Buka Lampiran (Google Drive)")}
+      ${["siswa","ortu"].includes(SESSION.role) ? statusTugasSiswa(t) : `<div style="margin-top:6px"><button class="btn btn-sm btn-light" onclick="formNilaiTugas('${t.id}')">📥 Pengumpulan (${DB.pengumpulan.filter(p=>p.tugasId===t.id).length}/${DB.siswa.filter(s=>s.kelasId===t.kelasId&&s.status==="Aktif").length})</button></div>`}
     </div>
     ${canDelete?`<button class="btn btn-sm btn-danger" onclick="delItem('tugas','${t.id}')">✕</button>`:""}
   </div>`;
@@ -1178,9 +1315,9 @@ function formTugas(tutorId){
   openModal(`<h3>Buat Tugas Baru</h3>
     <div class="row">
       <div class="field"><label>Kelas</label><select id="f_kelas">${kls.map(k=>`<option value="${k.id}">${esc(k.nama)}</option>`).join("")}</select></div>
-      <div class="field"><label>Deadline</label><input id="f_deadline" type="date" value="${daysAhead(7)}"></div>
+      <div class="field"><label class="req">Deadline</label><input id="f_deadline" type="date" value="${daysAhead(7)}"></div>
     </div>
-    <div class="field"><label>Judul Tugas</label><input id="f_judul"></div>
+    <div class="field"><label class="req">Judul Tugas</label><input id="f_judul"></div>
     <div class="field"><label>Instruksi</label><textarea id="f_desk" rows="3"></textarea></div>
     <div class="field"><label>Link Google Drive (opsional)</label><input id="f_link" placeholder="https://drive.google.com/..."></div>
     <div class="modal-actions"><button class="btn btn-light" onclick="closeModal()">Batal</button><button class="btn btn-primary" onclick="saveTugas()">Terbitkan</button></div>`);
@@ -1215,7 +1352,7 @@ function formMateri(tutorId){
   if(!kls.length){ toast("Anda belum mengampu kelas."); return; }
   openModal(`<h3>Tambah Materi</h3>
     <div class="field"><label>Kelas</label><select id="f_kelas">${kls.map(k=>`<option value="${k.id}">${esc(k.nama)}</option>`).join("")}</select></div>
-    <div class="field"><label>Judul Materi</label><input id="f_judul" placeholder="Contoh: Modul 4 — Daily Routines"></div>
+    <div class="field"><label class="req">Judul Materi</label><input id="f_judul" placeholder="Contoh: Modul 4 — Daily Routines"></div>
     <div class="field"><label>Deskripsi</label><textarea id="f_desk" rows="3" placeholder="Ringkasan singkat materi"></textarea></div>
     <div class="field"><label>Link Google Drive (opsional)</label><input id="f_link" placeholder="https://drive.google.com/..."></div>
     <div class="modal-actions"><button class="btn btn-light" onclick="closeModal()">Batal</button><button class="btn btn-primary" onclick="saveMateri()">Simpan</button></div>`);
@@ -1306,15 +1443,16 @@ PAGES.ortu_dashboard = () => {
   const pct=attendPct(s.id);
   $("pageContent").innerHTML = siswaHeader(s) + `
     <div class="stat-grid">
-      <div class="stat gold"><div class="lb">Rata-rata Nilai</div><div class="vl">${n?avg(n):"—"}</div><div class="sub">${n?esc(n.periode):"belum dinilai"} ·${lihatLink("go('progres')")}</div></div>
-      <div class="stat blue"><div class="lb">Kehadiran</div><div class="vl">${pct===null?"—":pct+"%"}</div><div class="sub">rekap presensi ·${lihatLink("go('progres')")}</div></div>
-      <div class="stat ${bills.length?"red":"green"}"><div class="lb">Tagihan SPP</div><div class="vl">${bills.length?rupiah(bills.reduce((a,b)=>a+Number(b.jumlah),0)):"Lunas ✓"}</div><div class="sub">${bills.length?bills.length+" tagihan menunggu":"terima kasih 🙏"} ·${lihatLink("go('keuangan')")}</div></div>
+      <div class="stat gold"><div class="lb">Rata-rata Nilai</div><div class="vl">${n?avg(n):"—"}</div><div class="sub">${n?esc(n.periode):"belum dinilai"}${lihatLink("progres")}</div></div>
+      <div class="stat blue"><div class="lb">Kehadiran</div><div class="vl">${pct===null?"—":pct+"%"}</div><div class="sub">rekap presensi${lihatLink("progres")}</div></div>
+      <div class="stat ${bills.length?"red":"green"}"><div class="lb">Tagihan SPP</div><div class="vl">${bills.length?rupiah(bills.reduce((a,b)=>a+Number(b.jumlah),0)):"Lunas ✓"}</div><div class="sub">${bills.length?bills.length+" tagihan menunggu":"terima kasih 🙏"}${lihatLink("keuangan")}</div></div>
     </div>
     <div class="grid2">
       <div class="card"><h3>📣 Pengumuman</h3>${annList("Orang Tua")}</div>
       <div class="card"><h3>💬 Hubungi Lembaga</h3>
         <p style="font-size:13px;color:var(--muted);margin-bottom:12px">Ada pertanyaan tentang perkembangan ananda atau administrasi? Hubungi admin kami langsung.</p>
-        <a class="btn btn-gold" target="_blank" href="${waUrl(DB.settings.telepon, "Assalamualaikum, saya "+ (s.ortu||"orang tua") +" (wali dari "+s.nama+" / "+s.nis+"). Saya ingin bertanya mengenai...")}">💬 Chat Admin via WhatsApp</a>
+        <a class="btn btn-gold" target="_blank" rel="noopener" href="${waUrl(DB.settings.telepon, "Assalamualaikum, saya "+ (s.ortu||"orang tua") +" (wali dari "+s.nama+" / "+s.nis+"). Saya ingin bertanya mengenai...")}">💬 Chat Admin via WhatsApp</a>
+        ${bills.length?`<button class="btn btn-light" style="margin-left:6px" onclick="go('konfirmasi')">📤 Kirim Bukti Bayar</button>`:""}
       </div>
     </div>`;
 };
@@ -1342,11 +1480,12 @@ PAGES.ortu_progres = () => {
 function sppHistory(siswaId){
   syncFinance();
   const st = state.students.find(x=>x.id===siswaId); if(!st) return [];
-  const pays = state.payments.filter(p=>paymentType(p)==="SPP" && p.studentId===siswaId);
+  const pays = state.payments.filter(p=>!p.void && paymentType(p)==="SPP" && p.studentId===siswaId);
   const months = new Set(pays.map(p=>p.month).filter(Boolean));
   // Bulan yang ditagih: dari mulaiSpp (atau maks. 12 bulan ke belakang) sampai bulan ini.
   let cur = st.startMonth || previousMonths(bulanIni, 11);
   if(!st.startMonth && pays.length){ const first=[...months].sort()[0]; if(first<cur) cur=first; }
+  if(bookStartMonth() && cur<bookStartMonth()) cur = bookStartMonth();
   for(let i=0;i<60 && cur<=bulanIni;i++){ if(studentBilledIn(st,cur)) months.add(cur); cur = nextMonthKey(cur); }
   return [...months].sort().reverse().map(m=>{
     const stat = statusForStudent(st,m);
@@ -1428,7 +1567,7 @@ PAGES.manajemen_psb = (filter="") => {
         <td><span class="pill info">${esc(p.level)}</span></td><td>${esc(p.sumber||"—")}</td>
         <td><select style="width:135px;padding:5px 8px;font-size:12px" onchange="ubahStatusPsb('${p.id}',this.value)">${PSB_STATUS.map(st=>`<option ${st===p.status?"selected":""}>${st}</option>`).join("")}</select><br><span class="pill ${psbPill(p.status)}" style="margin-top:4px">${esc(p.status)}</span></td>
         <td style="white-space:nowrap">
-          <a class="btn btn-sm btn-light" target="_blank" href="${waUrl(p.hp,waTxt)}">💬 Follow-up</a>
+          <a class="btn btn-sm btn-light" target="_blank" rel="noopener" href="${waUrl(p.hp,waTxt)}">💬 Follow-up</a>${aiOn()?` <button class="btn btn-sm btn-light" onclick="aiPsbFollowup('${p.id}')">✨</button>`:""}
           ${p.status!=="Diterima"?`<button class="btn btn-sm btn-primary" onclick="terimaPendaftar('${p.id}')">✓ Terima</button>`:""}
           <button class="btn btn-sm btn-danger" onclick="delItem('pendaftar','${p.id}')">✕</button>
         </td></tr>`;
@@ -1444,21 +1583,21 @@ function ubahStatusPsb(id, st){
 function formPendaftar(){
   if(!DB.levels.length){ toast("Buat level dulu: menu Kelas & Jadwal → Kelola Level."); return; }
   openModal(`<h3>Pendaftar Baru</h3>
-    <div class="field"><label>Nama Calon Siswa</label><input id="f_nama"></div>
+    <div class="field"><label class="req">Nama Calon Siswa</label><input id="f_nama"></div>
     <div class="row">
       <div class="field"><label>Program yang Diminati</label><select id="f_level">${DB.levels.map(l=>`<option>${l}</option>`).join("")}</select></div>
-      <div class="field"><label>Sumber Info</label><select id="f_sumber"><option>Instagram</option><option>Meta Ads</option><option>Website</option><option>Rekomendasi teman</option><option>Spanduk/Brosur</option><option>Lainnya</option></select></div>
+      <div class="field"><label>Sumber Info</label><select id="f_sumber"><option>Instagram</option><option>Meta Ads</option><option>Website</option><option>Rekomendasi teman</option><option>Spanduk/Brosur</option><option>Konektor</option><option>WhatsApp</option><option>Lainnya</option></select></div>
     </div>
     <div class="row">
       <div class="field"><label>Nama Orang Tua/Wali (opsional)</label><input id="f_ortu"></div>
-      <div class="field"><label>No. WhatsApp (62...)</label><input id="f_hp"></div>
+      <div class="field"><label>No. WhatsApp</label><input id="f_hp" type="tel" inputmode="tel" placeholder="0812xxxxxxxx"></div>
     </div>
     <div class="field"><label>Catatan</label><input id="f_cat" placeholder="Contoh: minat kelas sore, tanya biaya"></div>
     <div class="modal-actions"><button class="btn btn-light" onclick="closeModal()">Batal</button><button class="btn btn-primary" onclick="savePendaftar()">Simpan</button></div>`);
 }
 function savePendaftar(){
   const nm=$("f_nama").value.trim(); if(!nm){ toast("Nama wajib diisi."); return; }
-  DB.pendaftar.push({id:uid("D"), nama:nm, level:$("f_level").value, ortu:$("f_ortu").value.trim()||"—", hp:$("f_hp").value.trim(), sumber:$("f_sumber").value, catatan:$("f_cat").value.trim(), status:"Baru", tanggal:iso(today)});
+  DB.pendaftar.push({id:uid("D"), nama:nm, level:$("f_level").value, ortu:$("f_ortu").value.trim()||"—", hp:normWa($("f_hp").value), sumber:$("f_sumber").value, catatan:$("f_cat").value.trim(), status:"Baru", tanggal:iso(today)});
   closeModal(); toast("Pendaftar dicatat ✓"); go("psb");
 }
 function terimaPendaftar(id){
@@ -1471,20 +1610,22 @@ function terimaPendaftar(id){
       <div class="field"><label>SPP per Bulan (Rp)</label><input id="f_spp" type="number" min="0" value="${DB.fin.settings.spp}"></div>
     </div>
     <div class="row">
-      <div class="field"><label>Biaya administrasi diterima (Rp, sekali di awal; isi 0 jika belum bayar)</label><input id="f_daftar" type="number" min="0" value="350000"></div>
+      <div class="field"><label>Biaya pendaftaran diterima (Rp, opsional)</label><input id="f_daftar" type="number" min="0" value="0"></div>
       <div class="field"><label>Metode</label><select id="f_metode"><option>Transfer</option><option>Tunai</option><option>QRIS</option></select></div>
     </div>
     <p style="font-size:12px;color:var(--muted);margin:-4px 0 6px">Jika diisi, otomatis tercatat di Pemasukan sebagai <b>Pendaftaran</b> (status paket kaos + modul: belum selesai).</p>
+    <label style="display:flex;gap:8px;font-size:12.5px;color:var(--ink);font-weight:500"><input type="checkbox" id="f_setuju" style="width:auto"> Orang tua/wali menyetujui <a href="#" onclick="bukaKebijakanPrivasi();return false">Kebijakan Privasi</a></label>
     <div class="modal-actions"><button class="btn btn-light" onclick="closeModal()">Batal</button><button class="btn btn-primary" onclick="confirmTerima('${id}')">✓ Terima & Buat Akun Siswa</button></div>`);
 }
 function confirmTerima(id){
   const p=DB.pendaftar.find(x=>x.id===id); if(!p) return;
   p.status="Diterima";
-  DB.siswa.push({id:uid("S"), nis:nextNIS(), nama:p.nama, level:p.level, kelasId:$("f_kelas").value, ortu:p.ortu==="—"?"":p.ortu, hp:p.hp, status:"Aktif", tglDaftar:iso(today), mulaiSpp:bulanIni, berhentiSpp:"", spp:Number($("f_spp").value)||0, pinSiswa:genPin(), pinOrtu:genPin()});
+  DB.siswa.push({id:uid("S"), nis:"", nama:p.nama, level:p.level, kelasId:$("f_kelas").value, ortu:p.ortu==="—"?"":p.ortu, hp:p.hp, status:"Aktif", tglDaftar:iso(today), mulaiSpp:bulanIni, berhentiSpp:"", spp:Number($("f_spp").value)||0, ...($("f_setuju").checked?{persetujuan:{tanggal:iso(today), versi:(DB.privacy||{}).versiPersetujuan||"1.0", dicatat:ME?.email||""}}:{})});
   const baru = DB.siswa[DB.siswa.length-1];
   const biaya = Number($("f_daftar").value)||0;
   if(biaya>0) DB.fin.payments.push({id:fuid(), type:"Pendaftaran", studentId:baru.id, month:"", title:"Biaya Pendaftaran", amount:biaya, date:iso(today), method:$("f_metode").value, note:"Dari PSB", fulfilled:false, fulfilledDate:""});
   closeModal(); toast(p.nama+" resmi menjadi siswa ✓ (NIS "+baru.nis+")"); go("psb");
+  syncNow().then(()=>resetPinSiswa(baru.id,true));
 }
 
 /* ========== FEE MENGAJAR TUTOR & SLIP ========== */
@@ -1519,7 +1660,7 @@ function slipFee(tutorId, m){
 }
 PAGES.tutor_honor = () => {
   setDesc("Fee mengajar Anda per bulan (dihitung dari jumlah siswa aktif)");
-  const months=[]; let m=bulanIni; for(let i=0;i<6;i++){ months.push(m); m=previousMonths(m,1); }
+  const months=[]; let m=bulanIni; for(let i=0;i<6;i++){ if(!bookStartMonth() || m>=bookStartMonth()) months.push(m); m=previousMonths(m,1); }
   const list = months.map(x=>feeTutorBulan(SESSION.refId,x)).filter(f=>f.fee>0||f.paid>0);
   $("pageContent").innerHTML = `<div class="card"><div class="tbl-wrap"><table>
     <thead><tr><th>Bulan</th><th>Siswa × Fee</th><th>Total</th><th>Dibayar</th><th>Sisa</th><th></th></tr></thead><tbody>
@@ -1530,3 +1671,20 @@ PAGES.tutor_honor = () => {
   <p style="font-size:12px;color:var(--muted);margin-top:10px">Catatan: jumlah siswa bulan lalu dihitung dari status siswa (mulai/berhenti ditagih) yang tercatat di sistem.</p></div>`;
 };
 
+
+// Aksi kecil yang dulu ditulis sebagai fungsi inline di atribut onclick (dipindah agar CSP ketat).
+function hapusJenis(i){ DB.jenisKelas.splice(i,1); closeModal(); toast('Jenis dihapus.'); go('kelas'); }
+function hapusLevel(i){ DB.levels.splice(i,1); closeModal(); toast('Level dihapus.'); go('kelas'); }
+function simpanJam(id){ const k=getKelas(id); const jm=readJam(); if(!jm) return; if(k){ const b=bentrokJadwal({...k,...jm}); Object.assign(k,jm); if(b.length) toast('⚠️ '+b[0]); else toast('Jam diperbarui ✓'); } closeModal(); go('kelas'); }
+
+// Hal yang menunggu tindakan pengguna ini (konfirmasi bayar, persetujuan, tutup buku).
+function tugasMenunggu(){
+  const items=[];
+  const kf=(DB.konfirmasi||[]).filter(k=>k.status==="menunggu").length;
+  if(kf && canDo("confirmPay")) items.push(`<a href="#" onclick="go('konfirmasi');return false">${kf} konfirmasi pembayaran dari orang tua</a>`);
+  const ap=(DB.fin.expenses||[]).filter(e=>!e.void&&e.approval&&e.approval.status==="pending"&&e.approval.requestedBy!==ME.id).length;
+  if(ap && canDo("approve")) items.push(`<a href="#" onclick="go('tutupbuku');return false">${ap} pembayaran founder menunggu persetujuan</a>`);
+  const prev=previousMonths(bulanIni,1);
+  if(canDo("closeBooks") && Number(iso(today).slice(8,10))>=5 && !isLocked(prev)) items.push(`<a href="#" onclick="go('tutupbuku');return false">Buku ${esc(monthLabelID(prev))} belum ditutup</a>`);
+  return items.length?`<div class="card" style="border-left:4px solid var(--gold)"><b>📌 Perlu tindakan:</b><ul style="margin:6px 0 0 18px;font-size:13px;line-height:1.8">${items.map(i=>`<li>${i}</li>`).join("")}</ul></div>`:"";
+}
