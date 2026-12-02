@@ -1,15 +1,15 @@
-# HD Star — Sistem Kursus & Keuangan
+# HD Junior — Sistem Kursus & Keuangan
 
-Aplikasi satu file untuk lembaga kursus bahasa Inggris **HD Star**. Ini adalah gabungan dari dua aplikasi lama:
+Aplikasi satu file untuk lembaga kursus bahasa Inggris **HD Junior**. Ini adalah gabungan dari dua aplikasi lama:
 
-- **HD Star Course**: login per peran, data siswa, tutor, kelas & jadwal, presensi, nilai & rapor, sertifikat, tugas, materi, PSB, dan pengumuman.
-- **HD Star Finance**: pemasukan, pengeluaran, waterfall dana, fee mengajar, management fee, profit sharing, dan laporan bulanan.
+- **HD Junior Course**: login per peran, data siswa, tutor, kelas & jadwal, presensi, nilai & rapor, sertifikat, tugas, materi, PSB, dan pengumuman.
+- **HD Junior Finance**: pemasukan, pengeluaran, waterfall dana, fee mengajar, management fee, profit sharing, dan laporan bulanan.
 
 ## Cara pakai
 
-1. Unduh file **`HD_STAR.html`**, lalu buka dengan Chrome/Edge (di laptop atau HP).
-2. Login sebagai **Manajemen** dengan PIN bawaan `Star2025`. **Segera ganti PIN ini** di menu *Pengaturan & Backup*.
-3. Kalau punya data lama, buka *Pengaturan & Backup* lalu *Gabungkan Data dari Aplikasi Lama*, dan pilih file backup HD Star Finance (`HD_Star_Finance_Backup.json`) dan/atau HD Star Course (`hdstar-backup-….json`).
+1. Unduh file **`HD_JUNIOR.html`**, lalu buka dengan Chrome/Edge (di laptop atau HP).
+2. Login sebagai **Manajemen** dengan PIN bawaan `Junior2025`. **Segera ganti PIN ini** di menu *Pengaturan & Backup*.
+3. Kalau punya data lama, buka *Pengaturan & Backup* lalu *Gabungkan Data dari Aplikasi Lama*, dan pilih file backup HD Junior Finance (`HD_Junior_Finance_Backup.json`) dan/atau HD Junior Course (`hdjunior-backup-….json`).
    - Jika aplikasi Finance lama pernah dibuka di browser yang sama, datanya **digabung otomatis** saat aplikasi ini pertama kali dibuka.
 
 > Data tersimpan otomatis di browser perangkat yang dipakai. Data tidak ikut pindah ke perangkat lain dan bisa hilang kalau riwayat browser dihapus, jadi **unduh backup secara berkala**.
@@ -50,10 +50,10 @@ Aplikasi satu file untuk lembaga kursus bahasa Inggris **HD Star**. Ini adalah g
 ## Struktur repo
 
 ```
-HD_STAR.html            ← aplikasi jadi (file yang dipakai)
+HD_JUNIOR.html            ← aplikasi jadi (file yang dipakai)
 src/                    ← sumber yang diedit
   app.css  shell.html  finance_sections.html  course.js  finance.js  logo.datauri
-tools/build.py          ← rakit src/ menjadi HD_STAR.html
+tools/build.py          ← rakit src/ menjadi HD_JUNIOR.html
 tools/test_app.py       ← uji otomatis di browser (Playwright)
 arsip/                  ← file asli sebelum digabung
 ```
@@ -61,6 +61,6 @@ arsip/                  ← file asli sebelum digabung
 Setelah mengubah file di `src/`, jalankan:
 
 ```bash
-python3 tools/build.py      # buat ulang HD_STAR.html
+python3 tools/build.py      # buat ulang HD_JUNIOR.html
 python3 tools/test_app.py   # uji semua menu & alur utama
 ```

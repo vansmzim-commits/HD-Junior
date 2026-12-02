@@ -1,5 +1,5 @@
 /* =====================================================
-   HD STAR COURSE — Sistem Informasi Kursus (single file)
+   HD JUNIOR COURSE — Sistem Informasi Kursus (single file)
    ===================================================== */
 
 // ---------- TANGGAL (zona waktu lokal, bukan UTC) ----------
@@ -12,16 +12,16 @@ const daysAhead = n => { const d=new Date(); d.setDate(d.getDate()+n); return is
 const bulanIni = iso(today).slice(0,7);
 
 // ---------- DATA ----------
-const STORE_KEY = "hdstar_app_v1";
-const LEGACY_FIN_KEY = "hdstar_finance_v1";
+const STORE_KEY = "hdjunior_app_v1";
+const LEGACY_FIN_KEY = "hdjunior_finance_v1";
 function defaultDB(){
   return {
     version: 1,
     settings: {
-      nama: "HD Star English Course",
+      nama: "HD Junior English Course",
       alamat: "Sukabumi, Jawa Barat",
       telepon: "6281234567890",
-      pins: { manajemen:"Star2025" }
+      pins: { manajemen:"Junior2025" }
     },
     levels: [],
     jenisKelas: [],
@@ -86,7 +86,7 @@ function loadDB(){
     if(raw) return normalizeDB(JSON.parse(raw));
   }catch(e){ console.error("Gagal membaca data tersimpan", e); }
   const d = normalizeDB(null);
-  // Data dari aplikasi HD Star Finance lama di browser yang sama → ikut dimigrasi otomatis.
+  // Data dari aplikasi HD Junior Finance lama di browser yang sama → ikut dimigrasi otomatis.
   try{
     const fin = localStorage.getItem(LEGACY_FIN_KEY);
     if(fin){ mergeLegacyFinance(d, JSON.parse(fin)); d._migratedFromFinance = iso(today); }
@@ -94,7 +94,7 @@ function loadDB(){
   return d;
 }
 
-// Gabungkan backup HD Star Finance lama (teachers/students/payments/expenses/settings) ke DB.
+// Gabungkan backup HD Junior Finance lama (teachers/students/payments/expenses/settings) ke DB.
 // Siswa & pengajar dicocokkan berdasarkan nama; yang belum ada dibuat baru.
 function mergeLegacyFinance(db, f){
   if(!f || typeof f!=="object") return {siswa:0,tutor:0,payments:0,expenses:0};
@@ -405,7 +405,7 @@ PAGES.manajemen_dashboard = () => {
   const tanpaKelas = DB.siswa.filter(s=>s.status==="Aktif" && !getKelas(s.kelasId)?.tutorId).length;
   const kToday = kelasHariIni();
   $("pageContent").innerHTML = `
-    ${DB._migratedFromFinance ? `<div class="card" style="border-left:4px solid var(--ok)"><b>✓ Data HD Star Finance lama ditemukan di browser ini dan sudah digabungkan.</b><p style="font-size:13px;color:var(--muted);margin-top:4px">Periksa Data Siswa (NIS, level, orang tua) dan Kelas & Jadwal untuk melengkapi data yang dulu tidak ada di aplikasi Finance. <button class="btn btn-sm btn-light" onclick="delete DB._migratedFromFinance;go('dashboard')">Tutup pesan</button></p></div>` : ""}
+    ${DB._migratedFromFinance ? `<div class="card" style="border-left:4px solid var(--ok)"><b>✓ Data HD Junior Finance lama ditemukan di browser ini dan sudah digabungkan.</b><p style="font-size:13px;color:var(--muted);margin-top:4px">Periksa Data Siswa (NIS, level, orang tua) dan Kelas & Jadwal untuk melengkapi data yang dulu tidak ada di aplikasi Finance. <button class="btn btn-sm btn-light" onclick="delete DB._migratedFromFinance;go('dashboard')">Tutup pesan</button></p></div>` : ""}
     ${tanpaKelas ? `<div class="card" style="border-left:4px solid var(--warn)"><b>⚠️ ${tanpaKelas} siswa aktif belum punya kelas/tutor.</b><p style="font-size:13px;color:var(--muted);margin-top:4px">Fee mengajar dihitung dari tutor kelas siswa. Tempatkan siswa ke kelas yang punya tutor agar fee mengajar akurat. <button class="btn btn-sm btn-light" onclick="go('siswa')">Buka Data Siswa</button></p></div>` : ""}
     <div class="stat-grid">
       <div class="stat gold"><div class="lb">Siswa Aktif</div><div class="vl">${aktif}</div><div class="sub">dari ${DB.siswa.length} total terdaftar ·${lihatLink("lihatSiswaAktif()")}</div></div>
@@ -985,7 +985,7 @@ PAGES.manajemen_laporan = () => {
 PAGES.manajemen_pengaturan = () => {
   setDesc("Profil lembaga, PIN akses, dan backup seluruh data");
   const p = DB.settings.pins;
-  let lastBackup = ""; try{ lastBackup = localStorage.getItem("hdstar_last_backup")||""; }catch(e){}
+  let lastBackup = ""; try{ lastBackup = localStorage.getItem("hdjunior_last_backup")||""; }catch(e){}
   $("pageContent").innerHTML = `
     <div class="grid2">
       <div class="card"><h3>🏛️ Profil Lembaga</h3>
@@ -996,7 +996,7 @@ PAGES.manajemen_pengaturan = () => {
       </div>
       <div class="card"><h3>🔐 PIN Akses</h3>
         <div class="field"><label>PIN Manajemen</label><input id="pin_manajemen" value="${esc(p.manajemen)}" maxlength="20"></div>
-        <p style="font-size:12px;color:var(--muted);margin-bottom:10px">PIN tutor dibuat per akun di menu Data Tutor, dan PIN siswa & orang tua per akun di menu Data Siswa. Ganti PIN bawaan <b>Star2025</b> agar aplikasi aman.</p>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:10px">PIN tutor dibuat per akun di menu Data Tutor, dan PIN siswa & orang tua per akun di menu Data Siswa. Ganti PIN bawaan <b>Junior2025</b> agar aplikasi aman.</p>
         <button class="btn btn-primary" onclick="savePins()">Simpan PIN</button>
       </div>
     </div>
@@ -1010,7 +1010,7 @@ PAGES.manajemen_pengaturan = () => {
       </div>
     </div>
     <div class="card"><h3>🔗 Gabungkan Data dari Aplikasi Lama</h3>
-      <p style="color:var(--muted);font-size:13px;margin-bottom:12px">Punya backup dari <b>HD Star Finance</b> (HD_Star_Finance_Backup.json) atau <b>HD Star Course</b> (hdstar-backup-….json)? Muat di sini. Data akan <b>ditambahkan</b> ke data sekarang — siswa & pengajar dengan nama sama digabung, tidak diduplikasi. Unduh backup lengkap dulu sebelum menggabungkan.</p>
+      <p style="color:var(--muted);font-size:13px;margin-bottom:12px">Punya backup dari <b>HD Junior Finance</b> (HD_Junior_Finance_Backup.json) atau <b>HD Junior Course</b> (hdjunior-backup-….json)? Muat di sini. Data akan <b>ditambahkan</b> ke data sekarang — siswa & pengajar dengan nama sama digabung, tidak diduplikasi. Unduh backup lengkap dulu sebelum menggabungkan.</p>
       <label class="btn btn-primary" style="cursor:pointer">📥 Pilih File Backup Lama<input type="file" accept=".json,application/json" style="display:none" onchange="importData(this,'merge')"></label>
     </div>
     <div class="card" style="border:1.5px solid var(--bad-soft)"><h3 style="color:var(--bad)">⚠️ Hapus Semua Data</h3>
@@ -1030,11 +1030,11 @@ function savePins(){
 }
 function exportData(){
   persist();
-  const blob = new Blob([JSON.stringify({app:"HD Star", ...DB},null,2)],{type:"application/json"});
+  const blob = new Blob([JSON.stringify({app:"HD Junior", ...DB},null,2)],{type:"application/json"});
   const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
-  a.download="hdstar-backup-"+iso(new Date())+".json"; document.body.appendChild(a); a.click(); a.remove();
+  a.download="hdjunior-backup-"+iso(new Date())+".json"; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-  try{ localStorage.setItem("hdstar_last_backup", new Date().toLocaleString("id-ID")); }catch(e){}
+  try{ localStorage.setItem("hdjunior_last_backup", new Date().toLocaleString("id-ID")); }catch(e){}
   toast("Backup diunduh ✓");
 }
 // Deteksi jenis file: backup aplikasi gabungan, backup Course lama, atau backup Finance lama.
@@ -1054,7 +1054,7 @@ function importData(inp, mode){
     const kind = detectBackup(d);
     if(!kind){ toast("Format file backup tidak dikenali."); return; }
     if(mode==="replace"){
-      if(kind==="finance"){ toast("Ini backup HD Star Finance lama — pakai tombol 'Gabungkan Data dari Aplikasi Lama'."); return; }
+      if(kind==="finance"){ toast("Ini backup HD Junior Finance lama — pakai tombol 'Gabungkan Data dari Aplikasi Lama'."); return; }
       openModal(`<h3>Pulihkan Backup?</h3><p style="color:var(--muted);font-size:13.5px">Seluruh data sekarang akan <b>diganti</b> dengan isi file <b>${esc(f.name)}</b> (${d.siswa.length} siswa).</p>
         <div class="modal-actions"><button class="btn btn-light" onclick="closeModal()">Batal</button><button class="btn btn-danger" id="btnRestore">Ya, Pulihkan</button></div>`);
       $("btnRestore").onclick = ()=>{ DB = normalizeDB(d); delete DB.app; closeModal(); persist(); renderRoleGrid(); toast("Data berhasil dipulihkan ✓"); go("dashboard"); };

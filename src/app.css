@@ -174,7 +174,7 @@ tr:hover td{background:#F8FBFD}
   body:not(.print-modal) .modal-bg{display:none!important}
 }
 
-/* ============ MODUL KEUANGAN (dari HD Star Finance, di-scope ke #finRoot) ============ */
+/* ============ MODUL KEUANGAN (dari HD Junior Finance, di-scope ke #finRoot) ============ */
 #finRoot{display:none}
 #finRoot .section{display:none}
 #finRoot .section.active{display:block}

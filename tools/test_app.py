@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Uji otomatis HD_STAR.html dengan browser headless (Playwright).
+"""Uji otomatis HD_JUNIOR.html dengan browser headless (Playwright).
 
 Pemakaian:  python3 tools/test_app.py
 Membuka aplikasi, login di semua peran, membuka semua menu, mengisi form
 utama (siswa, kelas, pembayaran, pengeluaran), memuat ulang halaman untuk
-cek penyimpanan, dan menggabungkan backup HD Star Finance lama.
+cek penyimpanan, dan menggabungkan backup HD Junior Finance lama.
 Gagal bila ada error JavaScript di konsol.
 """
 import json, sys, tempfile
@@ -12,8 +12,8 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
-APP = (ROOT / "HD_STAR.html").as_uri()
-OUT = Path(tempfile.gettempdir()) / "hdstar_test"
+APP = (ROOT / "HD_JUNIOR.html").as_uri()
+OUT = Path(tempfile.gettempdir()) / "hdjunior_test"
 OUT.mkdir(exist_ok=True)
 
 errors, dialogs = [], []
@@ -79,7 +79,7 @@ def main():
             page.wait_for_timeout(120)
 
         print("1. Login manajemen & buka semua menu")
-        login("manajemen", "Star2025")
+        login("manajemen", "Junior2025")
         menus = page.evaluate("MENUS.manajemen.filter(m=>!m.sep).map(m=>m.id)")
         for m in menus:
             go(m)
@@ -142,7 +142,7 @@ def main():
         check(page.evaluate("DB.siswa.length") == 2 and page.evaluate("DB.fin.payments.length") == 2, "data tetap ada setelah halaman dimuat ulang")
 
         print("5. Status berhenti tidak mengubah bulan lalu")
-        login("manajemen", "Star2025")
+        login("manajemen", "Junior2025")
         page.evaluate("DB.siswa[1].mulaiSpp=previousMonths(bulanIni,2); syncFinance();")
         prev = page.evaluate("previousMonths(bulanIni,1)")
         before = page.evaluate(f"periodSppDue('{prev}')")
@@ -171,10 +171,10 @@ def main():
         page.screenshot(path=str(OUT / "03_ortu_mobile.png"), full_page=True)
         page.set_viewport_size({"width": 1366, "height": 900})
 
-        print("7. Gabungkan backup HD Star Finance lama")
-        login("manajemen", "Star2025")
+        print("7. Gabungkan backup HD Junior Finance lama")
+        login("manajemen", "Junior2025")
         go("pengaturan")
-        f = OUT / "HD_Star_Finance_Backup.json"; f.write_text(json.dumps(LEGACY_FIN))
+        f = OUT / "HD_Junior_Finance_Backup.json"; f.write_text(json.dumps(LEGACY_FIN))
         page.locator("input[type=file]").nth(1).set_input_files(str(f))
         page.wait_for_timeout(400)
         check("Data digabungkan" in page.inner_text("#modalBox"), "backup Finance lama berhasil digabung")
@@ -210,7 +210,7 @@ def main():
         pg2 = ctx2.new_page()
         pg2.on("pageerror", lambda e: errors.append(f"pageerror2: {e}"))
         pg2.goto(APP)
-        pg2.evaluate(f"persist=()=>{{}}; localStorage.clear(); localStorage.setItem('hdstar_finance_v1', {json.dumps(json.dumps(LEGACY_FIN))})")
+        pg2.evaluate(f"persist=()=>{{}}; localStorage.clear(); localStorage.setItem('hdjunior_finance_v1', {json.dumps(json.dumps(LEGACY_FIN))})")
         pg2.reload(); pg2.wait_for_selector("#roleGrid .role-btn")
         check(pg2.evaluate("DB.siswa.length") == 3 and pg2.evaluate("DB.fin.payments.length") == 3, "data Finance lama di browser yang sama otomatis dimigrasi")
         ctx2.close()
